@@ -18,7 +18,7 @@ node server.mjs --dir dist
 - `dist/`: the exact public artifact.
 - `dist.manifest.json`: a private mapping from source filenames to published paths and SHA-256 hashes. This sits outside the website and is not uploaded to S3.
 
-`index.html`, `404.html`, `robots.txt`, `sitemap.xml`, and `site.webmanifest` keep their root URLs. CSS, JavaScript, fonts, images, and asset notices receive content-hashed names under `assets/`. Source files retain readable fixed names. A hash is calculated from the final published bytes, after rewriting dependencies, so changing a game updates its loader's filename and the HTML reference automatically. There is no manual `?v=` update step.
+`index.html`, `404.html`, `robots.txt`, `sitemap.xml`, and `site.webmanifest` keep their root URLs. The optional studio document, CSS, JavaScript, fonts, images, and asset notices receive content-hashed names under `assets/`. Source files retain readable fixed names. A hash is calculated from the final published bytes, after rewriting dependencies, so changing a game updates its loader's filename and the HTML reference automatically. There is no manual `?v=` update step.
 
 Resource paths in HTML, CSS, and JavaScript use complete, root-relative literal URLs (or explicit `./` and `../` paths). Optional loaders list each script/style URL explicitly. Use explicit arrays for numbered images rather than constructing URLs with string interpolation. The build rejects dynamic asset templates and dependency cycles. It preserves external URLs and descriptive strings.
 

@@ -2,9 +2,9 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import test from "node:test";
 import { PROJECTS, FEATURED_PROJECT_ID } from "../data/projects.mjs";
-import { renderProjects } from "../scripts/generate-projects.mjs";
+import { renderIndex, renderProjects } from "../scripts/generate-projects.mjs";
 
-const html = await readFile(new URL("../index.html", import.meta.url), "utf8");
+const html = await readFile(new URL("../studio.html", import.meta.url), "utf8");
 
 test("checked-in project HTML matches the manifest and generation is idempotent", () => {
   const generated = renderProjects(html);
@@ -51,4 +51,13 @@ test("generation refuses ambiguous IDs or missing regions instead of silently dr
   assert.throws(() => renderProjects(html, duplicate), /unique safe IDs/);
   assert.throws(() => renderProjects(html, PROJECTS, "missing"), /Featured project/);
   assert.throws(() => renderProjects(html.replace("<!-- projects:panels -->", "")), /projects:panels region/);
+});
+
+test("the static portfolio uses current project copy and destinations", async () => {
+  const index = await readFile(new URL("../index.html", import.meta.url), "utf8");
+  assert.equal(renderIndex(index), index, "refresh both documents after editing the catalog");
+  for (const project of PROJECTS) {
+    assert.ok(index.includes(`data-demo="${project.id}" href="${project.demo.url}"`));
+    assert.ok(index.includes(`data-source="${project.id}" href="${project.source}"`));
+  }
 });

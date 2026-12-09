@@ -1,3 +1,4 @@
+import { openStudio } from './helpers/studio.mjs';
 import { test as base, expect } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 import { writeFile } from 'node:fs/promises';
@@ -26,8 +27,8 @@ const test = base.extend({
   },
 });
 
-async function loaded(page, path = '/') {
-  await page.goto(path);
+async function loaded(page, hash = '') {
+  await openStudio(page, hash);
   await expect(page.locator('html')).toHaveAttribute('data-motion', 'paused');
 }
 
@@ -145,7 +146,7 @@ test('short entrance keeps pending and failed source-load controls unobstructed'
 });
 
 test('keyboard commands, Escape, and theme cancellation restore focus', async ({ page }) => {
-  await loaded(page, '/#architecture-lab');
+  await loaded(page, '#architecture-lab');
   const commandButton = page.locator('.command-access');
   await commandButton.focus();
   await page.keyboard.press('Enter');
@@ -199,7 +200,7 @@ test('all project destinations remain available without JavaScript', async ({ br
     await page.goto(baseURL);
     await expect(page.locator('[data-demo]')).toHaveCount(7);
     for (const link of await page.locator('[data-demo]').all()) await expect(link).toBeVisible();
-    const preview = page.locator('#architecture-lab img');
+    const preview = page.locator('.cover img');
     await preview.scrollIntoViewIfNeeded();
     await expect.poll(() => preview.evaluate(image => image.complete && image.naturalWidth > 0)).toBe(true);
     await expect(page.locator('#connect a[href*="linkedin"]')).toBeVisible();
@@ -207,10 +208,30 @@ test('all project destinations remain available without JavaScript', async ({ br
   } finally { await context.close(); }
 });
 
+test('project index, studio entry and keyboard navigation work in light and dark', async ({ page, browserName }, testInfo) => {
+  for (const [width, colorScheme] of [[320, 'light'], [1280, 'dark']]) {
+    await page.setViewportSize({ width, height: 800 });
+    await page.emulateMedia({ colorScheme });
+    await page.goto('/');
+    // macOS WebKit uses Option-Tab for links with its default keyboard preferences.
+    await page.keyboard.press(browserName === 'webkit' && process.platform === 'darwin' ? 'Alt+Tab' : 'Tab');
+    await expect(page.getByText('Skip to projects')).toBeFocused();
+    await page.keyboard.press('Enter');
+    await expect(page).toHaveURL(/#projects$/);
+    await expect(page.getByRole('heading', { name: 'Selected work' })).toBeInViewport();
+    await noOverflow(page);
+    await accessible(page, testInfo, `portfolio-${colorScheme}`);
+    await page.getByRole('link', { name: 'Studio', exact: true }).click();
+    await expect(page.locator('.scene-body')).toBeVisible();
+    await page.getByRole('link', { name: 'Return to Elliott Barnes’s portfolio' }).click();
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Elliott Barnes');
+  }
+});
+
 test('slow core startup does not fetch hidden project previews', async ({ page }) => {
   const previewRequests = [];
   page.on('request', request => {
-    if (new URL(request.url()).pathname.startsWith('/assets/projects/')) previewRequests.push(request.url());
+    if (/^\/assets\/projects\/(?!macintosh-study\.)/.test(new URL(request.url()).pathname)) previewRequests.push(request.url());
   });
   // Simulate slow bootstrap so native lazy-image discovery runs before enhancement.
   // This fixed delay is injected network latency, not a wait for application readiness.
@@ -230,7 +251,7 @@ test('slow core startup does not fetch hidden project previews', async ({ page }
 test('failed core script preserves project and connection links', async ({ page }, testInfo) => {
   testInfo.annotations.push({ type: 'expected-resource-failure', description: 'script' });
   await page.route(/\/assets\/script\.[a-f0-9]+\.js$/, route => route.abort());
-  await page.goto('/');
+  await openStudio(page);
   await expect(page.locator('[data-demo]')).toHaveCount(7);
   for (const link of await page.locator('[data-demo]').all()) await expect(link).toBeVisible();
   await expect(page.locator('#connect a[href*="linkedin"]')).toBeVisible();
@@ -239,7 +260,7 @@ test('failed core script preserves project and connection links', async ({ page 
 
 test('failed lazy game loads can retry without trapping focus', async ({ page }, testInfo) => {
   testInfo.annotations.push({ type: 'expected-resource-failure', description: 'hidden-games' });
-  await loaded(page, '/#about');
+  await loaded(page, '#about');
   let failed = false;
   await page.route(/\/assets\/hidden-games\.[a-f0-9]+\.js$/, async route => {
     if (!failed) { failed = true; await route.abort(); } else await route.continue();
@@ -255,7 +276,7 @@ test('failed lazy game loads can retry without trapping focus', async ({ page },
 });
 
 test('closing a pending game load cannot reopen its dialog', async ({ page }) => {
-  await loaded(page, '/#about');
+  await loaded(page, '#about');
   let release;
   const gate = new Promise(resolve => { release = resolve; });
   await page.route(/\/assets\/hidden-games\.[a-f0-9]+\.js$/, async route => { await gate; await route.continue(); });
@@ -368,7 +389,7 @@ test('entrance, project, and dialogs pass representative accessibility checks', 
 });
 
 test('representative dark and light palettes keep content readable', async ({ page }, testInfo) => {
-  await loaded(page, '/#architecture-lab');
+  await loaded(page, '#architecture-lab');
   for (const name of ['blackmoney', 'batou', 'harbor', 'whitegold']) {
     await page.evaluate(name => window.PortfolioThemes.apply(name), name);
     await accessible(page, testInfo, name);
@@ -449,7 +470,7 @@ test('records animation CPU and heap before and after pause', async ({ page, bro
       }).observe({ type, buffered: true });
     }
   });
-  await page.goto('/');
+  await openStudio(page);
   await expect(page.locator('html')).toHaveAttribute('data-motion', 'running');
   await page.evaluate(() => document.fonts.ready);
   const session = await page.context().newCDPSession(page);

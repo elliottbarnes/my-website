@@ -57,7 +57,7 @@ export async function verifySite(directory, { sourceRoot } = {}) {
   }
 
   const documents = new Map();
-  for (const file of ["index.html", "404.html"]) {
+  for (const file of ["index.html", "studio.html", "404.html"]) {
     const parsed = tags(content.get(file));
     const ids = new Set();
     for (const tag of parsed) {
@@ -68,7 +68,7 @@ export async function verifySite(directory, { sourceRoot } = {}) {
       }
     }
     if (!/<title>[^<]+<\/title>/i.test(content.get(file))) throw new Error(`${file}: missing document title`);
-    documents.set(file, { parsed, ids });
+    documents.set(paths[file], { parsed, ids });
   }
 
   function reference(raw, from, { localOnly = false } = {}) {
@@ -119,16 +119,16 @@ export async function verifySite(directory, { sourceRoot } = {}) {
   const index = documents.get("index.html").parsed;
   // The homepage remains useful without JavaScript: every project has ordinary
   // demo and source links, each with an accessible name.
-  for (const [attribute, base] of [["data-demo", "https://elliottbarnes.github.io/"], ["data-source", "https://github.com/elliottbarnes/"]]) {
-    const links = index.filter((tag) => tag.attrs.has(attribute));
-    const expected = PROJECTS.map(project => project.id).sort();
-    if (JSON.stringify(links.map((tag) => tag.attrs.get(attribute)).sort()) !== JSON.stringify(expected)) {
-      throw new Error(`index.html: expected ${PROJECTS.length} unique ${attribute} links`);
-    }
-    for (const tag of links) {
-      const slug = tag.attrs.get(attribute);
-      if (tag.name !== "a" || tag.attrs.get("href") !== (attribute === "data-demo" ? PROJECTS.find(project => project.id === slug)?.demo.url : PROJECTS.find(project => project.id === slug)?.source) || !tag.attrs.get("aria-label")) {
-        throw new Error(`index.html: invalid ${attribute} destination or accessible name`);
+  for (const name of ["index.html", "studio.html"]) {
+    const document = documents.get(paths[name]);
+    for (const [attribute, destination] of [["data-demo", p => p.demo.url], ["data-source", p => p.source]]) {
+      const links = document.parsed.filter(tag => tag.attrs.has(attribute));
+      if (links.length !== PROJECTS.length) throw new Error(`${name}: expected ${PROJECTS.length} ${attribute} links`);
+      for (const project of PROJECTS) {
+        const link = links.find(tag => tag.attrs.get(attribute) === project.id);
+        if (link?.name !== "a" || link.attrs.get("href") !== destination(project) || !link.attrs.get("aria-label")) {
+          throw new Error(`${name}: invalid ${attribute} link for ${project.id}`);
+        }
       }
     }
   }

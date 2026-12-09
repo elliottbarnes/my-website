@@ -8,7 +8,7 @@ export const PROJECTS = Object.freeze([
     "displayName": "Architecture Lab",
     "titleId": "architecture-title",
     "kind": "Computer architecture",
-    "description": "Explore three generations of Mac hardware in interactive 3D.",
+    "description": "Take apart three generations of Macintosh hardware in 3D. Follow a signal from a keypress to the screen.",
     "aliases": [
       "architecture"
     ],
@@ -41,7 +41,7 @@ export const PROJECTS = Object.freeze([
     "displayName": "Glassbox",
     "titleId": "glassbox-title",
     "kind": "WebAssembly compiler",
-    "description": "A typed WebAssembly compiler with differential execution checks.",
+    "description": "Compile a typed language to WebAssembly and compare the result with a reference interpreter.",
     "aliases": [],
     "search": "compiler compilers webassembly wasm typed language",
     "image": {
@@ -72,7 +72,7 @@ export const PROJECTS = Object.freeze([
     "displayName": "Pixel Language",
     "titleId": "pixel-title",
     "kind": "Graphics language",
-    "description": "A typed graphics language that emits inspectable GLSL.",
+    "description": "Edit a shader, inspect the GLSL it generates, and watch the program draw on the GPU.",
     "aliases": [
       "pixel"
     ],
@@ -105,7 +105,7 @@ export const PROJECTS = Object.freeze([
     "displayName": "Automata Lab",
     "titleId": "automata-title",
     "kind": "Regular expression engine",
-    "description": "Bounded regex compilation with independently checked minimization.",
+    "description": "Turn a regular expression into a state machine. Step through a string to see exactly where it matches.",
     "aliases": [
       "automata"
     ],
@@ -137,8 +137,8 @@ export const PROJECTS = Object.freeze([
     "title": "ellmiott",
     "displayName": "ellmiott",
     "titleId": "ellmiott-title",
-    "kind": "language-model lab",
-    "description": "Build a small GPT and inspect tokens, attention, and next-character predictions.",
+    "kind": "Language model",
+    "description": "Generate text with a small GPT and inspect the attention behind its next-character prediction.",
     "aliases": [],
     "search": "attention gpt model tokens prediction transformer ai",
     "image": {
@@ -162,10 +162,10 @@ export const PROJECTS = Object.freeze([
     "id": "batchline",
     "label": "batchline",
     "title": "batchline",
-    "displayName": "batchline",
+    "displayName": "Batchline",
     "titleId": "batchline-title",
-    "kind": "inference infrastructure",
-    "description": "Explore dynamic batching, bounded queues, and backpressure in a deterministic scheduling demo.",
+    "kind": "Inference infrastructure",
+    "description": "Change incoming traffic and watch a bounded queue batch requests or reject work.",
     "aliases": [],
     "search": "batch batching queue backpressure inference scheduling",
     "image": {
@@ -189,10 +189,10 @@ export const PROJECTS = Object.freeze([
     "id": "evaldeck",
     "label": "evaldeck",
     "title": "evaldeck",
-    "displayName": "evaldeck",
+    "displayName": "EvalDeck",
     "titleId": "evaldeck-title",
-    "kind": "output contracts",
-    "description": "Replay saved AI answers, inspect contract checks, and compare regressions against a baseline.",
+    "kind": "Output contracts",
+    "description": "Edit a saved AI answer and see which output checks pass, fail, or regress against a baseline.",
     "aliases": [],
     "search": "evaluation eval contracts checks regressions baseline answers ai",
     "image": {

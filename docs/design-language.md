@@ -1,0 +1,17 @@
+# Portfolio design language
+
+A visitor can choose an experiment, run it, inspect its source, and return to the same project. The homepage lists the work in ordinary HTML. Each app carries a Portfolio link back to its entry and a Source link to its repository.
+
+## Foundations
+
+The shared stylesheet defines paper, ink, muted text, rules, links, a cobalt EB mark, and three type families. Serif titles name a person or project. System sans carries prose and controls. Monospace is for categories, code, and measurements. The index follows system appearance. Each app chooses a light or dark surface to suit its instrument. A diagnostic colour keeps its meaning inside that tool.
+
+Use a single hairline between sections and group related controls through proximity. Reserve the strongest colour for an action or focus indicator. A project description should tell visitors what they can change and what they can observe. Use a screenshot from the working project when a picture can show the result.
+
+## Reuse
+
+The canonical file is [portfolio-system.css](../assets/portfolio-system.css). The seven public apps ship a local copy with their release so a cached page or offline demo can render independently. Copy the stylesheet into the app’s published directory and load it after the app stylesheet. Set `data-eb-mode` on the document to `light`, `dark`, or `auto`. Apply `eb-page` to the body and `eb-title` to the display heading.
+
+Use the masthead in [the portfolio](../index.html) as the base. On an app, group the Portfolio link and current project name in `eb-identity`, then place local navigation and Source in a labelled nav. Link Portfolio to the project’s stable fragment on the homepage. Hide the decorative initials with `aria-hidden="true"` when link text already supplies its name. Keep links keyboard reachable, let navigation wrap, and preserve a 44px target height.
+
+The interactive studio keeps its terminal typography, controls, and saved themes inside the exhibit. Its masthead links back to the index.
