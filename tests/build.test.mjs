@@ -49,7 +49,7 @@ test("deterministic build publishes only declared content under safe hashed path
 
 test("build rewrites CSS fonts, HTML images, and lazy script/style dependency URLs", async t => {
   const { directory, manifest, path } = await built(t);
-  const html = await readFile(path("index.html"), "utf8");
+  const html = await readFile(path("studio.html"), "utf8");
   const css = await readFile(path("styles.css"), "utf8");
   assert.ok(html.includes('/' + manifest.assets["assets/fonts/IBMPlexMono-Regular.woff2"].path));
   assert.ok(css.includes('/' + manifest.assets["assets/fonts/IBMPlexMono-Regular.woff2"].path));
@@ -148,9 +148,9 @@ test("build refuses dynamic URLs and cyclic asset dependencies", async t => {
 
 test("source validation catches broken references, metadata, and eager script attributes", async t => {
   const cases = [
-    ["index.html", text => text.replace('href="#about"', 'href="#missing"'), /missing fragment/],
+    ["studio.html", text => text.replace('href="#about"', 'href="#missing"'), /missing fragment/],
     ["index.html", text => text.replace('"@type": "Person"', '"@type":'), /invalid Person JSON-LD/],
-    ["index.html", text => text.replace(/ defer><\/script>/, ' async></script>'), /must use defer/],
+    ["studio.html", text => text.replace(/ defer><\/script>/, ' async></script>'), /must use defer/],
     ["site.webmanifest", () => "{broken", /invalid JSON/],
     ["styles.css", text => text + '\nbody{background:url("/missing.png")}', /not published/],
     ["assets/optional-games.js", text => text + '\nconst missing = "/assets/missing.js";', /not published/],

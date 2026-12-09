@@ -22,13 +22,13 @@ export function entryResourcePaths(html) {
   return { scripts, styles };
 }
 
-export async function measureArtifact(directory) {
+export async function measureArtifact(directory, entryPoint = "index.html") {
   const manifest = await readArtifactManifest(directory);
   const entries = await Promise.all(Object.entries(manifest.assets).map(async ([source, entry]) => {
     const bytes = await readFile(join(directory, entry.path));
     return { source, path: entry.path, bytes, rawBytes: bytes.length, gzipBytes: gzipSync(bytes).length };
   }));
-  const html = entries.find(entry => entry.source === "index.html");
+  const html = entries.find(entry => entry.source === entryPoint);
   const text = html.bytes.toString("utf8");
   const { scripts, styles } = entryResourcePaths(text);
   const summarize = paths => {
@@ -50,7 +50,7 @@ export function checkBudgets(measurement, budget) {
     ["eager JavaScript bytes", measurement.eagerJavaScript.rawBytes, budget.eagerJavaScriptBytes],
     ["eager script requests", measurement.eagerJavaScript.count, budget.eagerScriptCount],
     ["eager stylesheet bytes", measurement.eagerCSS.rawBytes, budget.eagerCSSBytes],
-    ["homepage HTML bytes", measurement.htmlBytes, budget.htmlBytes],
+    ["entry HTML bytes", measurement.htmlBytes, budget.htmlBytes],
     ["complete artifact bytes", measurement.publicBytes, budget.publicBytes],
   ];
   for (const [name, actual, limit] of checks) {
@@ -62,8 +62,13 @@ export function checkBudgets(measurement, budget) {
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   try {
-    const measurement = await measureArtifact(resolve(process.argv[2] || "dist"));
+    const directory = resolve(process.argv[2] || "dist");
     const budget = JSON.parse(await readFile(new URL("../performance-budgets.json", import.meta.url), "utf8"));
-    console.log(JSON.stringify({ ...measurement, checks: checkBudgets(measurement, budget) }, null, 2));
+    const results = {};
+    for (const page of ["index.html", "studio.html"]) {
+      const measurement = await measureArtifact(directory, page);
+      results[page] = { ...measurement, checks: checkBudgets(measurement, budget) };
+    }
+    console.log(JSON.stringify(results, null, 2));
   } catch (error) { console.error(`Performance budget failed: ${error.message}`); process.exitCode = 1; }
 }

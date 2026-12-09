@@ -39,6 +39,26 @@ export function renderProjects(html, projects = PROJECTS, featuredId = FEATURED_
               <a data-scene-demo href="${escape(featured.demo.url)}" aria-label="${escape(featured.demo.ariaLabel)}">${escape(featured.demo.label)}</a>
             </nav>`,
   };
+  return replaceRegions(html, blocks);
+}
+
+export function renderIndex(html, projects = PROJECTS) {
+  const featured = projects.find(project => project.id === FEATURED_PROJECT_ID);
+  return replaceRegions(html, {
+    cover: `<a class="cover" href="${escape(featured.demo.url)}" aria-label="Explore ${escape(featured.displayName)}, the interactive Macintosh exhibit">
+          <img src="/assets/projects/macintosh-study.jpg" width="730" height="485" fetchpriority="high" alt="The Macintosh 128K, keyboard and mouse rendered in Architecture Lab">
+          <span class="cover-caption"><strong>${escape(featured.displayName)}</strong><span>Macintosh 128K <span aria-hidden="true">↗</span></span></span>
+        </a>`,
+    index: projects.map(project => `<li id="${project.id}" class="work-row">
+            <div><p class="work-kind">${escape(project.kind)}</p>
+              <h3><a data-demo="${project.id}" href="${escape(project.demo.url)}" aria-label="Open ${escape(project.displayName)}">${escape(project.displayName)} <span aria-hidden="true">↗</span></a></h3></div>
+            <p class="work-description">${escape(project.description)}</p>
+            <a class="source-link" data-source="${project.id}" href="${escape(project.source)}" aria-label="${escape(project.displayName)} source on GitHub">Source <span aria-hidden="true">↗</span></a>
+          </li>`).join("\n          "),
+  });
+}
+
+function replaceRegions(html, blocks) {
   for (const [name, content] of Object.entries(blocks)) {
     const start = `<!-- projects:${name} -->`, end = `<!-- /projects:${name} -->`;
     if (html.split(start).length !== 2 || html.split(end).length !== 2) throw new Error(`Expected one projects:${name} region`);
@@ -49,13 +69,14 @@ export function renderProjects(html, projects = PROJECTS, featuredId = FEATURED_
   return html;
 }
 
-export async function generateProjects({ root = projectRoot, destination = join(root, "index.html") } = {}) {
-  const html = renderProjects(await readFile(join(root, "index.html"), "utf8"));
-  await writeFile(destination, html);
-  return html;
+export async function generateProjects({ root = projectRoot } = {}) {
+  for (const [name, render] of [["index.html", renderIndex], ["studio.html", renderProjects]]) {
+    const path = join(root, name);
+    await writeFile(path, render(await readFile(path, "utf8")));
+  }
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   await generateProjects();
-  console.log(`Generated ${PROJECTS.length} projects in index.html.`);
+  console.log(`Generated ${PROJECTS.length} projects in the portfolio and studio.`);
 }

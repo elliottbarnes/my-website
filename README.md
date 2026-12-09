@@ -1,8 +1,8 @@
-# Elliott Barnes / terminal portfolio
+# Elliott Barnes / portfolio
 
-A static terminal portfolio for [elliottbarnes.ca](https://elliottbarnes.ca), with no runtime dependencies. The terminal, source discoveries, and Dragon Ball arcade remain optional ways to explore the projects; the header also links directly to the connection panel.
+The homepage is a static project index with direct links to seven public demos and their source. The featured Macintosh image comes from the live Architecture Lab model. Studio opens the interactive terminal and arcade on demand.
 
-The animated entrance renders Elliott’s selected Memoji as moving source-code characters. The entrance shows the existing role and project-focus copy before any interaction. A minimal header links directly to GitHub; “explore projects” opens the featured Architecture Lab project directly. The `whoami` panel remains available in the wheel and command menu. Pause and theme controls remain visible with 44px minimum targets. Each project has a public repository and a full interactive playground hosted on GitHub Pages:
+The [design language](docs/design-language.md) documents the shared typography, navigation, colour, and focus rules. The public apps vendor the same [stylesheet](assets/portfolio-system.css) with their independent releases.
 
 | Project | Playground | Source |
 | --- | --- | --- |
@@ -14,7 +14,7 @@ The animated entrance renders Elliott’s selected Memoji as moving source-code 
 | batchline — batching and backpressure | [Shape the traffic](https://elliottbarnes.github.io/batchline/) | [Repository](https://github.com/elliottbarnes/batchline) |
 | evaldeck — output contracts | [Inspect the checks](https://elliottbarnes.github.io/evaldeck/) | [Repository](https://github.com/elliottbarnes/evaldeck) |
 
-## Interaction and accessibility
+## Studio interaction and accessibility
 
 The entrance takes its visual direction from [hancore.dev](https://hancore.dev/): a dark monospace canvas, code backdrop, quiet status line, and compact theme/entry controls. Its implementation is original; the portrait is Elliott’s supplied Memoji, and the code comes from his public GitHub projects. All fonts and image assets are served locally, with no analytics, API calls, or paid services.
 
@@ -56,7 +56,7 @@ Production still uses the existing GitHub Actions deployment to a private S3 ori
 
 [Website operations](docs/aws-operations.md) covers read-only drift checks, build-derived security-header proposals and a local recovery validator. These tools do not mutate AWS. Proposed CSP/HSTS changes, recurring monitoring and production recovery still require review and authorization.
 
-The former handheld design is recoverable in Git history. Existing experimental work under `side-projects/live-demo-lab` is preserved and excluded from publication. The old project repositories remain independent and unchanged.
+The former handheld design is recoverable in Git history. Existing experimental work under `side-projects/live-demo-lab` is preserved and excluded from publication. The project repositories release their public apps independently.
 
 ## Icon credit
 

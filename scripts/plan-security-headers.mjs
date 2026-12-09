@@ -3,12 +3,16 @@ import { readFile } from "node:fs/promises";
 import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
+import { readArtifactManifest } from "./artifact.mjs";
+
 // A proposed header set, never an AWS update request. Generate from final build
 // bytes: editing JSON-LD changes its CSP hash even when only whitespace changes.
 export async function generateSecurityHeaders(directory) {
   const scripts = new Set();
   const documents = {};
-  for (const name of ["index.html", "404.html"]) {
+  const manifest = await readArtifactManifest(directory, { optional: true });
+  const published = manifest ? Object.values(manifest.assets).map(entry => entry.path) : ["index.html", "404.html"];
+  for (const name of published.filter(file => file.endsWith(".html"))) {
     const html = await readFile(resolve(directory, name), "utf8");
     documents[name] = createHash("sha256").update(html).digest("hex");
     for (const [, attributes, body] of html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script\s*>/gi)) {

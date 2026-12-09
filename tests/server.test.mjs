@@ -34,13 +34,16 @@ test("preview serves the artifact and versioned assets with correct types and HE
   assert.equal(head.status, 200);
   assert.equal(head.headers.get("content-length"), String(Buffer.byteLength(content)));
   assert.equal(await head.text(), "");
-  const css = await fetch(`${url}/${asset("styles.css")}`);
-  assert.match(css.headers.get("content-type"), /^text\/css/);
-  await css.arrayBuffer();
-  for (const [file, type] of [["styles.css", "text/css"], ["script.js", "text/javascript"]]) {
+  const studioPath = "/" + asset("studio.html");
+  assert.ok(content.includes(studioPath));
+  const studio = await (await fetch(url + studioPath)).text();
+  for (const [document, file, type] of [
+    [content, "assets/portfolio.css", "text/css"],
+    [studio, "styles.css", "text/css"],
+    [studio, "script.js", "text/javascript"],
+  ]) {
     const path = "/" + asset(file);
-    assert.ok(content.includes(path));
-    assert.ok(path, `HTML must reference versioned ${file}`);
+    assert.ok(document.includes(path), `HTML must reference versioned ${file}`);
     const response = await fetch(url + path);
     assert.equal(response.status, 200);
     assert.ok(response.headers.get("content-type").startsWith(type));
