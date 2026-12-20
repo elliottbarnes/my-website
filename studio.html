@@ -2,6 +2,7 @@
 <html lang="en" data-theme="blackmoney">
   <head>
     <meta charset="utf-8">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta name="description" content="Elliott Barnes, Senior Software Developer. Explore compilers, interactive systems, and AI experiments through working demos and source code.">
     <meta name="theme-color" content="#090e18">
@@ -21,7 +22,7 @@
     <a class="skip-link" href="#about">Skip to content</a>
     <div class="page">
       <header class="masthead">
-        <a class="wordmark" href="/" aria-label="Return to Elliott Barnes’s portfolio"><span class="eb-mark" aria-hidden="true">EB</span><span>Portfolio</span></a>
+        <a class="wordmark" href="/" aria-label="EB Portfolio — Return to Elliott Barnes’s portfolio"><span class="eb-mark" aria-hidden="true">EB</span> <span>Portfolio</span></a>
         <span class="byline visually-hidden">ai wizard</span><span class="system-badge" aria-hidden="true">capsule / dev</span>
         <a class="github-link" href="https://github.com/elliottbarnes" rel="me">github</a>
         <a class="connect-link" href="#connect">connect</a>
@@ -34,7 +35,7 @@
             <p>Compilers, interactive systems, and small worlds you can take apart.</p>
           </div>
           <div class="scene" id="scene">
-            <div class="scene-heading"><span aria-hidden="true">~/projects</span><button type="button" data-scene-file aria-label="Show this project’s Git history" title="git history">architecture-lab/src/framebuffer.js</button></div>
+            <div class="scene-heading"><span aria-hidden="true">~/projects</span><button type="button" data-scene-file aria-label="architecture-lab/src/framebuffer.js — Show this project’s Git history" title="git history">architecture-lab/src/framebuffer.js</button></div>
             <div class="scene-body" tabindex="0" role="group" aria-label="interactive source code" aria-describedby="scene-instructions">
               <pre class="code-wall" aria-hidden="true"><code id="code-wall">export function byteLocation(x, y) {
   requireInteger(x, 'x'); requireInteger(y, 'y');
@@ -60,7 +61,7 @@
 <nav class="scene-project-links" aria-label="Explore the current source project">
               <a data-scene-source href="https://github.com/elliottbarnes/architecture-lab">source ↗</a>
               <button type="button" data-scene-try hidden>try framebuffer scan</button>
-              <a data-scene-demo href="https://elliottbarnes.github.io/architecture-lab/" aria-label="Open Architecture Lab live demo">open exhibit ↗</a>
+              <a data-scene-demo href="https://elliottbarnes.github.io/architecture-lab/" aria-label="open exhibit ↗ — Architecture Lab">open exhibit ↗</a>
             </nav>
 <!-- /projects:scene-links -->
             <p id="scene-instructions" class="visually-hidden">Tap a line to explore it; each new activation reveals another source experiment. With a keyboard, use up and down to choose a line, Space to reveal its graphic, N to discover the next experiment, and Escape to return to code. In Git history, left and right select commits. Drag a graphic to pull it. In ECDSA, left and right step through signing and verification; use the controls to play or change the message hash.</p>
@@ -134,7 +135,7 @@
 <!-- projects:panels -->
 <article id="architecture-lab" class="terminal-panel" data-panel="architecture-lab" data-project-label="architecture" data-project-aliases="architecture" data-project-search="architecture mac macintosh hardware computer memory" data-experiment="object" data-experiment-label="framebuffer scan" tabindex="-1" aria-labelledby="architecture-title">
               <p class="prompt"><span>elliott@dev</span> ~/projects <span class="prompt-command">› open architecture-lab</span></p><p class="project-kind">01 / Computer architecture</p><h2 id="architecture-title">architecture lab</h2><p class="project-description">Take apart three generations of Macintosh hardware in 3D. Follow a signal from a keypress to the screen.</p>
-              <div class="project-actions"><a data-demo="architecture-lab" href="https://elliottbarnes.github.io/architecture-lab/" aria-label="Open Architecture Lab live demo">open exhibit ↗</a><a data-source="architecture-lab" href="https://github.com/elliottbarnes/architecture-lab" aria-label="Architecture Lab source on GitHub">source ↗</a></div>
+              <div class="project-actions"><a data-demo="architecture-lab" href="https://elliottbarnes.github.io/architecture-lab/" aria-label="open exhibit ↗ — Architecture Lab">open exhibit ↗</a><a data-source="architecture-lab" href="https://github.com/elliottbarnes/architecture-lab" aria-label="source ↗ — Architecture Lab on GitHub">source ↗</a></div>
               <img class="project-screenshot" src="/assets/projects/architecture-lab.jpg" width="1000" height="700" alt="Architecture Lab live playground preview" loading="lazy" decoding="async"><div class="code-preview"><div>input → instructions → memory → display</div><pre><code><span class="syntax-comment">// look beneath the screen</span>
 
 01  explore the machine
@@ -144,7 +145,7 @@
             </article>
             <article id="glassbox" class="terminal-panel" data-panel="glassbox" data-project-label="glassbox" data-project-aliases="" data-project-search="compiler compilers webassembly wasm typed language" data-experiment="tokens" data-experiment-label="compile sketch" tabindex="-1" aria-labelledby="glassbox-title">
               <p class="prompt"><span>elliott@dev</span> ~/projects <span class="prompt-command">› open glassbox</span></p><p class="project-kind">02 / WebAssembly compiler</p><h2 id="glassbox-title">glassbox</h2><p class="project-description">Compile a typed language to WebAssembly and compare the result with a reference interpreter.</p>
-              <div class="project-actions"><a data-demo="glassbox" href="https://elliottbarnes.github.io/glassbox/" aria-label="Open Glassbox live demo">open playground ↗</a><a data-source="glassbox" href="https://github.com/elliottbarnes/glassbox" aria-label="Glassbox source on GitHub">source ↗</a></div>
+              <div class="project-actions"><a data-demo="glassbox" href="https://elliottbarnes.github.io/glassbox/" aria-label="open playground ↗ — Glassbox">open playground ↗</a><a data-source="glassbox" href="https://github.com/elliottbarnes/glassbox" aria-label="source ↗ — Glassbox on GitHub">source ↗</a></div>
               <img class="project-screenshot" src="/assets/projects/glassbox.jpg" width="1000" height="700" alt="Glassbox live playground preview" loading="lazy" decoding="async"><div class="code-preview"><div>compiler / docs/core.js</div><pre><code>export function compile(source, { optimized = true } = {}) {
   const tokens = tokenize(source); const ast = parse(tokens); const ir = lower(ast); const optimization = optimize(ir);
   const selectedIR = optimized ? optimization.ir : ir; const wasm = emitWasm(selectedIR);
@@ -154,7 +155,7 @@
             </article>
             <article id="pixel-language" class="terminal-panel" data-panel="pixel-language" data-project-label="pixel" data-project-aliases="pixel" data-project-search="pixel graphics shader shaders glsl language compiler" data-experiment="interference" data-experiment-label="interference field" tabindex="-1" aria-labelledby="pixel-title">
               <p class="prompt"><span>elliott@dev</span> ~/projects <span class="prompt-command">› open pixel-language</span></p><p class="project-kind">03 / Graphics language</p><h2 id="pixel-title">pixel language</h2><p class="project-description">Edit a shader, inspect the GLSL it generates, and watch the program draw on the GPU.</p>
-              <div class="project-actions"><a data-demo="pixel-language" href="https://elliottbarnes.github.io/pixel-language/" aria-label="Open Pixel Language live demo">open playground ↗</a><a data-source="pixel-language" href="https://github.com/elliottbarnes/pixel-language" aria-label="Pixel Language source on GitHub">source ↗</a></div>
+              <div class="project-actions"><a data-demo="pixel-language" href="https://elliottbarnes.github.io/pixel-language/" aria-label="open playground ↗ — Pixel Language">open playground ↗</a><a data-source="pixel-language" href="https://github.com/elliottbarnes/pixel-language" aria-label="source ↗ — Pixel Language on GitHub">source ↗</a></div>
               <img class="project-screenshot" src="/assets/projects/pixel-language.jpg" width="1000" height="700" alt="Pixel Language live playground preview" loading="lazy" decoding="async"><div class="code-preview"><div>interference.pixel / docs/presets.js</div><pre><code>// Interference · a field of phase-shifted waves
 let p = (uv - 0.5) * vec2(resolution.x / resolution.y, 1);
 let t = time * 0.32;
@@ -169,7 +170,7 @@ output color * (0.35 + 0.65 * glow);</code></pre></div>
             </article>
             <article id="automata-lab" class="terminal-panel" data-panel="automata-lab" data-project-label="automata" data-project-aliases="automata" data-project-search="automata regex regular expression pattern dfa nfa matching compiler" data-experiment="graph" data-experiment-label="breadth-first search" tabindex="-1" aria-labelledby="automata-title">
               <p class="prompt"><span>elliott@dev</span> ~/projects <span class="prompt-command">› open automata-lab</span></p><p class="project-kind">04 / Regular expression engine</p><h2 id="automata-title">automata lab</h2><p class="project-description">Turn a regular expression into a state machine. Step through a string to see exactly where it matches.</p>
-              <div class="project-actions"><a data-demo="automata-lab" href="https://elliottbarnes.github.io/automata-lab/" aria-label="Open Automata Lab live demo">open playground ↗</a><a data-source="automata-lab" href="https://github.com/elliottbarnes/automata-lab" aria-label="Automata Lab source on GitHub">source ↗</a></div>
+              <div class="project-actions"><a data-demo="automata-lab" href="https://elliottbarnes.github.io/automata-lab/" aria-label="open playground ↗ — Automata Lab">open playground ↗</a><a data-source="automata-lab" href="https://github.com/elliottbarnes/automata-lab" aria-label="source ↗ — Automata Lab on GitHub">source ↗</a></div>
               <img class="project-screenshot" src="/assets/projects/automata-lab.jpg" width="1000" height="700" alt="Automata Lab live playground preview" loading="lazy" decoding="async"><div class="code-preview"><div>regular expression → NFA → DFA → minimization</div><pre><code><span class="syntax-value">(a|b)*abb</span>
 
 <span class="syntax-comment">// turn a pattern into a machine</span>
@@ -178,17 +179,17 @@ output color * (0.35 + 0.65 * glow);</code></pre></div>
             </article>
             <article id="ellmiott" class="terminal-panel" data-panel="ellmiott" data-project-label="ellmiott" data-project-aliases="" data-project-search="attention gpt model tokens prediction transformer ai" tabindex="-1" aria-labelledby="ellmiott-title">
               <p class="prompt"><span>elliott@dev</span> ~/projects <span class="prompt-command">› open ellmiott</span></p><p class="project-kind">05 / Language model</p><h2 id="ellmiott-title">ellmiott</h2><p class="project-description">Train a tiny GPT on your own writing. See what it predicts, then step through an agent’s decisions.</p>
-              <div class="project-actions"><a data-demo="ellmiott" href="https://elliottbarnes.github.io/ellmiott/" aria-label="Open ellmiott browser demo">inspect the model ↗</a><a data-source="ellmiott" href="https://github.com/elliottbarnes/ellmiott" aria-label="ellmiott source on GitHub">source ↗</a></div>
+              <div class="project-actions"><a data-demo="ellmiott" href="https://elliottbarnes.github.io/ellmiott/" aria-label="inspect the model ↗ — ellmiott">inspect the model ↗</a><a data-source="ellmiott" href="https://github.com/elliottbarnes/ellmiott" aria-label="source ↗ — ellmiott on GitHub">source ↗</a></div>
               <img class="project-screenshot" src="/assets/projects/ellmiott.jpg" width="1280" height="720" alt="ellmiott interactive browser demo" loading="lazy" decoding="async"><div class="code-preview"><div>text → tokens → attention → prediction</div></div>
             </article>
             <article id="batchline" class="terminal-panel" data-panel="batchline" data-project-label="batchline" data-project-aliases="" data-project-search="batch batching queue backpressure inference scheduling" tabindex="-1" aria-labelledby="batchline-title">
               <p class="prompt"><span>elliott@dev</span> ~/projects <span class="prompt-command">› open batchline</span></p><p class="project-kind">06 / Inference infrastructure</p><h2 id="batchline-title">batchline</h2><p class="project-description">Change incoming traffic and watch a bounded queue batch requests or reject work.</p>
-              <div class="project-actions"><a data-demo="batchline" href="https://elliottbarnes.github.io/batchline/" aria-label="Open batchline browser demo">shape the traffic ↗</a><a data-source="batchline" href="https://github.com/elliottbarnes/batchline" aria-label="Batchline source on GitHub">source ↗</a></div>
+              <div class="project-actions"><a data-demo="batchline" href="https://elliottbarnes.github.io/batchline/" aria-label="shape the traffic ↗ — Batchline">shape the traffic ↗</a><a data-source="batchline" href="https://github.com/elliottbarnes/batchline" aria-label="source ↗ — Batchline on GitHub">source ↗</a></div>
               <img class="project-screenshot" src="/assets/projects/batchline.jpg" width="1280" height="720" alt="batchline interactive browser demo" loading="lazy" decoding="async"><div class="code-preview"><div>arrivals → queue → batch → response</div></div>
             </article>
             <article id="evaldeck" class="terminal-panel" data-panel="evaldeck" data-project-label="evaldeck" data-project-aliases="" data-project-search="evaluation eval contracts checks regressions baseline answers ai" tabindex="-1" aria-labelledby="evaldeck-title">
               <p class="prompt"><span>elliott@dev</span> ~/projects <span class="prompt-command">› open evaldeck</span></p><p class="project-kind">07 / Output contracts</p><h2 id="evaldeck-title">evaldeck</h2><p class="project-description">Edit a saved AI answer and see which output checks pass, fail, or regress against a baseline.</p>
-              <div class="project-actions"><a data-demo="evaldeck" href="https://elliottbarnes.github.io/evaldeck/" aria-label="Open evaldeck browser demo">inspect the checks ↗</a><a data-source="evaldeck" href="https://github.com/elliottbarnes/evaldeck" aria-label="EvalDeck source on GitHub">source ↗</a></div>
+              <div class="project-actions"><a data-demo="evaldeck" href="https://elliottbarnes.github.io/evaldeck/" aria-label="inspect the checks ↗ — EvalDeck">inspect the checks ↗</a><a data-source="evaldeck" href="https://github.com/elliottbarnes/evaldeck" aria-label="source ↗ — EvalDeck on GitHub">source ↗</a></div>
               <img class="project-screenshot" src="/assets/projects/evaldeck.jpg" width="1280" height="720" alt="evaldeck interactive browser demo" loading="lazy" decoding="async"><div class="code-preview"><div>fixtures → checks → baseline → regression</div></div>
             </article>
 <!-- /projects:panels -->
@@ -196,13 +197,13 @@ output color * (0.35 + 0.65 * glow);</code></pre></div>
               <p class="prompt"><span>elliott@dev</span> ~ <span class="prompt-command">› ls links/</span></p><h2 id="connect-title">let’s connect.</h2><p class="project-description">Connect with me on LinkedIn, or explore my code on GitHub.</p><div class="connect-links"><a href="https://www.linkedin.com/in/elliottbarnes1/" rel="me"><span>linkedin</span><span>Elliott Barnes ↗</span></a><a href="https://github.com/elliottbarnes" rel="me"><span>github</span><span>elliottbarnes ↗</span></a></div>
             </article>
           </div>
-          <aside class="workspace-avatar" aria-hidden="true"><p class="scouter-title">scouter / EB</p><img src="/assets/memoji-saiyan.webp" width="512" height="512" alt="" loading="lazy" decoding="async"><p>cursor <span data-workspace-pointer>0.500, 0.500</span><br>input / local<br>mode / explore</p></aside><div class="workspace-status"><span><span class="mode">NORMAL</span> <span id="status-view">whoami</span></span><span id="keyboard-help">↑↓ wheel · j/k browse</span><div><button class="command-access" type="button" data-command-open aria-label="Open command menu">:cmd</button><button type="button" data-motion-toggle aria-label="Pause animation">:pause</button><button type="button" data-theme-toggle aria-label="Change theme">:theme</button><a data-home href="#">:home</a></div></div>
+          <aside class="workspace-avatar" aria-hidden="true"><p class="scouter-title">scouter / EB</p><img src="/assets/memoji-saiyan.webp" width="512" height="512" alt="" loading="lazy" decoding="async"><p>cursor <span data-workspace-pointer>0.500, 0.500</span><br>input / local<br>mode / explore</p></aside><div class="workspace-status"><span><span class="mode">NORMAL</span> <span id="status-view">whoami</span></span><span id="keyboard-help">↑↓ wheel · j/k browse</span><div><button class="command-access" type="button" data-command-open aria-label=":cmd — Open command menu">:cmd</button><button type="button" data-motion-toggle aria-label="Pause animation">:pause</button><button type="button" data-theme-toggle aria-label="Change theme">:theme</button><a data-home href="#">:home</a></div></div>
         </section>
       </main>
       <p class="visually-hidden" data-radar-feedback role="status" aria-live="polite" aria-atomic="true"></p>
       <footer class="colophon"><button class="training-trigger" type="button" data-game-trigger data-arcade-open="choose" aria-label="Open Capsule Arcade" title="capsule arcade"><img src="/assets/dragon-ball-7.webp" width="128" height="128" alt="" loading="lazy" decoding="async"></button><p>© <span data-current-year>2026</span> elliott</p><p>Icon: <a href="https://www.iconarchive.com/show/dragon-ballz-icons-by-musett/Dragon-Ball-icon.html">Musett</a> / <a href="https://creativecommons.org/licenses/by-nc-nd/4.0/">CC BY-NC-ND</a></p></footer>
     </div>
-    <dialog id="command-dialog" aria-labelledby="command-title"><div class="dialog-heading"><h2 id="command-title">command</h2><button type="button" data-command-close aria-label="Close command menu">esc</button></div><form id="command-form"><label for="command-input">find a project or run a command</label><div class="command-input-row"><span aria-hidden="true">:</span><input id="command-input" type="text" autocomplete="off" spellcheck="false" placeholder="compiler, regex, theme…"><button type="submit">run ↵</button></div></form><div class="command-options"><button type="button" data-command="about">whoami</button><!-- projects:commands -->
+    <dialog id="command-dialog" aria-labelledby="command-title"><div class="dialog-heading"><h2 id="command-title">command</h2><button type="button" data-command-close aria-label="esc — Close command menu">esc</button></div><form id="command-form"><label for="command-input">find a project or run a command</label><div class="command-input-row"><span aria-hidden="true">:</span><input id="command-input" type="text" autocomplete="off" spellcheck="false" placeholder="compiler, regex, theme…"><button type="submit">run ↵</button></div></form><div class="command-options"><button type="button" data-command="about">whoami</button><!-- projects:commands -->
 <button type="button" data-command="architecture-lab">architecture lab</button><button type="button" data-command="glassbox">glassbox</button><button type="button" data-command="pixel-language">pixel language</button><button type="button" data-command="automata-lab">automata lab</button><button type="button" data-command="ellmiott">ellmiott</button><button type="button" data-command="batchline">batchline</button><button type="button" data-command="evaldeck">evaldeck</button>
 <!-- /projects:commands --><button type="button" data-command="connect">links</button><button type="button" data-command="theme">theme</button><button type="button" data-command="motion">motion</button><button type="button" data-command="ecdsa">ecdsa</button><button type="button" data-command="arcade">arcade</button><button type="button" data-command="piccolo">piccolo</button><button type="button" data-command="platformer">platformer</button><button type="button" data-command="goku">goku</button><button type="button" data-command="help">help</button></div><p id="command-feedback" role="status">A small set of shortcuts. Try “help”.</p></dialog>
     <dialog id="training-dialog" aria-labelledby="training-title">

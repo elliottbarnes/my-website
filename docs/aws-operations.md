@@ -33,6 +33,12 @@ certificate reads were denied to this profile. Preserve those unknowns; do not
 switch to administrator access. No complete import or CloudFront update payload
 can be safely prepared until the existing configuration and ETags are available.
 
+## Document policy and edge headers
+
+The homepage, versioned Studio and error page enforce a content security policy immediately after the character set declaration. They restrict scripts and assets to the site, block connections, frames and form submissions, and disallow a base URL override. The error page blocks scripts. Studio allows inline style changes for its interactive controls. These policies travel with the files, including on rollback to a release that contains them.
+
+The edge handles framing protection and HSTS. Changing the response headers is a separate operation. Browser checks exercise the candidate HTTP policy alongside the document policy. A report-only header alone does not enforce its rules.
+
 ## Proposed security headers
 
 After the final build and artifact verification:
@@ -41,7 +47,7 @@ After the final build and artifact verification:
 node scripts/plan-security-headers.mjs dist
 ```
 
-This emits proposed HTTP headers plus the exact SHA-256 hashes of both HTML files.
+This emits proposed HTTP headers plus the exact SHA-256 hashes of every HTML file.
 It hashes inline JSON-LD from the final artifact, refuses unexpected executable
 inline JavaScript, and supplies both enforcement and report-only CSP forms for
 browser testing. It does **not** emit an executable AWS update. Regenerate it after

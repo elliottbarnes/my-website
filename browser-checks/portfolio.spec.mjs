@@ -62,7 +62,7 @@ async function unobstructed(controls) {
 const entranceControls = '.scene-project-links a, .scene-project-links button, .entrance-controls button, [data-enter]';
 
 async function accessible(page, testInfo, name) {
-  const result = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']).analyze();
+  const result = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze();
   await testInfo.attach(`accessibility-${name}`, { body: JSON.stringify(result.violations, null, 2), contentType: 'application/json' });
   expect(result.violations.map(({ id, impact, nodes }) => ({ id, impact, nodes: nodes.map(n => ({ target: n.target, summary: n.failureSummary })) }))).toEqual([]);
 }
@@ -522,4 +522,31 @@ test('pixel press edits a byte with keyboard and touch and restores the original
     await expect(page.locator('.pixel-grid button[tabindex="0"]')).toHaveCount(1);
     await noOverflow(page);
   } finally { await context.close(); }
+});
+
+test('a fast stroke fills gaps, erases on a second pass and undoes as one edit', async ({ page, baseURL }) => {
+  await page.goto(baseURL);
+  const undo = page.locator('[data-undo]');
+  await expect(undo).toBeDisabled();
+  await page.locator('[data-clear]').click();
+  const row = page.locator('.pixel-grid [role="row"]').first();
+  const bounds = await row.boundingBox();
+  const stroke = async () => {
+    const y = bounds.y + bounds.height / 2;
+    await page.mouse.move(bounds.x + 8, y);
+    await page.mouse.down();
+    await page.mouse.move(bounds.x + bounds.width - 8, y);
+    await page.mouse.up();
+  };
+  await stroke();
+  await expect(page.locator('[data-hex]')).toHaveText('0xFF');
+  await stroke();
+  await expect(page.locator('[data-hex]')).toHaveText('0x00');
+  await undo.click();
+  await expect(row.locator('[aria-pressed="true"]')).toHaveCount(8);
+  await undo.click();
+  await expect(row.locator('[aria-pressed="true"]')).toHaveCount(0);
+  await undo.click();
+  await expect(page.locator('[data-hex]')).toHaveText('0x81');
+  await expect(undo).toBeDisabled();
 });
