@@ -6,7 +6,9 @@ A visitor can choose an experiment, run it, inspect its source, and return to th
 
 The shared stylesheet defines paper, ink, muted text, rules, links, a cobalt EB mark, and three type families. Serif titles name a person or project. System sans carries prose and controls. Monospace is for categories, code, and measurements. The index follows system appearance. Each app chooses a light or dark surface to suit its instrument. A diagnostic colour keeps its meaning inside that tool.
 
-Use a single hairline between sections and group related controls through proximity. Reserve the strongest colour for an action or focus indicator. A project description should tell visitors what they can change and what they can observe. Use a screenshot from the working project when a picture can show the result.
+Use a single hairline between sections and group related controls through proximity. Reserve the strongest colour for an action or focus indicator. A project description should tell visitors what they can change and what they can observe. Lead with one small experiment that responds immediately. In Pixel press each click changes one bit, its pixel and the byte readout. Keep the static print and links useful if the script fails. Reserve motion for feedback and respect reduced motion.
+
+Each project carries its own 12-pixel illustration from the index into the app. The warm computer, lavender cube and other prints in [assets/stamps](../assets/stamps) act as landmarks. Use the same file as `stamp.png` beside the project name, with empty alt text and the `eb-stamp` class. Keep the cobalt EB mark for the route home.
 
 ## Reuse
 

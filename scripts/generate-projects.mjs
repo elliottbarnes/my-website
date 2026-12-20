@@ -45,13 +45,11 @@ export function renderProjects(html, projects = PROJECTS, featuredId = FEATURED_
 export function renderIndex(html, projects = PROJECTS) {
   const featured = projects.find(project => project.id === FEATURED_PROJECT_ID);
   return replaceRegions(html, {
-    cover: `<a class="cover" href="${escape(featured.demo.url)}" aria-label="Explore ${escape(featured.displayName)}, the interactive Macintosh exhibit">
-          <img src="/assets/projects/macintosh-study.jpg" width="730" height="485" fetchpriority="high" alt="The Macintosh 128K, keyboard and mouse rendered in Architecture Lab">
-          <span class="cover-caption"><strong>${escape(featured.displayName)}</strong><span>Macintosh 128K <span aria-hidden="true">↗</span></span></span>
-        </a>`,
+    cover: `<a class="bench-link" href="${escape(featured.demo.url)}">Inside ${escape(featured.displayName)} <span aria-hidden="true">↗</span></a>`,
     index: projects.map(project => `<li id="${project.id}" class="work-row">
-            <div><p class="work-kind">${escape(project.kind)}</p>
-              <h3><a data-demo="${project.id}" href="${escape(project.demo.url)}" aria-label="Open ${escape(project.displayName)}">${escape(project.displayName)} <span aria-hidden="true">↗</span></a></h3></div>
+            <div class="work-title"><img class="eb-stamp" src="/assets/stamps/${escape(project.id)}.png" width="48" height="48" alt="">
+              <div><p class="work-kind">${escape(project.kind)}</p>
+                <h3><a data-demo="${project.id}" href="${escape(project.demo.url)}" aria-label="Open ${escape(project.displayName)}">${escape(project.displayName)} <span aria-hidden="true">↗</span></a></h3></div></div>
             <p class="work-description">${escape(project.description)}</p>
             <a class="source-link" data-source="${project.id}" href="${escape(project.source)}" aria-label="${escape(project.displayName)} source on GitHub">Source <span aria-hidden="true">↗</span></a>
           </li>`).join("\n          "),

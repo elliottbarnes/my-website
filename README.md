@@ -1,6 +1,6 @@
 # Elliott Barnes / portfolio
 
-The homepage is a static project index with direct links to seven public demos and their source. The featured Macintosh image comes from the live Architecture Lab model. Studio opens the interactive terminal and arcade on demand.
+The homepage is a static project index with direct links to seven public demos and their source. Pixel press lets visitors edit an eight-byte drawing and see each row in binary and hex. The initial print and navigation also work without JavaScript. Studio opens the interactive terminal and arcade on demand.
 
 The [design language](docs/design-language.md) documents the shared typography, navigation, colour, and focus rules. The public apps vendor the same [stylesheet](assets/portfolio-system.css) with their independent releases.
 
