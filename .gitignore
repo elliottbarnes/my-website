@@ -19,3 +19,6 @@ test-results/
 !.env.example
 !.env.sample
 .aws/
+/.firebase/
+/firebase-debug*.log
+/gha-creds-*.json

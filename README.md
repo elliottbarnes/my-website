@@ -21,7 +21,7 @@ Use Node 24. For example, to update the ellmiott description, edit its entry in 
 1. Run `npm run check` to build, validate and measure the release. Preview it with `node server.mjs --dir dist`.
 2. Run `npm test` for source tests. For a UI change, follow [browser setup](docs/browser-checks.md) and use `npm run test:browser -- --grep "pixel press|fast stroke"` for just the drawing tests. CI covers both browser engines.
 3. Review the diff and open a PR against `main`. Wait for **Verify public artifact**. A merge starts [deployment](DEPLOYMENT.md).
-4. From a checkout of the deployed commit, run `npm run check` and `npm run check:live`. To check independent Pages sites alone, run `npm run check:apps`. It checks each demo, canonical URL, return link, source destination, stamp and shared stylesheet.
+4. From a checkout of the deployed commit, run `npm run check` and `npm run check:live`. Use `npm run check:firebase` for the Google copy. To check independent Pages sites alone, run `npm run check:apps`. It checks each demo, canonical URL, return link, source destination, stamp and shared stylesheet.
 
 ## Studio interaction and accessibility
 
@@ -61,7 +61,7 @@ See [browser checks](docs/browser-checks.md) for the Chromium/WebKit journeys, a
 
 `performance-budgets.json` caps eager script count/bytes, CSS, HTML and total artifact size. These are deterministic regression gates, not Core Web Vitals or a complete page-transfer measurement. Review a budget increase with evidence of its visitor benefit. Optional source-effect modules load only when activated, with bounded loading, retry and cancellation; games remain lazy-loaded. Theme text and control colors are contrast-adjusted separately from the original decorative palettes.
 
-Production still uses the existing GitHub Actions deployment to a private S3 origin and CloudFront, with version-based recovery. See [DEPLOYMENT.md](DEPLOYMENT.md).
+One merge publishes the same checked build to [elliottbarnes.ca](https://elliottbarnes.ca/) and [Google](https://elliottbarnes-portfolio.web.app/). The domain still points to CloudFront. See [AWS deployment and recovery](DEPLOYMENT.md) or [Google hosting and cutover](docs/google-hosting.md).
 
 [Website operations](docs/aws-operations.md) covers read-only drift checks, build-derived security-header proposals and a local recovery validator. These tools do not mutate AWS. Proposed CSP/HSTS changes, recurring monitoring and production recovery still require review and authorization.
 
