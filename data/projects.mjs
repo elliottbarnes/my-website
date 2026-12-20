@@ -138,7 +138,7 @@ export const PROJECTS = Object.freeze([
     "displayName": "ellmiott",
     "titleId": "ellmiott-title",
     "kind": "Language model",
-    "description": "Generate text with a small GPT and inspect the attention behind its next-character prediction.",
+    "description": "Train a tiny GPT on your own writing. See what it predicts, then step through an agent’s decisions.",
     "aliases": [],
     "search": "attention gpt model tokens prediction transformer ai",
     "image": {

@@ -498,3 +498,28 @@ test('records animation CPU and heap before and after pause', async ({ page, bro
   await testInfo.attach('animation-diagnostic', { path: observationPath, contentType: 'application/json' });
   await session.detach();
 });
+
+test('pixel press edits a byte with keyboard and touch and restores the original print', async ({ browser, baseURL }) => {
+  const context = await browser.newContext({ viewport: { width: 320, height: 740 }, hasTouch: true });
+  const page = await context.newPage();
+  try {
+    await page.goto(baseURL);
+    const first = page.getByRole('button', { name: 'Row 1, column 1' });
+    await expect(first).toHaveAttribute('aria-pressed', 'true');
+    await first.tap();
+    await expect(page.locator('[data-binary]')).toHaveText('00000001');
+    await expect(page.locator('[data-hex]')).toHaveText('0x01');
+    await first.focus();
+    await page.keyboard.press('ArrowDown');
+    await page.keyboard.press('End');
+    await page.keyboard.press('Space');
+    await expect(page.locator('[data-row]')).toHaveText('Row 2');
+    await expect(page.locator('[data-hex]')).toHaveText('0xC2');
+    await page.getByRole('button', { name: 'Coffee' }).tap();
+    await expect(page.locator('[data-hex]')).toHaveText('0x14');
+    await page.getByRole('button', { name: 'Cat', exact: true }).tap();
+    await expect(page.locator('[data-hex]')).toHaveText('0x81');
+    await expect(page.locator('.pixel-grid button[tabindex="0"]')).toHaveCount(1);
+    await noOverflow(page);
+  } finally { await context.close(); }
+});

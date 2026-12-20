@@ -10,7 +10,8 @@ const person = JSON.parse(html.match(/<script type="application\/ld\+json">([\s\
 test("identity and role agree across the visible entrance, structured data and share metadata", () => {
   const title = html.match(/<title>(.*?)<\/title>/)[1];
   assert.equal(person["@type"], "Person");
-  assert.equal(html.match(/<h1 id="entrance-title">([^<]+)<\/h1>/)[1], person.name);
+  const heading = html.match(/<h1 id="entrance-title">(.*?)<\/h1>/)[1];
+  assert.equal(heading.replace(/<\/?em>/g, ""), person.name);
   assert.equal(html.match(/<p class="entrance-role">([^<]+)<\/p>/)[1], person.jobTitle);
   for (const value of [title, metadata.get("description"), metadata.get("og:title"), metadata.get("twitter:title")]) {
     assert.ok(value.includes(person.name), "public metadata identifies the same person");
