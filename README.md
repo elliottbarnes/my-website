@@ -61,9 +61,7 @@ See [browser checks](docs/browser-checks.md) for the Chromium/WebKit journeys, a
 
 `performance-budgets.json` caps eager script count/bytes, CSS, HTML and total artifact size. These are deterministic regression gates, not Core Web Vitals or a complete page-transfer measurement. Review a budget increase with evidence of its visitor benefit. Optional source-effect modules load only when activated, with bounded loading, retry and cancellation; games remain lazy-loaded. Theme text and control colors are contrast-adjusted separately from the original decorative palettes.
 
-One merge publishes the same checked build to [elliottbarnes.ca](https://elliottbarnes.ca/) and [Google](https://elliottbarnes-portfolio.web.app/). The domain still points to CloudFront. See [AWS deployment and recovery](DEPLOYMENT.md) or [Google hosting and cutover](docs/google-hosting.md).
-
-[Website operations](docs/aws-operations.md) covers read-only drift checks, build-derived security-header proposals and a local recovery validator. These tools do not mutate AWS. Proposed CSP/HSTS changes, recurring monitoring and production recovery still require review and authorization.
+One merge publishes to [Firebase Hosting](docs/google-hosting.md). The release checks the Google address and [elliottbarnes.ca](https://elliottbarnes.ca/) against the same build. See [deployment and recovery](DEPLOYMENT.md). The [AWS operations tools](docs/aws-operations.md) cover the previous host.
 
 The former handheld design is recoverable in Git history. Existing experimental work under `side-projects/live-demo-lab` is preserved and excluded from publication. The project repositories release their public apps independently.
 
