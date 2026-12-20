@@ -9,8 +9,8 @@ on:
 permissions:
   contents: read
 
-# Only supersede checks on the same pull request. The production job
-# serializes publication separately, with its own stale-commit check.
+# Only supersede checks on the same pull request. Each host serializes
+# publication separately and refuses superseded releases.
 concurrency:
   group: portfolio-${{ github.event_name == 'pull_request' && github.ref || github.run_id }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
@@ -192,3 +192,57 @@ jobs:
           include-hidden-files: true
           if-no-files-found: warn
           retention-days: 90
+
+  firebase:
+    name: Deploy Google hosting
+    needs: check
+    if: >-
+      github.repository == 'elliottbarnes/my-website' &&
+      github.ref == 'refs/heads/main' &&
+      (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    environment:
+      name: firebase
+      url: https://elliottbarnes-portfolio.web.app/
+    concurrency:
+      group: portfolio-firebase
+      cancel-in-progress: false
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24'
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: website-${{ github.sha }}
+          path: .
+      - name: Verify Firebase CLI before authentication
+        working-directory: ${{ runner.temp }}
+        run: |
+          curl --fail --silent --show-error --location --proto '=https' --retry 2 --max-time 120 \
+            https://github.com/firebase/firebase-tools/releases/download/v15.38.1/firebase-tools-linux -o firebase
+          echo '46852e021161ae0207cd880c08b21cb312747522643b14fee4126b5810803428  firebase' | sha256sum --check
+          chmod +x firebase
+      - name: Verify checked artifact and refuse superseded commits
+        env:
+          DEPLOY_COMMIT: ${{ github.sha }}
+        run: |
+          node scripts/verify-site.mjs dist --source .
+          test "$(git ls-remote origin refs/heads/main | cut -f1)" = "$DEPLOY_COMMIT"
+      - uses: google-github-actions/auth@9f7340860df7cdfaba9f643d21e26ff0024a5e77 # v3.1.0
+        with:
+          project_id: elliottbarnes-portfolio
+          workload_identity_provider: ${{ vars.FIREBASE_PROVIDER }}
+          service_account: website-publisher@elliottbarnes-portfolio.iam.gserviceaccount.com
+      - name: Publish the verified artifact to Firebase Hosting
+        run: |
+          "$RUNNER_TEMP/firebase" deploy --non-interactive --only hosting \
+            --project elliottbarnes-portfolio --message "GitHub $GITHUB_SHA"
+      - name: Verify the Google release over HTTPS
+        run: npm run check:firebase
