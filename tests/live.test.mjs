@@ -11,7 +11,7 @@ import { verifyLive } from "../scripts/verify-live.mjs";
 const source = fileURLToPath(new URL("..", import.meta.url));
 const origin = "https://elliottbarnes.ca";
 const missingPath = /^\/__portfolio_missing_[a-f0-9-]+\.html$/;
-async function fixture(t) {
+async function fixture(t, expectedOrigin = origin) {
   const directory = await mkdtemp(join(tmpdir(), "portfolio-live-test-"));
   t.after(async () => { await rm(directory, { recursive: true, force: true }); await rm(manifestPath(directory), { force: true }); });
   await buildSite({ root: source, destination: directory });
@@ -26,7 +26,7 @@ async function fixture(t) {
       if (custom !== undefined) return custom;
       const redirects = { "http://elliottbarnes.ca/": `${origin}/`, "http://www.elliottbarnes.ca/": "https://www.elliottbarnes.ca/", "https://www.elliottbarnes.ca/": `${origin}/` };
       if (redirects[url]) return new Response(null, { status: 301, headers: { location: redirects[url] } });
-      const parsed = new URL(url); assert.equal(parsed.origin, origin); assert.equal(parsed.search, "");
+      const parsed = new URL(url); assert.equal(parsed.origin, expectedOrigin); assert.equal(parsed.search, "");
       const missing = missingPath.test(parsed.pathname);
       const key = missing ? "404.html" : parsed.pathname === "/" ? "index.html" : parsed.pathname.slice(1);
       assert.ok(files.has(key), `Unexpected network file: ${url}`);
@@ -90,4 +90,23 @@ test("live invalid retry limits issue no requests", async t => {
   const { directory, requests, mockFetch } = await fixture(t);
   for (const attempts of [0, 4, -1, 1.5, NaN, Infinity]) await assert.rejects(verifyLive(directory, { fetchImpl: mockFetch(), attempts }), /attempts must be between/);
   assert.deepEqual(requests, []);
+});
+
+test("Google verification stays on the Firebase site even when production is healthy", async t => {
+  const google = "https://elliottbarnes-portfolio.web.app";
+  const http = "http://elliottbarnes-portfolio.web.app/";
+  const { directory, files, requests, mockFetch } = await fixture(t, google);
+  const verify = destination => verifyLive(directory, {
+    firebase: true, attempts: 1,
+    fetchImpl: mockFetch(url => url === http
+      ? new Response(null, { status: 301, headers: { location: destination + "/" } })
+      : undefined),
+  });
+  const result = await verify(google);
+  assert.equal(result.origin, google);
+  assert.deepEqual(result.redirects.map(r => r.start), [http]);
+  for (const [key, bytes] of files) assert.equal(result.sha256[key], digest(bytes));
+  assert.equal(result.not_found.sha256, digest(files.get("404.html")));
+  await assert.rejects(verify(origin), /Unexpected redirect destination/);
+  assert.ok(requests.every(url => url === http || url.startsWith(google + "/")));
 });

@@ -6,6 +6,7 @@
     "test": "node --test",
     "check": "npm run build && npm run verify && npm run check:performance",
     "check:apps": "node scripts/check-apps.mjs",
+    "check:firebase": "node scripts/verify-live.mjs dist --firebase",
     "check:live": "node scripts/verify-live.mjs dist && npm run check:apps",
     "build": "node build.mjs",
     "verify": "node scripts/verify-site.mjs dist --source .",

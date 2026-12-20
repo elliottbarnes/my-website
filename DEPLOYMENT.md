@@ -1,6 +1,6 @@
 # Deployment
 
-The portfolio is a dependency-free static site at https://elliottbarnes.ca, served through CloudFront from a private, versioned S3 bucket. No application server runs for the portfolio or its games.
+The portfolio is a dependency-free static site at https://elliottbarnes.ca, served through CloudFront from a private, versioned S3 bucket. A [Firebase Hosting copy](docs/google-hosting.md) runs alongside it. No application server runs for the portfolio or its games.
 
 ## Build and preview
 
@@ -28,13 +28,13 @@ The verifier checks exact file membership, hashes, source-derived output, metada
 
 `.github/workflows/site.yml` runs read-only checks on pull requests. Each run builds once. Chromium and WebKit download the same artifact while the source tests run independently. **Verify public artifact** requires a successful build, both browsers and the source tests. A skipped, failed or cancelled dependency cannot pass that gate. A newer commit cancels superseded checks on that PR.
 
-A successful `main` run transfers `dist/` plus its private manifest to production. The deploy job checks the downloaded bytes against the checked-out source and confirms the commit is still current before requesting AWS credentials.
+A successful check on `main` starts independent AWS and Google jobs. Both download the same artifact and private manifest, verify them against the source and check that the commit is still current. Only the contents of `dist/` are published.
 
-The production environment permits `main`. Deployments are serialized without interrupting active uploads, and superseded commits are refused. Actions are pinned to full commit SHAs. Only the production job can exchange a GitHub OIDC token for temporary credentials; no permanent AWS keys are stored in GitHub.
+The production environment permits `main`. Deployments are serialized without interrupting active uploads, and superseded commits are refused. Actions are pinned to full commit SHAs. Only the production job can assume the AWS role. The Google job uses its own environment and publisher. Both exchange GitHub OIDC tokens for short-lived credentials.
 
 The existing role policies remain in [deploy-trust.json](.github/aws/deploy-trust.json) and [deploy-policy.json](.github/aws/deploy-policy.json). They restrict deployment to this repository/environment, the existing seven root keys, the website's `assets/` prefix, and its CloudFront distribution. Hashed assets fit inside the existing prefix; this change needs no IAM expansion. The role has no delete, IAM administration, bucket-policy, or unrelated-bucket permissions.
 
-## Publication and caching
+## AWS publication and caching
 
 The deployment script verifies the requested Git commit, committed build inputs, AWS account, bucket ownership, and versioning before uploading. It snapshots every object first. A failed HEAD is never treated as proof of absence: an exact-key prefix listing must establish that a new asset does not exist. Missing root objects, denied listings, malformed responses, or unverifiable existing immutable assets abort before any upload.
 
@@ -50,9 +50,9 @@ This sequence avoids mixing old HTML with new fixed-name code; it is not a trans
 
 Once the site and relevant Pages jobs have finished, check out the deployed website commit and run `npm run check && npm run check:live`. This also checks seven independently published demos. A failing Pages check identifies the project to repair or redeploy in its own repository. The S3 deployment verifies its own release and does not wait for external demos.
 
-## Recovery
+## AWS recovery
 
-Every deployment writes `.deployments/run-.../deployment-record.json`, outside the public artifact. It records the source commit, all public hashes and paths, previous versions, reused objects, uploaded versions, invalidation, verification, and any failure stage. Actions retains the record for 90 days, including partial failures. Save important records before retention expires.
+Every AWS deployment writes `.deployments/run-.../deployment-record.json`, outside the public artifact. It records the source commit, all public hashes and paths, previous versions, reused objects, uploaded versions, invalidation, verification, and any failure stage. Actions retains the record for 90 days, including partial failures. Save important records before retention expires.
 
 Prefer redeploying a reviewed source revision on `main`. For an explicitly authorized manual rollback, select a verified earlier deployment record, ensure its referenced immutable assets still exist, and restore that record's root-document S3 versions using `copy-object`. Restore `404.html` before `index.html`, invalidate changed root paths, and verify against the earlier artifact. Preserve exact recorded keys and versions. Do not delete assets or versions. New paths without a previous version are simply left unused by the restored HTML.
 
