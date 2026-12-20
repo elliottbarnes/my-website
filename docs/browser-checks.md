@@ -12,13 +12,14 @@ npm run check:performance
 npm run test:browser
 ```
 
-On Linux, `npm run browser:install -- --with-deps` also installs Playwright's required system libraries. The workflow uses this command on its disposable runner. Browser binaries normally stay under `node_modules`; `PLAYWRIGHT_BROWSERS_PATH` can select another local cache when needed. Updating Playwright requires reinstalling its matching browsers.
+On Linux, `npm run browser:install -- --with-deps` also installs Playwright's required system libraries. Each CI runner installs only its assigned browser and its system libraries. Both runners test the same downloaded release. Browser binaries normally stay under `node_modules`; `PLAYWRIGHT_BROWSERS_PATH` can select another local cache when needed. Updating Playwright requires reinstalling its matching browsers.
 
 The browser suite starts the existing allowlisted preview server for `dist/` on loopback. It does not rebuild or modify the artifact. It runs Chromium and WebKit with isolated browser contexts. The portfolio smoke scenarios also block external requests. A historical local artifact can be compared by setting `PORTFOLIO_TEST_URL` to another loopback HTTP preview; nonlocal URLs are refused. `PORTFOLIO_CHROME_CHANNEL=chrome` optionally uses an already-installed Chrome for additional diagnostics; CI uses the pinned bundled Chromium.
 
 ## Coverage
 
 - Desktop, 390px and 320px portrait, and short landscape layouts; ordinary demo/source links, project navigation, reloads, and browser history.
+- Drawing by tap, keyboard and mouse, including fast drags, erasing and undo by stroke.
 - Keyboard command search, dialog Escape, restored focus, and cancellation of a theme preview.
 - Emulated mobile touch contexts and tap input for navigation, themes, and arcade controls; these checks do not substitute for a physical device.
 - Reduced motion, denied local/session storage, useful no-JavaScript content, and project/connection links after the core script fails.

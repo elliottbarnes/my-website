@@ -2,6 +2,7 @@
 <html lang="en" data-eb-mode="auto">
   <head>
     <meta charset="utf-8">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta name="description" content="Elliott Barnes, Senior Software Developer. Explore compilers, interactive systems, and AI experiments through working demos and source code.">
     <meta name="theme-color" media="(prefers-color-scheme: light)" content="#f8f7f2">
@@ -44,7 +45,7 @@
   <body class="eb-page">
     <a class="skip" href="#projects">Skip to projects</a>
     <header class="eb-mast">
-      <a href="/" aria-label="Elliott Barnes, portfolio home"><span class="eb-mark" aria-hidden="true">EB</span>Portfolio</a>
+      <a href="/" aria-label="EB Portfolio, Elliott Barnes, home"><span class="eb-mark" aria-hidden="true">EB</span> Portfolio</a>
       <nav aria-label="Main navigation">
         <a href="#projects">Work</a>
         <a href="/studio.html" data-studio>Studio</a>
@@ -54,14 +55,19 @@
     <main class="page-shell">
       <section class="introduction" id="about" aria-labelledby="entrance-title">
         <div class="identity">
-          <p class="entrance-role">Senior Software Developer</p>
-          <h1 id="entrance-title">Elliott <em>Barnes</em></h1>
-          <p class="introduction-copy">I like software you can take apart. I build compilers, draw with code, and follow signals through old computers.</p>
+          <p class="entrance-role"><img src="/assets/memoji-saiyan.webp" width="512" height="512" alt="">Senior Software Developer</p>
+          <h1 id="entrance-title">Elliott <em>Barnes<svg viewBox="0 0 220 17" aria-hidden="true" focusable="false"><path d="M4 13Q85 -1 215 8Q150 3 87 14"/></svg></em></h1>
+          <p class="introduction-copy">I build software you can take apart. <!-- projects:invitation -->
+<a href="https://elliottbarnes.github.io/ellmiott/">Train a tiny GPT</a> on a harbour verse or trace a keystroke through a Macintosh.
+<!-- /projects:invitation --></p>
           <a class="work-link" href="#projects">Explore my work <span aria-hidden="true">↓</span></a>
         </div>
         <figure class="cover" aria-labelledby="press-title">
           <div class="press">
-            <div class="press-heading"><h2 id="press-title">Pixel press</h2><span>8 × 8</span></div>
+            <div class="press-heading"><h2 id="press-title">Pixel press</h2><span class="press-tools" hidden>
+              <button type="button" data-undo disabled>Undo</button>
+              <button type="button" data-clear>Clear</button>
+            </span></div>
             <div class="press-screen">
               <div class="pixel-display"><img class="pixel-print" src="/assets/pixel-cat.png" width="64" height="64" alt="An eight-pixel-wide cat with pointed ears"></div>
               <div class="byte-strip" role="group" aria-label="Selected row in binary and hexadecimal">

@@ -1,6 +1,6 @@
 # Elliott Barnes / portfolio
 
-The homepage is a static project index with direct links to seven public demos and their source. Pixel press lets visitors edit an eight-byte drawing and see each row in binary and hex. The initial print and navigation also work without JavaScript. Studio opens the interactive terminal and arcade on demand.
+The homepage is a static project index with direct links to seven public demos and their source. Drag across Pixel press to draw or erase, then undo a stroke or clear the grid. Each row is one byte in binary and hex. The initial print and navigation also work without JavaScript. Studio opens the interactive terminal and arcade on demand.
 
 The [design language](docs/design-language.md) documents the shared typography, navigation, colour, and focus rules. The public apps vendor the same [stylesheet](assets/portfolio-system.css) with their independent releases.
 
@@ -10,9 +10,18 @@ The [design language](docs/design-language.md) documents the shared typography, 
 | Pixel Language — typed graphics language | [Write a shader](https://elliottbarnes.github.io/pixel-language/) | [Repository](https://github.com/elliottbarnes/pixel-language) |
 | Automata Lab — regex compiler | [Explore automata](https://elliottbarnes.github.io/automata-lab/) | [Repository](https://github.com/elliottbarnes/automata-lab) |
 | Architecture Lab — three generations of Mac hardware | [Explore the machines](https://elliottbarnes.github.io/architecture-lab/) | [Repository](https://github.com/elliottbarnes/architecture-lab) |
-| ellmiott — language-model internals | [Inspect attention](https://elliottbarnes.github.io/ellmiott/) | [Repository](https://github.com/elliottbarnes/ellmiott) |
+| ellmiott — train a small language model locally | [Train a tiny GPT](https://elliottbarnes.github.io/ellmiott/) | [Repository](https://github.com/elliottbarnes/ellmiott) |
 | batchline — batching and backpressure | [Shape the traffic](https://elliottbarnes.github.io/batchline/) | [Repository](https://github.com/elliottbarnes/batchline) |
 | evaldeck — output contracts | [Inspect the checks](https://elliottbarnes.github.io/evaldeck/) | [Repository](https://github.com/elliottbarnes/evaldeck) |
+
+## Make a change
+
+Use Node 24. For example, to update the ellmiott description, edit its entry in [the catalogue](data/projects.mjs), then run `node scripts/generate-projects.mjs` to update both surfaces. Change Pixel press in [its script](assets/pixel-press.js) and [homepage styles](assets/portfolio.css). Leave generated files in `dist/` alone.
+
+1. Run `npm run check` to build, validate and measure the release. Preview it with `node server.mjs --dir dist`.
+2. Run `npm test` for source tests. For a UI change, follow [browser setup](docs/browser-checks.md) and use `npm run test:browser -- --grep "pixel press|fast stroke"` for just the drawing tests. CI covers both browser engines.
+3. Review the diff and open a PR against `main`. Wait for **Verify public artifact**. A merge starts [deployment](DEPLOYMENT.md).
+4. From a checkout of the deployed commit, run `npm run check` and `npm run check:live`. To check independent Pages sites alone, run `npm run check:apps`. It checks each demo, canonical URL, return link, source destination, stamp and shared stylesheet.
 
 ## Studio interaction and accessibility
 

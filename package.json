@@ -4,6 +4,9 @@
   "engines": { "node": ">=24 <25" },
   "scripts": {
     "test": "node --test",
+    "check": "npm run build && npm run verify && npm run check:performance",
+    "check:apps": "node scripts/check-apps.mjs",
+    "check:live": "node scripts/verify-live.mjs dist && npm run check:apps",
     "build": "node build.mjs",
     "verify": "node scripts/verify-site.mjs dist --source .",
     "check:performance": "node scripts/check-performance.mjs dist",
@@ -12,6 +15,6 @@
   },
   "devDependencies": {
     "@axe-core/playwright": "4.14.1",
-    "@playwright/test": "1.65.1"
+    "@playwright/test": "1.66.0"
   }
 }

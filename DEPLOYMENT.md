@@ -26,7 +26,9 @@ The verifier checks exact file membership, hashes, source-derived output, metada
 
 ## GitHub Actions and AWS boundary
 
-`.github/workflows/site.yml` runs read-only checks on pull requests. Successful `main` pushes build once and transfer `dist/` plus its private manifest to production as the same Actions artifact. The production job verifies both against the checked-out source; it does not rebuild or silently substitute a different release.
+`.github/workflows/site.yml` runs read-only checks on pull requests. Each run builds once. Chromium and WebKit download the same artifact while the source tests run independently. **Verify public artifact** requires a successful build, both browsers and the source tests. A skipped, failed or cancelled dependency cannot pass that gate. A newer commit cancels superseded checks on that PR.
+
+A successful `main` run transfers `dist/` plus its private manifest to production. The deploy job checks the downloaded bytes against the checked-out source and confirms the commit is still current before requesting AWS credentials.
 
 The production environment permits `main`. Deployments are serialized without interrupting active uploads, and superseded commits are refused. Actions are pinned to full commit SHAs. Only the production job can exchange a GitHub OIDC token for temporary credentials; no permanent AWS keys are stored in GitHub.
 
@@ -43,6 +45,10 @@ Assets upload first, then `404.html`, then `index.html`. Old immutable assets re
 After publication, `scripts/verify-live.mjs dist` checks every exact published URL, including games and styles loaded on demand, for matching bytes, MIME type, and cache headers. It also checks the apex homepage, HTTP/www redirects, and a custom 404 response. Requests are bounded and transient failures get at most three attempts.
 
 This sequence avoids mixing old HTML with new fixed-name code; it is not a transaction spanning all root documents. A failed run still requires an operator to inspect its record. Source tests and local previews do not establish production success.
+
+## Check the complete portfolio
+
+Once the site and relevant Pages jobs have finished, check out the deployed website commit and run `npm run check && npm run check:live`. This also checks seven independently published demos. A failing Pages check identifies the project to repair or redeploy in its own repository. The S3 deployment verifies its own release and does not wait for external demos.
 
 ## Recovery
 

@@ -9,11 +9,42 @@ on:
 permissions:
   contents: read
 
+# Only supersede checks on the same pull request. The production job
+# serializes publication separately, with its own stale-commit check.
+concurrency:
+  group: portfolio-${{ github.event_name == 'pull_request' && github.ref || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
-  check:
-    name: Verify public artifact
+  build:
+    name: Build release
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24'
+      - name: Build and verify exact public files
+        run: |
+          node build.mjs
+          node scripts/verify-site.mjs dist --source .
+          node scripts/check-performance.mjs dist
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: website-${{ github.sha }}
+          path: |
+            dist/
+            dist.manifest.json
+          if-no-files-found: error
+          retention-days: 14
+
+  unit:
+    name: Source and deployment tests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -26,6 +57,7 @@ jobs:
         run: npm ci --ignore-scripts --no-fund --no-audit
       - name: Syntax and behavior checks
         run: |
+          node --check assets/pixel-press.js
           node --check script.js
           node --check assets/animation.js
           node --check assets/themes.js
@@ -34,11 +66,33 @@ jobs:
           bash -n scripts/snapshot-object.sh
           node --test
           PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s side-projects/live-demo-lab/tests -p 'test_live_backend.py'
-      - name: Build and verify exact public files
-        run: |
-          node build.mjs
-          node scripts/verify-site.mjs dist --source .
-          node scripts/check-performance.mjs dist
+
+  browser:
+    name: Browser checks (${{ matrix.browser }})
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, webkit]
+    env:
+      PLAYWRIGHT_BROWSERS_PATH: '0'
+      BROWSER: ${{ matrix.browser }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24'
+          cache: npm
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: website-${{ github.sha }}
+          path: .
+      - name: Install locked browser-test tooling
+        run: npm ci --ignore-scripts --no-fund --no-audit
       - name: Install isolated test browsers
         timeout-minutes: 5
         run: |
@@ -53,27 +107,33 @@ jobs:
             'https://security.ubuntu.com/ubuntu/' 'priority:2' \
             'http://azure.archive.ubuntu.com/ubuntu/' 'priority:3' \
             | sudo tee /etc/apt/apt-mirrors.txt >/dev/null
-          npm run browser:install -- --with-deps
+          npx --no-install playwright install --only-shell --with-deps "$BROWSER"
       - name: Browser behavior, accessibility and candidate security headers
-        run: npm run test:browser
+        run: npm run test:browser -- --project="$BROWSER"
       - name: Retain browser evidence
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: browser-checks-${{ github.sha }}
+          name: browser-checks-${{ matrix.browser }}-${{ github.sha }}
           path: |
             playwright-report/
             test-results/
           if-no-files-found: ignore
           retention-days: 7
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: website-${{ github.sha }}
-          path: |
-            dist/
-            dist.manifest.json
-          if-no-files-found: error
-          retention-days: 14
+
+  check:
+    name: Verify public artifact
+    needs: [build, unit, browser]
+    if: always()
+    runs-on: ubuntu-24.04
+    timeout-minutes: 2
+    steps:
+      - name: Require every check, including both browsers
+        env:
+          BUILD: ${{ needs.build.result }}
+          UNIT: ${{ needs.unit.result }}
+          BROWSERS: ${{ needs.browser.result }}
+        run: test "$BUILD" = success && test "$UNIT" = success && test "$BROWSERS" = success
 
   deploy:
     name: Deploy production

@@ -41,12 +41,12 @@ for (let y = 0; y < 8; y++) {
     button.tabIndex = -1;
     button.setAttribute('aria-label', 'Row ' + (y + 1) + ', column ' + (x + 1));
     button.addEventListener('focus', () => selectPixel(y * 8 + x));
-    button.addEventListener('click', () => {
-      const index = y * 8 + x;
+    button.addEventListener('click', event => {
+      // Pointer gestures already draw on contact. Keep keyboard and AT activation.
+      if (event.detail !== 0 || stroke) return;
+      remember();
       rows[y] ^= 0x80 >> x;
-      paintPixel(index);
-      selectPixel(index);
-      for (const preset of presets) preset.setAttribute('aria-pressed', 'false');
+      render(y * 8 + x);
     });
     cell.append(button);
     row.append(cell);
@@ -71,15 +71,96 @@ grid.addEventListener('keydown', event => {
   pixels[destinations[event.key]].focus();
 });
 
-function loadDrawing(preset) {
-  rows.set(preset.dataset.bytes.split(' ').map(hex => parseInt(hex, 16)));
-  pixels.forEach((_, index) => paintPixel(index));
-  for (const option of presets) option.setAttribute('aria-pressed', String(option === preset));
-  selectPixel(0);
+const undo = press.querySelector('[data-undo]');
+const clear = press.querySelector('[data-clear]');
+const historyStack = [];
+const drawings = presets.map(preset => preset.dataset.bytes.split(' ').map(hex => parseInt(hex, 16)));
+let stroke;
+
+function remember() {
+  historyStack.push({ bytes: rows.slice(), index: current });
+  if (historyStack.length > 64) historyStack.shift();
 }
 
-for (const preset of presets) preset.addEventListener('click', () => loadDrawing(preset));
-loadDrawing(presets[0]);
+function render(index) {
+  pixels.forEach((_, i) => paintPixel(i));
+  presets.forEach((preset, i) => {
+    preset.setAttribute('aria-pressed', String(rows.every((byte, y) => byte === drawings[i][y])));
+  });
+  selectPixel(index);
+  undo.disabled = !historyStack.length;
+  clear.disabled = !rows.some(Boolean);
+}
+
+function replaceDrawing(bytes) {
+  if (stroke || rows.every((byte, y) => byte === bytes[y])) return;
+  remember();
+  rows.set(bytes);
+  render(0);
+}
+
+function undoDrawing() {
+  if (stroke || !historyStack.length) return;
+  const { bytes, index } = historyStack.pop();
+  rows.set(bytes);
+  render(index);
+}
+
+function draw(x, y) {
+  const mask = 0x80 >> x;
+  if (stroke.ink) rows[y] |= mask;
+  else rows[y] &= ~mask;
+  paintPixel(y * 8 + x);
+}
+
+grid.addEventListener('pointerdown', event => {
+  const index = pixels.indexOf(event.target);
+  if (stroke || event.button !== 0 || !event.isPrimary || index < 0) return;
+  grid.setPointerCapture(event.pointerId);
+  remember();
+  const x = index % 8;
+  const y = Math.floor(index / 8);
+  stroke = { id: event.pointerId, x, y, ink: !(rows[y] & (0x80 >> x)) };
+  draw(x, y);
+  render(index);
+});
+
+grid.addEventListener('pointermove', event => {
+  if (event.pointerId !== stroke?.id) return;
+  const rect = grid.getBoundingClientRect();
+  const x = Math.floor((event.clientX - rect.left) * 8 / rect.width);
+  const y = Math.floor((event.clientY - rect.top) * 8 / rect.height);
+  if (x < 0 || y < 0 || x > 7 || y > 7) return;
+  // Fill gaps between pointer samples, always using the first pixel's ink.
+  const dx = x - stroke.x;
+  const dy = y - stroke.y;
+  const steps = Math.max(Math.abs(dx), Math.abs(dy));
+  if (!steps) return;
+  for (let i = 1; i <= steps; i++) {
+    draw(stroke.x + Math.round(dx * i / steps), stroke.y + Math.round(dy * i / steps));
+  }
+  stroke.x = x;
+  stroke.y = y;
+  selectPixel(y * 8 + x);
+});
+
+function finishStroke(event) {
+  if (event.pointerId !== stroke?.id) return;
+  stroke = undefined;
+  if (event.type === 'pointercancel') undoDrawing();
+  else render(current);
+  if (grid.contains(document.activeElement)) pixels[current].focus({ preventScroll: true });
+}
+
+for (const type of ['pointerup', 'pointercancel', 'lostpointercapture']) {
+  grid.addEventListener(type, finishStroke);
+}
+undo.addEventListener('click', undoDrawing);
+clear.addEventListener('click', () => replaceDrawing(new Uint8Array(8)));
+presets.forEach((preset, i) => preset.addEventListener('click', () => replaceDrawing(drawings[i])));
+rows.set(drawings[0]);
+render(0);
 display.replaceChildren(grid);
-press.querySelector('[data-hint]').textContent = 'Flip a pixel. Each row is one byte.';
+press.querySelector('[data-hint]').textContent = 'Drag to draw or erase. One row is one byte.';
 press.querySelector('.press-controls').hidden = false;
+press.querySelector('.press-tools').hidden = false;

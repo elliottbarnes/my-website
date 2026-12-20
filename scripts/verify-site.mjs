@@ -18,7 +18,7 @@ function attributes(tag) {
   return values;
 }
 
-function tags(html) {
+export function tags(html) {
   // Targeted checks for this hand-authored static site, not an HTML conformance parser.
   const markup = html.replace(/<!--[\s\S]*?-->/g, "").replace(/(<script\b[^>]*>)[\s\S]*?<\/script\s*>/gi, "$1</script>");
   return [...markup.matchAll(/<[a-z][\w:-]*(?:\s+(?:[^>"']|"[^"]*"|'[^']*')*)?\s*\/?\s*>/gi)].map((match) => ({
@@ -100,6 +100,14 @@ export async function verifySite(directory, { sourceRoot } = {}) {
   }
 
   for (const [file, document] of documents) {
+    const policy = document.parsed.findIndex(tag => tag.name === "meta" && tag.attrs.get("http-equiv") === "Content-Security-Policy");
+    const firstResource = document.parsed.findIndex(tag => ["script", "link", "style", "img"].includes(tag.name));
+    const rules = document.parsed[policy]?.attrs.get("content")?.split("; ");
+    const scripts = file === "404.html" ? "script-src 'none'" : "script-src 'self'";
+    if (policy < 0 || policy >= firstResource || ![scripts, "connect-src 'none'", "form-action 'none'", "base-uri 'none'", "object-src 'none'"]
+      .every(required => rules?.includes(required))) {
+      throw new Error(`${file}: missing or late document security policy`);
+    }
     for (const tag of document.parsed) {
       for (const attribute of ["href", "src"]) {
         if (tag.attrs.has(attribute)) reference(tag.attrs.get(attribute), file, { localOnly: attribute === "src" });

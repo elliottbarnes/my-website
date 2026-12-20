@@ -22,7 +22,7 @@ export const PROJECTS = Object.freeze([
     "demo": {
       "url": "https://elliottbarnes.github.io/architecture-lab/",
       "label": "open exhibit ↗",
-      "ariaLabel": "Open Architecture Lab live demo"
+      "ariaLabel": "open exhibit ↗ — Architecture Lab"
     },
     "source": "https://github.com/elliottbarnes/architecture-lab",
     "preview": {
@@ -53,7 +53,7 @@ export const PROJECTS = Object.freeze([
     "demo": {
       "url": "https://elliottbarnes.github.io/glassbox/",
       "label": "open playground ↗",
-      "ariaLabel": "Open Glassbox live demo"
+      "ariaLabel": "open playground ↗ — Glassbox"
     },
     "source": "https://github.com/elliottbarnes/glassbox",
     "preview": {
@@ -86,7 +86,7 @@ export const PROJECTS = Object.freeze([
     "demo": {
       "url": "https://elliottbarnes.github.io/pixel-language/",
       "label": "open playground ↗",
-      "ariaLabel": "Open Pixel Language live demo"
+      "ariaLabel": "open playground ↗ — Pixel Language"
     },
     "source": "https://github.com/elliottbarnes/pixel-language",
     "preview": {
@@ -119,7 +119,7 @@ export const PROJECTS = Object.freeze([
     "demo": {
       "url": "https://elliottbarnes.github.io/automata-lab/",
       "label": "open playground ↗",
-      "ariaLabel": "Open Automata Lab live demo"
+      "ariaLabel": "open playground ↗ — Automata Lab"
     },
     "source": "https://github.com/elliottbarnes/automata-lab",
     "preview": {
@@ -150,7 +150,7 @@ export const PROJECTS = Object.freeze([
     "demo": {
       "url": "https://elliottbarnes.github.io/ellmiott/",
       "label": "inspect the model ↗",
-      "ariaLabel": "Open ellmiott browser demo"
+      "ariaLabel": "inspect the model ↗ — ellmiott"
     },
     "source": "https://github.com/elliottbarnes/ellmiott",
     "preview": {
@@ -177,7 +177,7 @@ export const PROJECTS = Object.freeze([
     "demo": {
       "url": "https://elliottbarnes.github.io/batchline/",
       "label": "shape the traffic ↗",
-      "ariaLabel": "Open batchline browser demo"
+      "ariaLabel": "shape the traffic ↗ — Batchline"
     },
     "source": "https://github.com/elliottbarnes/batchline",
     "preview": {
@@ -204,7 +204,7 @@ export const PROJECTS = Object.freeze([
     "demo": {
       "url": "https://elliottbarnes.github.io/evaldeck/",
       "label": "inspect the checks ↗",
-      "ariaLabel": "Open evaldeck browser demo"
+      "ariaLabel": "inspect the checks ↗ — EvalDeck"
     },
     "source": "https://github.com/elliottbarnes/evaldeck",
     "preview": {

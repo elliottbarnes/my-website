@@ -140,14 +140,17 @@ const snippets = [{"repo": "glassbox", "title": "source → WebAssembly", "path"
   function status(snippet, mode, text, row = 1, column = 1) {
     const path = snippet ? `${snippet.repo}/${snippet.path}` : "~/Projects";
     if (path !== currentFile) {
-      if (fileLabel) fileLabel.textContent = path;
+      if (fileLabel) {
+        fileLabel.textContent = path;
+        fileLabel.setAttribute("aria-label", `${path} — Show this project’s Git history`);
+      }
       if (pathLabel) pathLabel.textContent = snippet ? `~/Projects/${path}` : "~/Projects";
       currentFile = path;
       const project = snippet && document.getElementById(snippet.repo);
       const demo = project?.querySelector("[data-demo]");
       if (projectSource && snippet) {
         projectSource.setAttribute("href", snippet.sourceUrl);
-        projectSource.setAttribute("aria-label", `Read ${path} on GitHub`);
+        projectSource.setAttribute("aria-label", `source ↗ — ${path} on GitHub`);
       }
       if (projectDemo && demo) {
         projectDemo.setAttribute("href", demo.getAttribute("href"));

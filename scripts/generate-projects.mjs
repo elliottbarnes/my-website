@@ -12,7 +12,7 @@ function panel(project, index) {
   const experiment = project.experiment ? ` data-experiment="${escape(project.experiment.kind)}" data-experiment-label="${escape(project.experiment.label)}"` : "";
   return `<article id="${project.id}" class="terminal-panel" data-panel="${project.id}" data-project-label="${escape(project.label)}" data-project-aliases="${escape(project.aliases.join(" "))}" data-project-search="${escape(project.search)}"${experiment} tabindex="-1" aria-labelledby="${project.titleId}">
               <p class="prompt"><span>elliott@dev</span> ~/projects <span class="prompt-command">› open ${project.id}</span></p><p class="project-kind">${number(index)} / ${escape(project.kind)}</p><h2 id="${project.titleId}">${escape(project.title)}</h2><p class="project-description">${escape(project.description)}</p>
-              <div class="project-actions"><a data-demo="${project.id}" href="${escape(project.demo.url)}" aria-label="${escape(project.demo.ariaLabel)}">${escape(project.demo.label)}</a><a data-source="${project.id}" href="${escape(project.source)}" aria-label="${escape(project.displayName)} source on GitHub">source ↗</a></div>
+              <div class="project-actions"><a data-demo="${project.id}" href="${escape(project.demo.url)}" aria-label="${escape(project.demo.ariaLabel)}">${escape(project.demo.label)}</a><a data-source="${project.id}" href="${escape(project.source)}" aria-label="source ↗ — ${escape(project.displayName)} on GitHub">source ↗</a></div>
               ${image(project, true)}<div class="code-preview"><div>${escape(project.preview.label)}</div>${project.preview.html ? `<pre><code>${project.preview.html}</code></pre>` : ""}</div>
             </article>`;
 }
@@ -45,6 +45,7 @@ export function renderProjects(html, projects = PROJECTS, featuredId = FEATURED_
 export function renderIndex(html, projects = PROJECTS) {
   const featured = projects.find(project => project.id === FEATURED_PROJECT_ID);
   return replaceRegions(html, {
+    invitation: `<a href="${escape(projects.find(project => project.id === "ellmiott").demo.url)}">Train a tiny GPT</a> on a harbour verse or trace a keystroke through a Macintosh.`,
     cover: `<a class="bench-link" href="${escape(featured.demo.url)}">Inside ${escape(featured.displayName)} <span aria-hidden="true">↗</span></a>`,
     index: projects.map(project => `<li id="${project.id}" class="work-row">
             <div class="work-title"><img class="eb-stamp" src="/assets/stamps/${escape(project.id)}.png" width="48" height="48" alt="">
