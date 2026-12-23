@@ -71,7 +71,7 @@ export async function createArtifact(root) {
     function rewrite(raw) {
       if (raw.includes("${") && raw.startsWith("/assets/")) throw new Error(`${source}: resource URL must be a complete literal: ${raw}`);
       if (!/^(?:\/|\.\.?\/|https:\/\/elliottbarnes\.ca\/)/.test(raw) || /\s/.test(raw)
-        || !/\.(?:html|css|js|png|jpg|webp|svg|ttf|woff2|txt|xml|webmanifest)(?:[?#].*)?$/.test(raw)) return raw;
+        || !/\.(?:html|css|js|png|jpg|webp|mp3|svg|ttf|woff2|txt|xml|webmanifest)(?:[?#].*)?$/.test(raw)) return raw;
       let url;
       try { url = new URL(raw, `https://elliottbarnes.ca/${source}`); } catch { return raw; }
       if (url.origin !== "https://elliottbarnes.ca") return raw;

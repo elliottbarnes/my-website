@@ -49,14 +49,16 @@ test('Aurora X loses all four hull points without steering or shields', () => {
 test('Aurora X can sweep through all formations and defeat the boss', () => {
   function replay(reduced) {
     const run = sortie(reduced);
-    const stages = new Set();
+    const stages = new Set(), beats = new Set();
     let result;
     for (let i = 0; i < 3600 && !result?.end; i++) {
       // Start at centre. Reverse every 95 frames after the first half pass.
       const right = (i + 47) % 190 < 95;
       result = run.tick({ right, left: !right }, i % 180 === 0);
+      beats.add(result.beat);
       stages.add(result.status.split(' · ')[0]);
     }
+    assert.deepEqual([...beats],[0,1,2,3]);
     assert.deepEqual([...stages], ['Wave 1/4', 'Wave 2/4', 'Wave 3/4', 'Boss']);
     assert.equal(result.end, 'win');
     assert.match(result.message, /^9 reflected/);
@@ -65,4 +67,18 @@ test('Aurora X can sweep through all formations and defeat the boss', () => {
     return result;
   }
   assert.deepEqual(replay(true), replay(false));
+});
+
+test('a last-moment parry earns 125 extra points for the same return', () => {
+  const early = sortie(), perfect = sortie();
+  let a, b;
+  for(let frame = 0; frame < 225; frame++) {
+    a = early.tick({},frame === 170);
+    b = perfect.tick({},frame === 185);
+  }
+  assert.equal(a.message,b.message);
+  assert.equal(a.status,b.status);
+  assert.equal(a.perfect,0);
+  assert.equal(b.perfect,1);
+  assert.equal(b.score-a.score,125);
 });

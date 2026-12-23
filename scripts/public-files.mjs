@@ -14,6 +14,7 @@ export const PUBLIC_FILES = Object.freeze([
   "assets/themes.css", "assets/themes.js", "assets/workspace.js", "assets/wake.webp", "assets/puffin.webp", "assets/sonar.webp", "assets/orbit.webp",
   "assets/stamps/architecture-lab.png", "assets/stamps/automata-lab.png", "assets/stamps/batchline.png", "assets/stamps/ellmiott.png", "assets/stamps/evaldeck.png", "assets/stamps/glassbox.png", "assets/stamps/pixel-language.png",
   "assets/projects/glassbox.jpg", "assets/projects/pixel-language.jpg", "assets/projects/architecture-lab.jpg", "assets/projects/automata-lab.jpg", "assets/projects/ellmiott.jpg", "assets/projects/batchline.jpg", "assets/projects/evaldeck.jpg",
+  "assets/crew.webp", "assets/homecoming.webp", "assets/finch.mp3", "assets/calf.mp3",
   "assets/optional-games.js", "assets/optional-effects.js", "assets/wake.js", "assets/puffin.js", "assets/sonar.js", "assets/orbit.js", "assets/arcade.css",
   "assets/animation.js", "assets/entrance-effects.js", "assets/ecdsa-math.js", "assets/ecdsa-effect.js", "assets/source-signal-effects.js", "assets/source-structure-effects.js", "assets/hidden-games.js", "assets/memoji-saiyan.webp", "assets/shenron.webp", "assets/fonts/IBMPlexMono-Regular.woff2", "assets/fonts/OFL.txt",
 ]);
@@ -29,6 +30,7 @@ export const CONTENT_TYPES = Object.freeze({
   ".js": "text/javascript; charset=utf-8",
   ".jpg": "image/jpeg",
   ".png": "image/png",
+  ".mp3": "audio/mpeg",
   ".webp": "image/webp",
   ".svg": "image/svg+xml",
   ".ttf": "font/ttf",

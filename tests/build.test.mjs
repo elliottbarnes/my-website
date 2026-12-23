@@ -62,6 +62,12 @@ test("build rewrites CSS fonts, HTML images, and lazy script/style dependency UR
     assert.ok(!html.includes('/' + manifest.assets[source].path), `${source} must load on demand`);
   }
   const shelf = await readFile(path("assets/hidden-games.js"), "utf8");
+  const cabinet = await readFile(path("assets/arcade.css"), "utf8");
+  assert.ok(cabinet.includes('/' + manifest.assets['assets/crew.webp'].path));
+  for (const source of ['assets/homecoming.webp','assets/finch.mp3','assets/calf.mp3']) {
+    assert.ok(shelf.includes('/' + manifest.assets[source].path), source);
+    assert.ok(!html.includes(source));
+  }
   for (const name of cartridges) {
     const cover = '/' + manifest.assets[`assets/${name}.webp`].path;
     assert.ok(shelf.includes(cover), name);

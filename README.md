@@ -101,16 +101,18 @@ The generated Dragon Balls and Memoji use lossless WebP display copies sized for
 
 Open **Play Arcade** on the [Studio ticket](https://elliottbarnes.ca/#studio), use the **Arcade** button inside Studio, or type `arcade` in the command menu. The seven-star footer button still works. Each game has a short command.
 
+**The Last Ferry** connects all four games. Fog has stranded Finch outside St. John’s. Pick any cartridge to start, or open the story strip to meet the crew. Each win stamps the cartridge and updates the story. Win all four to see the illustrated homecoming.
+
 | Game | Command | How to play |
 | --- | --- | --- |
-| Wake 64 | `wake` | Steer through the green gates in the Narrows. Boost on straights and jump the gold ramps. Race the ghost of your fastest finish until the page reloads. |
-| Puffin Peak | `puffin` | Jump near the edge, hold to glide, and ride updrafts to the lighthouse. Your Pixel Press drawing flies on the flags. |
-| Deep Signal | `sonar` | Ping to reveal the wreck’s four logs. Steer into each one and surface or swim over a bubble vent for air. |
-| Aurora X | `orbit` | Line up the automatic cannon. Reflect incoming fire when the mint arc lights up. Three formations guard the mothership. |
+| Wake 64 | `wake` | Help Kit race a battery to the lighthouse. Aim for the centre of green gates to chain bonuses. Boost once in midair for free. |
+| Puffin Peak | `puffin` | Lead three lost pufflings home with Pip. Jump near the edge and hold to glide up the wind. Your Pixel Press drawing flies on the flags. |
+| Deep Signal | `sonar` | Find four fragments of a whale song with Nori. Follow the gold needle and ping to reveal each log. The calf echoes your pings. Surface or swim over a bubble vent for air. |
+| Aurora X | `orbit` | Help Vega clear three waves and silence the jammer. Steer to aim the automatic cannon. Tap Reflect just before impact for a precision bonus. |
 
-Use the on-screen buttons or arrows and Space. P pauses and resumes. Escape returns to the shelf or closes it. A standard browser gamepad uses the left stick or D-pad, bottom face button for select and action, right face button for back, and Start to pause or resume. Sound is optional. The browser synthesizes short effects locally.
+Use the on-screen buttons or arrows and Space. Slide a finger between arrows while holding the action button with another. P pauses and resumes. Escape returns to the shelf or closes it. A standard browser gamepad uses the left stick or D-pad, bottom face button for select and action, right face button for back, and Start to pause or resume. Sound is optional. The browser synthesizes short effects and plays two small local recordings.
 
-The shelf requests the [cartridge prints](docs/arcade-art.md) on demand and only loads the selected game’s code. One 320 × 240 Canvas 2D view runs at a fixed simulation step. Hiding the tab or leaving the window pauses play. No game engine, web service or WebGL is needed. Scores stay on the device, with an in-memory fallback if storage is denied. The race ghost uses a pair of short integers per sample at 10 Hz in tab memory.
+The shelf requests the [cartridge prints](docs/arcade-art.md) on demand and only loads the selected game’s code. One 320 × 240 Canvas 2D view runs at a fixed simulation step. Hiding the tab or leaving the window pauses play. No game engine, web service or WebGL is needed. Scores and story progress stay on the device, with an in-memory fallback if storage is denied. The race ghost uses a pair of short integers per sample at 10 Hz in tab memory.
 
 ## Follow the signals
 
