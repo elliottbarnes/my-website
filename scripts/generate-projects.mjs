@@ -56,7 +56,7 @@ export function renderIndex(html, projects = PROJECTS) {
             <p>${escape(tool.description)}</p>
             <a class="source-link" href="${escape(tool.source)}" aria-label="${escape(tool.displayName)} source on GitHub">Source <span aria-hidden="true">↗</span></a>
           </article>`).join("\n          "),
-    invitation: `<a href="${escape(TOOLS[0].demo.url)}">Try Expression Lab</a> to see what my university neural network learned from a smile.`,
+    invitation: `<a class="play-lab" href="${escape(TOOLS[0].demo.url)}">Try the full lab <span aria-hidden="true">↗</span></a>`,
     cover: `<a class="bench-link" href="${escape(featured.demo.url)}">Inside ${escape(featured.displayName)} <span aria-hidden="true">↗</span></a>`,
     index: projects.map(project => `<li id="${project.id}" class="work-row">
             <div class="work-title"><img class="eb-stamp" src="/assets/stamps/${escape(project.id)}.png" width="48" height="48" alt="">

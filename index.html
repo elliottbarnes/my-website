@@ -6,8 +6,7 @@
     <meta name="referrer" content="no-referrer">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta name="description" content="Elliott Barnes, Senior Software Developer. Explore compilers, interactive systems, and AI experiments through working demos and source code.">
-    <meta name="theme-color" media="(prefers-color-scheme: light)" content="#fbf7ed">
-    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#101629">
+    <meta name="theme-color" content="#251539">
     <meta name="color-scheme" content="light dark">
     <meta property="og:type" content="website">
     <meta property="og:url" content="https://elliottbarnes.ca/">
@@ -30,6 +29,7 @@
     <link rel="manifest" href="/site.webmanifest">
     <link rel="stylesheet" href="/assets/portfolio-system.css">
     <link rel="stylesheet" href="/assets/portfolio.css">
+    <script defer src="/assets/first-look.js"></script>
     <script defer src="/assets/pixel-press.js"></script>
     <script type="application/ld+json">
       {
@@ -43,54 +43,53 @@
       }
     </script>
   </head>
-  <body class="eb-page">
+  <body class="eb-page waterfront">
     <a class="skip" href="#projects">Skip to projects</a>
     <header class="eb-mast">
-      <a href="/" aria-label="EB Portfolio, Elliott Barnes, home"><span class="eb-mark" aria-hidden="true">EB</span> Portfolio</a>
+      <a href="/" aria-label="EB St. John’s, NL · Elliott Barnes, home"><span class="eb-mark" aria-hidden="true">EB</span> <span class="place">St. John’s, NL</span></a>
       <nav aria-label="Main navigation">
         <a href="#projects">Work</a>
         <a href="/studio.html" data-studio>Studio</a>
         <a href="#connect">Contact</a>
       </nav>
     </header>
-    <main class="page-shell">
+    <main>
       <section class="introduction" id="about" aria-labelledby="entrance-title">
-        <div class="identity">
-          <p class="entrance-role"><img src="/assets/memoji-saiyan.webp" width="512" height="512" alt="">Senior Software Developer</p>
-          <h1 id="entrance-title">Elliott <em>Barnes<svg viewBox="0 0 220 17" aria-hidden="true" focusable="false"><path d="M4 13Q85 -1 215 8Q150 3 87 14"/></svg></em></h1>
-          <p class="introduction-copy">I make tools for everyday problems and experiments you can take apart. <!-- projects:invitation -->
-<a href="https://elliottbarnes.ca/emotion-detection-cnn/">Try Expression Lab</a> to see what my university neural network learned from a smile.
-<!-- /projects:invitation --></p>
-          <a class="work-link" href="#projects">Explore my work <span aria-hidden="true">↓</span></a>
-        </div>
-        <figure class="cover" aria-labelledby="press-title">
-          <div class="press">
-            <div class="plate" aria-hidden="true"><span>EB / 08</span><span class="grille"></span><span>8 × 8</span></div>
-            <div class="press-heading"><h2 id="press-title">Pixel press</h2><span class="press-tools" hidden>
-              <button type="button" data-undo disabled>Undo</button>
-              <button type="button" data-clear>Clear</button>
-            </span></div>
-            <div class="press-screen">
-              <div class="pixel-display"><img class="pixel-print" src="/assets/pixel-cat.png" width="64" height="64" alt="An eight-pixel-wide cat with pointed ears"></div>
-              <div class="byte-strip" role="group" aria-label="Selected row in binary and hexadecimal">
-                <span data-row>Row 1</span><b data-binary>10000001</b><span data-hex>0x81</span>
-              </div>
-            </div>
-            <div class="press-controls" role="group" aria-label="Load a drawing" hidden>
-              <button type="button" data-bytes="81 c3 ff ff bd e7 7e 3c" aria-pressed="true">Cat</button>
-              <button type="button" data-bytes="14 28 00 7e 53 53 7e 3c" aria-pressed="false">Coffee</button>
-              <button type="button" data-bytes="03 07 0f 1b 3f 7e 14 28" aria-pressed="false">Rocket</button>
+        <img class="harbour" alt="" width="1600" height="500" src="/assets/harbour.svg" fetchpriority="high">
+        <div class="page-shell opening">
+          <div class="identity">
+            <p class="entrance-role"><img src="/assets/memoji-saiyan.webp" width="512" height="512" alt="">Senior Software Developer</p>
+            <h1 id="entrance-title">Elliott <em>Barnes<svg viewBox="0 0 220 17" aria-hidden="true" focusable="false"><path d="M4 13Q85 -1 215 8Q150 3 87 14"/></svg></em></h1>
+            <p class="introduction-copy">In 2021 I trained a neural network to spot a smile. Turns out you can fool it with a light switch.</p>
+            <div class="try-links">
+              <!-- projects:invitation -->
+<a class="play-lab" href="https://elliottbarnes.ca/emotion-detection-cnn/">Try the full lab <span aria-hidden="true">↗</span></a>
+<!-- /projects:invitation -->
+              <a class="work-link" href="#projects">More work <span aria-hidden="true">↓</span></a>
             </div>
           </div>
-          <figcaption><span data-hint>A cat drawn in eight bytes.</span>
-            <!-- projects:cover -->
-<a class="bench-link" href="https://elliottbarnes.github.io/architecture-lab/">Inside Architecture Lab <span aria-hidden="true">↗</span></a>
-<!-- /projects:cover -->
-          </figcaption>
-        </figure>
+          <section class="receiver" aria-labelledby="machine">
+            <div class="device-title"><h2 id="machine">Expression Lab</h2><span class="grille" aria-hidden="true"></span><b>01</b></div>
+            <div class="monitor">
+              <canvas width="48" height="48" id="sample" aria-label="Synthetic grayscale face in green phosphor"></canvas>
+              <div class="reading">
+                <span>CNN · 48 × 48</span>
+                <output id="readout" for="dial">Happy 64%</output>
+                <span id="challenge">Slide left to flip the label.</span>
+              </div>
+            </div>
+            <div class="tuner">
+              <label for="dial">Smile</label>
+              <input id="dial" min="-100" max="100" step="5" value="35" type="range" aria-describedby="challenge">
+              <svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="14"/><path d="M11 10v4m10-4v4m-13 4q8 12 16 0"/></svg>
+            </div>
+            <noscript>Enable JavaScript to try the smile slider.</noscript>
+          </section>
+        </div>
       </section>
+      <div class="page-shell collection">
       <section id="projects" aria-labelledby="work-heading">
-        <div class="section-label"><h2 id="work-heading">Selected work</h2><span>Tools</span></div>
+        <div class="section-label"><h2 id="work-heading">Selected work</h2><span>Made in Newfoundland</span></div>
         <div class="tools">
           <!-- projects:tools -->
 <article class="tool" id="emotion-detection-cnn">
@@ -120,7 +119,7 @@
               <span class="tool-kind">Featured · Computer vision</span>
               <h3>Expression Lab <span aria-hidden="true">↗</span></h3>
             </a>
-            <p>I brought my university neural network to the browser. Move a smile, inspect the learned filters and find out why a change in lighting can flip the result.</p>
+            <p>Cover the face one square at a time. Which patch flips the score most? Inspect all four layers of filters from my university project, or try your own image privately.</p>
             <a class="source-link" href="https://github.com/elliottbarnes/emotion-detection-cnn" aria-label="Expression Lab source on GitHub">Source <span aria-hidden="true">↗</span></a>
           </article>
           <article class="tool" id="daymark">
@@ -240,11 +239,47 @@
 <!-- /projects:index -->
         </ul>
       </section>
+      <section class="toy" aria-labelledby="toy-title">
+        <div class="toy-note">
+          <span class="tool-kind">A detour in eight bytes</span>
+          <h2 id="toy-title">This cat has a secret.</h2>
+          <p>Draw on the screen, then tap the underlined binary number. A little piece of computer science from 1970 is hiding there.</p>
+          <details><summary>Give me a hint</summary>
+            <p>Choose Glider. Every time you press Step, eight neighbours vote on whether a pixel lives. In four steps the whole shape moves one square diagonally.</p>
+          </details>
+        </div>
+        <figure class="cover" aria-labelledby="press-title">
+          <div class="press">
+            <div class="plate" aria-hidden="true"><span>EB / 08</span><span class="grille"></span><span>8 × 8</span></div>
+            <div class="press-heading"><h2 id="press-title">Pixel press</h2><span class="press-tools" hidden>
+              <button type="button" data-undo disabled>Undo</button>
+              <button type="button" data-clear>Clear</button>
+            </span></div>
+            <div class="press-screen">
+              <div class="pixel-display"><img class="pixel-print" src="/assets/pixel-cat.png" width="64" height="64" alt="An eight-pixel-wide cat with pointed ears"></div>
+              <div class="byte-strip" role="group" aria-label="Selected row in binary and hexadecimal">
+                <span data-row>Row 1</span><b data-binary>10000001</b><span data-hex>0x81</span>
+              </div>
+            </div>
+            <div class="press-controls" role="group" aria-label="Load a drawing" hidden>
+              <button type="button" data-bytes="81 c3 ff ff bd e7 7e 3c" aria-pressed="true">Cat</button>
+              <button type="button" data-bytes="14 28 00 7e 53 53 7e 3c" aria-pressed="false">Coffee</button>
+              <button type="button" data-bytes="03 07 0f 1b 3f 7e 14 28" aria-pressed="false">Rocket</button>
+            </div>
+          </div>
+          <figcaption><span data-hint>A cat drawn in eight bytes.</span>
+            <!-- projects:cover -->
+<a class="bench-link" href="https://elliottbarnes.github.io/architecture-lab/">Inside Architecture Lab <span aria-hidden="true">↗</span></a>
+<!-- /projects:cover -->
+          </figcaption>
+        </figure>
+      </section>
       <aside id="studio" class="studio-note" aria-labelledby="studio-heading">
         <h2 id="studio-heading">Interactive studio</h2>
         <p>Explore the source behind these projects, try a visual experiment, or play a game in the terminal.</p>
         <a href="/studio.html">Enter the studio <span aria-hidden="true">→</span></a>
       </aside>
+      </div>
     </main>
     <footer id="connect" class="page-shell contact">
       <div><h2>Get in touch</h2><p>Elliott Barnes · Senior Software Developer at Nasdaq Verafin</p></div>

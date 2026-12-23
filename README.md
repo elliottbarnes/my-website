@@ -1,6 +1,6 @@
 # Elliott Barnes / portfolio
 
-Start with [Expression Lab](https://elliottbarnes.ca/emotion-detection-cnn/). At smile +35, change the light from 0 to +100 to flip the result. The original university CNN runs entirely on the visitor’s device. The homepage links to three Firebase tools and seven independent demos, each with source. Drag across Pixel press to draw or erase, then undo a stroke or clear the grid. Each row is one byte in binary and hex. The initial print and navigation also work without JavaScript. Studio opens the interactive terminal and arcade on demand.
+Move the homepage smile slider one step left, or try the right edge to find the stars. Open [Expression Lab](https://elliottbarnes.ca/emotion-detection-cnn/). At smile +35, change the light from 0 to +100 to flip the result. The original university CNN runs entirely on the visitor’s device. The homepage links to three Firebase tools and seven independent demos, each with source. Drag across Pixel press to draw or erase, then undo a stroke or clear the grid. Each row is one byte in binary and hex. The initial print and navigation also work without JavaScript. Studio opens the interactive terminal and arcade on demand.
 
 The [design language](docs/design-language.md) documents the shared typography, navigation, colour, and focus rules. The seven independent demos vendor the same [stylesheet](assets/portfolio-system.css) with their independent releases.
 
@@ -23,7 +23,7 @@ Click the dotted binary byte on Pixel press to reveal Conway’s Game of Life. L
 
 ## Make a change
 
-Use Node 24. For example, to update the ellmiott description, edit its entry in [the catalogue](data/projects.mjs), then run `node scripts/generate-projects.mjs` to update both surfaces. Change Pixel press in [its script](assets/pixel-press.js) and [homepage styles](assets/portfolio.css). Leave generated files in `dist/` alone.
+Use Node 24. For example, to update the ellmiott description, edit its entry in [the catalogue](data/projects.mjs), then run `node scripts/generate-projects.mjs` to update both surfaces. When the checkpoint or drawing changes, run `node scripts/generate-preview.mjs` to refresh the local slider from the published 41-point curve. Change Pixel press in [its script](assets/pixel-press.js) and [homepage styles](assets/portfolio.css). Leave generated files in `dist/` alone.
 
 1. Run `npm run check` to build, validate and measure the release. Preview it with `node server.mjs --dir dist`.
 2. Run `npm test` for source tests. For a UI change, follow [browser setup](docs/browser-checks.md) and use `npm run test:browser -- --grep "pixel press|fast stroke"` for just the drawing tests. CI covers both browser engines.

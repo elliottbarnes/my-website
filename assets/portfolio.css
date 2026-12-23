@@ -200,3 +200,115 @@ h2 { font-size: clamp(2.05rem,4vw,3.45rem); }
   #emotion-detection-cnn .tool-print {margin-bottom:.9rem}
   #emotion-detection-cnn h3 {margin:.35em 0 .25em}
 }
+
+/* St. John's after dark. The coastline stays wide enough to read on a phone. */
+.waterfront { overflow-x:clip; --night:#251539; --lime:#b2ffac; --custard:#fff3cf; --rose:#ff8ab1; }
+.waterfront .eb-mast { position:relative; isolation:isolate; border-bottom:1px solid #ffffff38; color:var(--custard); }
+.waterfront .eb-mast::before {content:'';position:absolute;inset:0 calc((100vw - 100%) / -2) -1px; background:var(--night); z-index:-1}
+.waterfront .eb-mast a {color:inherit}
+.waterfront .eb-mast a:hover {color:var(--lime)}
+.waterfront .eb-mark {background:var(--rose); color:var(--night); border-radius:50% 50% 50% 15%; transform:rotate(-8deg)}
+.place {font:600 .84rem var(--eb-mono); letter-spacing:-.03em}
+.waterfront .skip {z-index:6}
+.introduction { position:relative; display:block; background:var(--night); color:var(--custard); overflow:hidden;
+  padding:0 0 clamp(12rem,23.7vw,32rem); isolation:isolate; }
+.harbour {position:absolute;max-width:2160px; z-index:-1; width:100%; height:auto; bottom:-1px; left:50%; transform:translateX(-50%); pointer-events:none}
+.identity {min-width:0}
+.opening {position:relative; display:grid; grid-template-columns:1fr .98fr; gap:clamp(1.6rem,7vw,7rem); align-items:center; padding-top:clamp(2rem,3vw,3.2rem)}
+.opening::before,.opening::after {content:''; position:absolute; z-index:-1; width:27px; height:40px; background:var(--rose); top:18%; left:43%;
+  clip-path:polygon(50% 0,59% 39%,100% 50%,59% 59%,50% 100%,40% 59%,0 50%,40% 39%)}
+.opening::after {width:15px; height:24px; top:32%; left:46%; background:var(--lime)}
+.entrance-role {color:var(--lime); font-weight:500}
+.entrance-role img {width:2.9rem}
+.opening h1 {font-family:Georgia,'Times New Roman',serif; font-weight:700; font-style:italic; font-size:clamp(5.5rem,10vw,9.2rem); line-height:.74; letter-spacing:-.085em; margin:.18em 0 .38em -.04em;
+  transform:rotate(-5deg); transform-origin:left center; text-shadow:.023em .02em 0 #732457,.048em .043em 0 #c33665}
+.opening h1 em {display:block; color:#ffad75; margin-left:.34em}
+.opening h1 svg {width:80%; left:.08em; bottom:-.23em; stroke:#ff669d}
+.introduction-copy {font-size:clamp(1.08rem,1.45vw,1.24rem); max-width:39ch; line-height:1.42; text-wrap:pretty}
+.try-links {display:flex;flex-wrap:wrap;align-items:center;gap:1.35rem;margin-top:1.4rem}
+.play-lab,.work-link {display:inline-flex; align-items:center; gap:.6rem; font-weight:650; text-decoration:none; min-height:48px; margin:0; font-size:1rem}
+.play-lab {background:var(--lime); color:#201533; padding:.58rem 1.24rem; border-radius:2rem; box-shadow:0 4px #429b79}
+.play-lab:hover {background:#edffba; box-shadow:0 2px #429b79; transform:translateY(2px)}
+.work-link {color:var(--custard)}
+.play-lab span,.work-link span {font-size:1.25rem; color:inherit}
+.introduction :focus-visible,.waterfront .eb-mast a:focus-visible {outline:3px solid #fff591; outline-offset:5px}
+.receiver {
+  justify-self:end; width:100%; max-width:32.2rem; padding:1.05rem clamp(1rem,2vw,1.6rem) 1.5rem;
+  border:3px solid #17132b; border-radius:1.5rem 1.5rem 2.6rem 1.5rem; color:#251539;
+  background:linear-gradient(122deg,#ffe8a9 12%,#ffe3a0 12% 15%,#ffd08e 15% 20%,transparent 20%),
+    linear-gradient(136deg,#ffe3ab,#ffb177 62%,#ff916d);
+  box-shadow:inset 0 4px 0 #fff8c4, inset 3px 0 0 #fff6b9, inset -4px -4px 0 #f27b56, 0 4px #902455,0 10px #e2596a,0 14px #161229,0 26px 0 #100c204d;
+  transform: rotate(2.6deg); margin-right:2%;
+}
+.device-title {display:flex;align-items:center;gap:1rem;margin-bottom:1rem}
+.device-title h2 {font:900 italic clamp(1.2rem,2.2vw,1.78rem)/1.15 var(--eb-sans); letter-spacing:-.06em}
+.device-title b {font:700 1rem var(--eb-mono); border:2px solid; padding:.02rem .34rem; border-radius:.38rem}
+.device-title .grille {max-width:6rem; margin-left:auto; height:1rem; opacity:.8}
+.monitor {position:relative; display:grid; grid-template-columns:1fr .9fr; align-items:center; gap:6%; padding:4.5%;
+  background:#102731; border:.65rem solid #281837; border-radius:1.35rem; box-shadow:0 3px 0 #ffdc9c, inset 3px 4px 10px #05091a;}
+.monitor::after {content:'';position:absolute; inset:0; background:repeating-linear-gradient(transparent 0 3px,#0516272b 3px 4px); pointer-events:none}
+#sample {display:block; width:100%; height:auto; image-rendering:pixelated; aspect-ratio:1; border-radius:.55rem}
+.reading {display:grid; gap:clamp(.45rem,1vw,1rem); color:#a1ffd7; font: .86rem/1.35 var(--eb-mono); font-variant-numeric:tabular-nums; min-width:0}
+.reading span:first-child {font-size:.75rem; letter-spacing:.06em}
+#readout {font:700 clamp(1.5rem,3vw,2.66rem)/1 var(--eb-mono); letter-spacing:-.075em; color:#f6ffad; max-width:7ch; text-shadow:0 0 14px #a8ff8b4d}
+#challenge {max-width:17ch; min-height:2.7em}
+.tuner {display:flex;gap:1rem;align-items:center;margin-top:1rem;font: bold .86rem var(--eb-mono);text-transform:uppercase;letter-spacing:.1em}
+.tuner svg {fill:none;stroke:currentColor; stroke-width:2.5;stroke-linecap:round;width:2rem}
+#dial {flex:1;min-width:0; margin:0; appearance:none; cursor:grab;height:44px; background:repeating-linear-gradient(90deg,#592543 0 1.5px,transparent 1.5px 5%) center 2px/99% 5px no-repeat}
+#dial:active {cursor:grabbing}
+#dial:focus-visible {outline-color:#291635}
+#dial::-webkit-slider-runnable-track {background:#271735; border-radius:10px; height:9px; box-shadow:0 2px #ffdf9d}
+#dial::-moz-range-track {background:#271735; border-radius:10px; height:9px}
+#dial::-webkit-slider-thumb {appearance:none;width:26px; height:36px; margin-top:-14px; background:linear-gradient(90deg,#ff5b94 42%,#30143d 42% 58%,#ff5b94 58%); border:3px solid #281738; border-radius:5px; box-shadow:0 3px #82204d}
+#dial::-moz-range-thumb {width:22px; height:30px; background:#ff5b94; border:3px solid #281738; border-radius:5px; box-shadow:0 3px #82204d}
+.collection {padding-top:clamp(2.5rem,5vw,5rem)}
+.toy {display:grid; align-items:center; grid-template-columns:1fr 1.1fr; gap:5vw; padding-block:4rem; border-top:1px solid var(--eb-rule)}
+.toy-note h2 {margin:.5rem 0 1rem; max-width:10ch}
+.toy-note p {max-width:38ch;color:var(--eb-muted)}
+.toy-note summary {margin-top:1rem; color:var(--eb-link); cursor:pointer; font-weight:650}
+.toy-note details p {margin-top:.5rem}
+@media(max-width:960px){
+  .receiver {margin-right:0;padding:1rem; transform:rotate(1.4deg); border-radius:1.2rem 1.2rem 2rem 1.2rem}
+  .reading {font-size:.75rem}
+  .reading span:first-child {font-size:.66rem}
+  .monitor {border-width:.4rem}
+  .try-links {gap:1rem}
+  .harbour {width:max(100%,960px)}
+  .introduction {padding-bottom:14rem}
+}
+@media(max-width:740px){
+  .opening {grid-template-columns:minmax(0,1fr);gap:1.55rem;padding-top:1rem;max-width:29rem}
+  .entrance-role {font-size:.68rem;gap:.55rem}
+  .entrance-role img {width:2.3rem}
+  .opening::before {left:94%;top:12%;width:18px;height:29px}
+  .opening::after {top:21%;left:90%}
+  .opening h1 {font-size:clamp(2.55rem,12.3vw,4.4rem); max-width:none; margin:.3em 0 .56em;white-space:nowrap;line-height:.98; transform:rotate(-4deg)}
+  .opening h1 em {display:inline-block;margin:0}
+  .opening h1 svg {width:100%}
+  .introduction-copy {font-size:1rem}
+  .try-links {margin-top:1rem}
+  .play-lab,.work-link {font-size:.91rem}
+  .receiver {max-width:26rem; justify-self:center; padding:.85rem 1rem 1rem}
+  .device-title {margin-bottom:.65rem}
+  .monitor {grid-template-columns:1fr 1fr;padding:3.7%}
+  .reading {font-size:.75rem}
+  #readout {font-size:clamp(1.45rem,6.8vw,1.8rem)}
+  .tuner {margin-top:.7rem}
+  .harbour {width:max(100%,680px);left:48%}
+  .introduction {padding-bottom:11.75rem}
+  .toy {grid-template-columns:1fr;gap:1.55rem; padding-block:2rem}
+  .toy-note h2 {max-width:100%}
+  .toy .cover {width:100%}
+  .section-label span {max-width:13ch;text-align:right;font-size:.64rem}
+  .place {font-size:.72rem}
+}
+@media(max-width:375px){
+  .place {display:none}
+  .try-links {gap:.82rem}
+  .play-lab {padding:.5rem .89rem}
+  .receiver {padding:.72rem}
+  .reading {font-size:.69rem}
+  .reading span:first-child {font-size:.61rem}
+  #readout {font-size:1.26rem}
+  .monitor {gap:.45rem}
+}

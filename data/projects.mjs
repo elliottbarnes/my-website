@@ -218,7 +218,7 @@ export const PROJECTS = Object.freeze([
 export const TOOLS = Object.freeze([
   {
     id: "emotion-detection-cnn", displayName: "Expression Lab", label: "Featured · Computer vision",
-    description: "I brought my university neural network to the browser. Move a smile, inspect the learned filters and find out why a change in lighting can flip the result.",
+    description: "Cover the face one square at a time. Which patch flips the score most? Inspect all four layers of filters from my university project, or try your own image privately.",
   },
   {
     id: "daymark", displayName: "Daymark", label: "Daylight planner",
