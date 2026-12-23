@@ -373,10 +373,10 @@ test.describe('touch input', () => {
     await expect(page.locator('#theme-dialog')).not.toBeVisible();
     await page.locator('[data-game-trigger]').tap();
     await expect(page.locator('#arcade-picker')).toBeVisible();
-    await page.locator('#game-pick-breaker').tap();
-    await expect(page.locator('#training-dialog')).toBeVisible();
-    await page.locator('[data-training-close]').tap();
-    await expect(page.locator('#training-dialog')).not.toBeVisible();
+    await page.locator('#game-pick-wake').tap();
+    await expect(page.locator('#arcade-console')).toBeVisible();
+    await page.locator('#arcade-close').tap();
+    await expect(page.locator('#arcade-console')).not.toBeVisible();
     await noOverflow(page);
     await testInfo.attach('touch-project', { body: await page.screenshot(), contentType: 'image/png' });
   });
@@ -422,14 +422,16 @@ test('candidate security headers allow themes, source effects, and every game', 
   await page.keyboard.press('Escape');
   await discoverAll(page);
   await page.keyboard.press('Escape');
-  for (const [command, dialog] of [['arcade', '#arcade-dialog'], ['piccolo', '#piccolo-dialog'], ['platformer', '#platformer-dialog'], ['breaker', '#training-dialog'], ['ki', '#arcade-dialog'], ['radar', '#arcade-dialog'], ['goku', '#goku-dialog']]) {
+  for (const command of ['arcade', 'wake', 'puffin', 'orbit', 'sonar']) {
     await runCommand(page, command);
-    await expect(page.locator(dialog)).toBeVisible();
-    await page.keyboard.press('Escape');
-    // Some games deliberately return to the shelf instead of exiting the arcade.
-    if (command === 'ki' || command === 'radar') await expect(page.locator('#arcade-picker')).toBeVisible();
-    else await expect(page.locator(dialog)).not.toBeVisible();
-    if (await page.locator('#arcade-dialog').isVisible()) await page.locator('#arcade-close').click();
+    if (command !== 'arcade') {
+      await expect(page.locator('#arcade-console')).toBeVisible();
+      await page.locator('#deck-start').click();
+      await expect(page.locator('#deck-pad')).toBeVisible();
+      await page.keyboard.press('Escape');
+    }
+    await expect(page.locator('#arcade-picker')).toBeVisible();
+    await page.locator('#arcade-close').click();
     await expect(page.locator('dialog[open]')).toHaveCount(0);
   }
   expect(await page.evaluate(() => window.__policyViolations)).toEqual([]);

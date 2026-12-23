@@ -45,7 +45,11 @@ test("live checks every exact immutable URL including lazy assets, roots, redire
     assert.equal(result.sha256[key], digest(bytes));
     assert.equal(requests.filter(url => url === `${origin}/${key}`).length, 1);
   }
-  for (const source of ["assets/piccolo-lookout.js", "assets/piccolo.css", "assets/goku-platformer.js", "assets/goku-platformer.css", "assets/arcade.css"]) assert.equal(result.versioned_assets['/' + asset(source)], digest(files.get(asset(source))));
+  const arcade = ["arcade.css", "hidden-games.js", ...["wake", "puffin", "orbit", "sonar"].flatMap(name => [name + ".js", name + ".webp"])];
+  for (const file of arcade) {
+    const key = asset("assets/" + file);
+    assert.equal(result.versioned_assets['/' + key], digest(files.get(key)), file);
+  }
   assert.equal(result.redirects.length, 3);
   assert.equal(requests.filter(url => url === origin + '/').length, 4);
   assert.equal(result.not_found.status, 404); assert.match(result.not_found.path, missingPath);
@@ -54,7 +58,7 @@ test("live checks every exact immutable URL including lazy assets, roots, redire
 
 test("live rejects stale lazy assets, wrong MIME, absent MIME, and incorrect cache policy", async t => {
   for (const mode of ["bytes", "type", "missing", "cache"]) {
-    const { directory, files, asset, mockFetch } = await fixture(t), key = asset("assets/goku-platformer.js");
+    const { directory, files, asset, mockFetch } = await fixture(t), key = asset("assets/puffin.js");
     const fetchImpl = mockFetch(url => url === `${origin}/${key}` ? new Response(mode === "bytes" ? "stale" : files.get(key), {
       headers: { ...(mode === "missing" ? {} : { "content-type": mode === "type" ? "text/plain" : contentType(key) }), "cache-control": mode === "cache" ? "no-cache" : cacheControl(key) },
     }) : undefined);

@@ -44,7 +44,9 @@ test("a metadata edit reaches every generated surface while preserving handwritt
   assert.match(changed, /data-command="glassbox">compiler &amp; inspector<\/button>/);
   assert.match(changed, /data-project-search="new compiler keywords"/);
   assert.match(changed, /Inspect &lt;each&gt; step\./);
-  assert.equal(changed.slice(changed.indexOf('<dialog id="training-dialog"')), html.slice(html.indexOf('<dialog id="training-dialog"')));
+  const arcade = '<dialog id="arcade-dialog"';
+  assert.ok(html.includes(arcade));
+  assert.equal(changed.slice(changed.indexOf(arcade)), html.slice(html.indexOf(arcade)));
 });
 
 test("generation refuses ambiguous IDs or missing regions instead of silently dropping content", () => {

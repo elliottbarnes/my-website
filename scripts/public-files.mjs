@@ -11,11 +11,11 @@ export const PUBLIC_FILES = Object.freeze([
   "index.html", "studio.html", "404.html", "assets/portfolio-system.css", "assets/portfolio.css", "assets/pixel-cat.png", "assets/pixel-press.js", "styles.css", "script.js", "robots.txt",
   "sitemap.xml", "site.webmanifest", "assets/favicon.svg", "assets/social-card.svg", "assets/social-card.png",
   "assets/dragon-ball.png", "assets/dragon-ball-1.webp", "assets/dragon-ball-2.webp", "assets/dragon-ball-3.webp", "assets/dragon-ball-4.webp", "assets/dragon-ball-5.webp", "assets/dragon-ball-6.webp", "assets/dragon-ball-7.webp",
-  "assets/themes.css", "assets/themes.js", "assets/workspace.js", "assets/arcade-lookout.webp", "assets/arcade-icons.svg",
+  "assets/themes.css", "assets/themes.js", "assets/workspace.js", "assets/wake.webp", "assets/puffin.webp", "assets/sonar.webp", "assets/orbit.webp",
   "assets/stamps/architecture-lab.png", "assets/stamps/automata-lab.png", "assets/stamps/batchline.png", "assets/stamps/ellmiott.png", "assets/stamps/evaldeck.png", "assets/stamps/glassbox.png", "assets/stamps/pixel-language.png",
   "assets/projects/glassbox.jpg", "assets/projects/pixel-language.jpg", "assets/projects/architecture-lab.jpg", "assets/projects/automata-lab.jpg", "assets/projects/ellmiott.jpg", "assets/projects/batchline.jpg", "assets/projects/evaldeck.jpg",
-  "assets/optional-games.js", "assets/optional-effects.js", "assets/piccolo-lookout.js", "assets/piccolo.css", "assets/goku-platformer.js", "assets/goku-platformer.css", "assets/arcade.css",
-  "assets/animation.js", "assets/entrance-effects.js", "assets/ecdsa-math.js", "assets/ecdsa-effect.js", "assets/source-signal-effects.js", "assets/source-structure-effects.js", "assets/hidden-games.js", "assets/goku-story.js", "assets/goku-terminal.js", "assets/goku-adventure.js", "assets/brick-breaker.js", "assets/training-chamber.js", "assets/training-arena.webp", "assets/memoji-saiyan.webp", "assets/shenron.webp", "assets/fonts/IBMPlexMono-Regular.woff2", "assets/fonts/OFL.txt",
+  "assets/optional-games.js", "assets/optional-effects.js", "assets/wake.js", "assets/puffin.js", "assets/sonar.js", "assets/orbit.js", "assets/arcade.css",
+  "assets/animation.js", "assets/entrance-effects.js", "assets/ecdsa-math.js", "assets/ecdsa-effect.js", "assets/source-signal-effects.js", "assets/source-structure-effects.js", "assets/hidden-games.js", "assets/memoji-saiyan.webp", "assets/shenron.webp", "assets/fonts/IBMPlexMono-Regular.woff2", "assets/fonts/OFL.txt",
 ]);
 
 export const VERSIONED_FILES = Object.freeze(PUBLIC_FILES.filter((file) => /\.(?:css|js)$/.test(file)));

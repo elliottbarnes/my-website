@@ -103,13 +103,12 @@ function setup({ unlocked = false } = {}) {
     querySelector: selector => root.querySelector(selector),
     getElementById: id => root.querySelector(`#${id}`), createElement: tag => new Node(tag),
   });
-  const calls = { training: 0, goku: [], games: [], summons: 0, themes: [], ecdsa: [] };
+  const calls = { games: [], summons: 0, themes: [], ecdsa: [] };
   const window = new Node("window");
   Object.assign(window, { location: { hash: "" }, localStorage: { getItem: () => null, setItem() {} },
     matchMedia: () => ({ matches: false, addEventListener() {} }), scrollTo() {}, dispatchEvent() {},
-    PortfolioGoku: { open: trigger => calls.goku.push(trigger) },
     PortfolioGames: { run: (mode, trigger) => { calls.games.push({ mode, trigger, dialogOpen: dialog.open }); return Promise.resolve(true); } },
-    PortfolioTraining: { open: () => { calls.training++; } },
+    PortfolioArcade: { open: () => assert.fail("arcade commands must use the lazy loader") },
     PortfolioAnimation: { enter: async () => {}, openECDSA: () => calls.ecdsa.push({ dialogOpen: dialog.open, view: root.dataset.view, hash: window.location.hash }) },
     PortfolioRadar: { unlocked, summon: () => { calls.summons++; return unlocked; } },
     PortfolioThemes: { current: "blackmoney", label: "saiyan", names: ["blackmoney", "carbon"], labels: ["saiyan", "carbon"],
@@ -150,7 +149,9 @@ test("prefixes, multiword queries, deterministic ranking, and arrow selection ch
 
 test("empty input retains ordinary buttons and deliberate arrow selection can be submitted", () => {
   const page = setup();
-  assert.equal(page.visible().length, 17);
+  assert.equal(page.visible().length, 18);
+  const commands = page.visible().map(button => button.dataset.command);
+  for (const name of ["arcade", "wake", "puffin", "orbit", "sonar"]) assert.ok(commands.includes(name), name);
   assert.equal(page.results.dataset.searching, "false");
   assert.ok(page.visible().every(button => button.dataset.searchActive === "false"));
   page.key("ArrowDown"); page.submit();
@@ -238,7 +239,7 @@ test("native Tab order matches ranked search results and resets with the empty q
     page.visible().map(button => button.dataset.command));
   page.search("");
   assert.deepEqual(page.results.children.map(button => button.dataset.command), original);
-  assert.equal(page.results.children.length, 17, "existing buttons are moved, never duplicated");
+  assert.equal(page.results.children.length, original.length, "existing buttons are moved, never duplicated");
 });
 
 test("native button focus synchronizes the highlighted and announced result without moving its DOM node", () => {
@@ -256,10 +257,16 @@ test("native button focus synchronizes the highlighted and announced result with
   assert.equal(page.window.location.hash, "#pixel-language");
 });
 
-test("training and dragon wishes require exact secret commands and never enter the result list", () => {
-  const training = setup(); training.search("tra");
-  assert.ok(training.visible().every(button => !["training", "breaker", "kamehameha", "wish", "shenron"].includes(button.dataset.command)));
-  training.search("/kamehameha"); training.submit(); assert.equal(training.calls.games[0].mode, "breaker"); assert.equal(training.calls.training, 0);
+const retired = {
+  platformer: "puffin", training: "choose", breaker: "choose", kamehameha: "choose", goku: "choose",
+  piccolo: "choose", radar: "choose", hunt: "choose", ki: "choose", charge: "choose",
+};
+
+test("retired names and dragon wishes stay out of the result list but still work as exact commands", () => {
+  const page = setup();
+  const hidden = new Set([...Object.keys(retired), "wish", "shenron"]);
+  assert.ok(page.results.children.every(button => !hidden.has(button.dataset.command)));
+  page.search("/kamehameha"); page.submit(); assert.equal(page.calls.games[0].mode, "choose");
   const locked = setup(); locked.search(":wish"); locked.submit();
   assert.equal(locked.calls.summons, 0); assert.equal(locked.window.location.hash, "");
   assert.equal(locked.feedback.textContent, "follow all seven project signals first.");
@@ -286,17 +293,17 @@ test("ECDSA search and exact commands open the experiment only after dismissing 
   assert.equal(clicked.calls.ecdsa[0].dialogOpen, false);
 });
 
-test("goku is discoverable and exact normalized commands preserve the original opener", () => {
-  for (const command of ["goku", ":GOKU", "/goku"]) {
+test("Wake 64 is discoverable and exact normalized commands preserve the original opener", () => {
+  for (const command of ["wake", ":WAKE", "/wake"]) {
     const page = setup(); page.search(command); page.submit();
     assert.equal(page.dialog.open, false);
-    assert.equal(page.calls.games[0].mode, "goku"); assert.equal(page.calls.games[0].trigger, page.opener); assert.equal(page.calls.goku.length, 0);
+    assert.equal(page.calls.games[0].mode, "wake"); assert.equal(page.calls.games[0].trigger, page.opener);
     assert.equal(page.window.location.hash, "");
   }
-  const page = setup(); page.search("adventure");
-  assert.equal(page.visible()[0].dataset.command, "goku");
-  page.visible()[0].emit("click"); assert.equal(page.calls.games[0].mode, "goku"); assert.equal(page.calls.games[0].trigger, page.opener); assert.equal(page.calls.goku.length, 0);
-  const help = setup(); help.search("help"); help.submit(); assert.match(help.feedback.textContent, /goku/);
+  const page = setup(); page.search("racing");
+  assert.equal(page.visible()[0].dataset.command, "wake");
+  page.visible()[0].emit("click"); assert.equal(page.calls.games[0].mode, "wake"); assert.equal(page.calls.games[0].trigger, page.opener);
+  const help = setup(); help.search("help"); help.submit(); assert.match(help.feedback.textContent, /wake/);
 });
 
 
@@ -313,11 +320,16 @@ test("explore projects and the projects command open the featured project", asyn
 });
 
 test("arcade commands hand off to the lazy loader after closing the command menu", () => {
-  for (const [command, mode] of Object.entries({ arcade: "choose", piccolo: "piccolo", platformer: "platformer", goku: "goku", kamehameha: "breaker", training: "breaker", breaker: "breaker", ki: "ki", charge: "ki", radar: "radar", hunt: "radar" })) {
+  const games = {
+    arcade: "choose", wake: "wake", puffin: "puffin", orbit: "orbit", sonar: "sonar",
+    "Wake 64": "wake", "Puffin Peak": "puffin", "Deep Signal": "sonar", "Aurora X": "orbit",
+    ...retired,
+  };
+  for (const [command, mode] of Object.entries(games)) {
     const page = setup(); page.search(command); page.submit();
     assert.equal(page.dialog.open, false);
     assert.equal(page.calls.games.length, 1);
-    assert.equal(page.calls.games[0].mode, mode);
+    assert.equal(page.calls.games[0].mode, mode, command);
     assert.equal(page.calls.games[0].dialogOpen, false);
     assert.equal(page.calls.games[0].trigger, page.opener);
   }

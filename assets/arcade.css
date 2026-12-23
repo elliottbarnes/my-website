@@ -1,73 +1,122 @@
-/* Shared arcade chrome and artwork are loaded only after a game is requested. */
-#arcade-dialog,.console-dialog,#training-dialog{color-scheme:dark;--arcade-ink:#fff4d8;--arcade-dim:#c0dcea;--arcade-bg:#142c47;color:var(--arcade-ink);background:#142c47;border:2px solid #58cfc5;border-radius:20px;box-shadow:0 24px 100px #050a18b3,inset 0 0 0 5px #203f5b}
-#arcade-dialog::backdrop,.console-dialog::backdrop,#training-dialog::backdrop{background:#07172dc9;backdrop-filter:blur(7px)}
-#arcade-dialog{box-sizing:border-box;width:min(580px,calc(100vw - 24px));max-height:calc(100dvh - 24px);padding:22px;overflow:auto;overscroll-behavior:contain}
-#arcade-dialog[data-mode=choose]{width:min(760px,calc(100vw - 24px))}
-#arcade-dialog button,.console-dialog button,#training-dialog button{color:#fff4d8;border:1px solid #75b8ca;background:#234964;border-radius:9px;min-height:44px;cursor:pointer;font:inherit}
-#arcade-dialog button:hover,.console-dialog button:hover,#training-dialog button:hover{background:#32617d;border-color:#b4fff1}
-#arcade-dialog button:focus-visible,.console-dialog :focus-visible,#training-dialog button:focus-visible{outline:3px solid #ffdc75;outline-offset:3px}
-#arcade-dialog .arcade-heading{display:flex;align-items:center;justify-content:space-between;background:#142c47;padding:2px 0 7px}
-#arcade-dialog .arcade-eyebrow,.console-eyebrow{color:#a5e9dc;font-size:10px;letter-spacing:.12em}
-#arcade-dialog #arcade-title{color:#ffe7a4;margin:9px 0 15px;font-size:30px;letter-spacing:-1px}
-#arcade-dialog #arcade-close{padding:4px 11px;min-width:44px}
-.arcade-panorama{height:150px;border:2px solid #a7eee4;border-radius:12px;background:#39bfe8 url('/assets/arcade-lookout.webp') center 48%/cover no-repeat;box-shadow:0 4px 0 #0b1b31;margin-bottom:15px}
-#arcade-dialog .arcade-picker-intro{color:#c4e2e6;margin:10px 0 17px;font-size:12px}
-.arcade-choice-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
-.arcade-bonus{margin-top:17px;border-top:1px solid #527c8d;padding-top:8px}
-.arcade-bonus summary{min-height:44px;box-sizing:border-box;padding:9px 3px;cursor:pointer;color:#fff1bd;font-size:12px;line-height:1.5}
-.arcade-bonus summary span{color:#bedee4;font-size:10px;margin-left:7px}
-.arcade-bonus summary:focus-visible{outline:3px solid #ffdc75;outline-offset:2px;border-radius:4px}
-.arcade-bonus[open] summary{margin-bottom:8px}
-#arcade-dialog .game-choice{display:grid;grid-template-columns:65px minmax(0,1fr) 12px;gap:10px;align-items:center;width:100%;margin:0;padding:10px;text-align:left;background:#eff9ec;border:2px solid #a9e0ce;border-radius:12px;box-shadow:0 4px 0 #091d35;transition:background-color .12s,border-color .12s}
-#arcade-dialog .game-choice:hover{background:#fff9db;border-color:#ffcf63}
-#arcade-dialog .game-choice strong{display:block;color:#172e48;font-size:15px;font-weight:700;line-height:1.25;margin-bottom:4px}
-#arcade-dialog .game-choice small{color:#315368;display:block;font-size:10px;line-height:1.5;margin:0}
-#arcade-dialog .cartridge-generation{display:block;color:#286252;font-size:9px;line-height:1.4;margin-bottom:5px;letter-spacing:.04em;text-transform:uppercase}
-#arcade-dialog .cartridge-arrow{color:#244861;font-size:17px}
-.cartridge-art{display:block;width:64px;height:64px;flex:none;border:2px solid #16324f;border-radius:12px;overflow:hidden;box-shadow:0 3px 0 #142d4533;background-image:url('/assets/arcade-icons.svg');background-size:100% 500%;background-repeat:no-repeat}
-.cartridge-piccolo{background-position:center 0}.cartridge-platformer{background-position:center 25%}.cartridge-breaker{background-position:center 50%}.cartridge-ki{background-position:center 75%}.cartridge-radar{background-position:center 100%}
-#arcade-dialog #arcade-back{padding:5px 10px;color:#b7ffee;border:1px solid #4d8b97;background:#193c53}
-#arcade-score{color:#ffe5a0!important;font-size:12px!important;padding:12px 0 0;font-variant-numeric:tabular-nums}
-#arcade-dialog .arcade-record{color:#badbdc;margin:0 0 12px;font-size:10px;min-height:17px}
-#ki-canvas{display:block;width:100%;height:auto;max-height:none;border:2px solid #70d6d7;border-radius:12px;background:#82def0;box-shadow:0 4px 0 #0b1b31}
-.ki-readout{color:#c5e2e5;margin-top:16px}.ki-readout strong{color:#fff1bf;font-weight:700}
-.ki-gauge{height:24px;border:2px solid #79bfce;background:#0d2038;border-radius:6px}
-#ki-meter::-webkit-progress-value{background:#55d8dc;border-radius:3px}#ki-meter::-moz-progress-bar{background:#55d8dc;border-radius:3px}
-#ki-target{border-color:#ffdf72;background:#ffdf7220;border-radius:3px}
-#ki-target::after{content:"";position:absolute;left:50%;top:-3px;bottom:-3px;border-left:2px dashed #fff5cf}
-#arcade-dialog #ki-charge{background:#ffcb62;color:#162b42;border:2px solid #fff0b0;box-shadow:0 4px 0 #b66b31;min-height:48px;font-weight:700}
-#arcade-dialog #ki-charge[aria-pressed=true]{background:#79eee2;border-color:#ccfff0;box-shadow:0 4px 0 #277f89}
-#arcade-dialog #ki-help{color:#c7e1e7}
-#arcade-dialog #arcade-status{color:#a8f6e1!important;min-height:48px;padding:14px 0;font-size:11px;line-height:1.7}
-.hunt-screen{padding:12px;border:3px solid #ffd377;border-radius:17px;background:linear-gradient(145deg,#206660,#153e4d);box-shadow:0 4px 0 #091d35}
-#hunt-grid{gap:5px}
-#arcade-dialog #hunt-grid button{position:relative;min-height:44px;border:1px solid #64a7a0;border-radius:7px;background:#164b4e;color:#d7fff1;font-size:20px;font-weight:700}
-#arcade-dialog #hunt-grid button::before{content:attr(data-cell);position:absolute;top:2px;left:3px;font-size:7px;font-weight:400;opacity:.8}
-#arcade-dialog #hunt-grid button:hover{border-color:#fff2b6;background:#266c67}
-#arcade-dialog #hunt-grid button[data-signal=cold]{background:#8ed4e0;color:#15374b;border-color:#beeef2}
-#arcade-dialog #hunt-grid button[data-signal=warm]{background:#ffe496;color:#493c25;border-color:#fff1bc}
-#arcade-dialog #hunt-grid button[data-signal=hot]{background:#ffb75b;color:#4c2b22;border-color:#ffdc92}
-#arcade-dialog #hunt-grid button[data-signal=found]{background:#fff3c9;color:#19394b;border-color:#ffe07d}
-#hunt-dragon{border-radius:12px;background:#073a40ed}
-#arcade-dialog .hunt-legend{color:#d5f4e8;font-size:10px}
-.console-dialog{box-sizing:border-box;width:min(720px,calc(100vw - 24px));max-height:calc(100dvh - 24px);padding:22px;overflow:auto;font-family:"Plex Mono",monospace}
-.console-dialog[open]{display:block}
-.console-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;margin-bottom:18px}
-.console-heading h2{font-size:29px;line-height:1.05;letter-spacing:-1px;margin:8px 0 0;color:#ffe5a0}
-.console-heading h2 span{display:block;font-size:10px;line-height:1.6;margin-top:7px;letter-spacing:.2em;color:#a6eedc}
-.console-heading>button{min-width:45px;padding:5px 10px}
-.console-hud{display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:10px;color:#c6e4e4;margin:0 0 12px}
-.console-hud strong{display:block;color:#ffdc85;font-size:18px;margin-top:5px}
-.console-actions{display:flex;gap:9px;align-items:center;flex-wrap:wrap;margin-top:17px}.console-actions button{padding:7px 13px;font-size:11px}.console-actions button:first-child{margin-right:auto}
-.console-dialog button:disabled{opacity:.5;cursor:default}
-.console-help{font-size:10px;line-height:1.8;color:#c0dae2;margin:16px 0 0}
-.console-result{position:absolute;inset:0;background:#fff2d9f5;color:#18334c;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:19px;text-align:center}.console-result[hidden]{display:none}.console-result strong{font-size:33px;color:#70408d}.console-result span{font-size:13px}.console-result button{padding:9px 20px}
-.arcade-loading{border-radius:13px;max-width:360px;padding:25px}.arcade-loading h2{font-size:18px}.arcade-loading p{font-size:12px;line-height:1.6}.arcade-loading button{padding:9px}
-#training-dialog .training-heading h2{color:#ffe5a0}#training-dialog .training-hud,#training-dialog #training-instructions{color:#c6e4e4}#training-dialog .training-hud{gap:4px}#training-dialog .training-hud>span{gap:4px;white-space:nowrap}
-@media(max-width:620px){.arcade-choice-grid{grid-template-columns:minmax(0,1fr)}.arcade-panorama{height:118px}#arcade-dialog .game-choice{grid-template-columns:62px minmax(0,1fr) 14px;padding:9px;gap:11px}.cartridge-art{width:60px;height:60px}#arcade-dialog .game-choice strong{font-size:15px}}
-@media(max-width:520px){#arcade-dialog{padding:16px}.console-dialog{padding:15px}.console-heading h2{font-size:26px}.console-heading{margin-bottom:14px}.console-hud strong{font-size:16px}.console-actions button{padding:7px 9px;font-size:10px}}
-@media(max-width:360px){#arcade-dialog{width:calc(100vw - 16px);padding:12px}#arcade-dialog[data-mode=choose]{width:calc(100vw - 16px)}.arcade-panorama{height:96px}#arcade-dialog .game-choice strong{font-size:14px}.hunt-screen{padding:5px}#hunt-grid{gap:3px}#arcade-dialog #hunt-grid button{min-height:42px}.cartridge-art{width:58px;height:58px}}
-@media(max-height:500px) and (min-width:480px){.arcade-panorama{height:100px}#ki-canvas{max-height:160px;object-fit:contain}#hunt-grid{max-width:310px;margin:auto}}
-@media(prefers-reduced-motion:reduce){#arcade-dialog .game-choice{transition:none}}
-@media(max-height:650px){#arcade-dialog[data-mode=choose] .arcade-panorama{display:none}#arcade-dialog[data-mode=choose] #arcade-title{font-size:25px;margin:4px 0 10px}#arcade-dialog .arcade-picker-intro{margin:6px 0 12px}.arcade-bonus{margin-top:12px}}
-@media(max-height:650px) and (max-width:620px){#arcade-dialog .game-choice{grid-template-columns:48px minmax(0,1fr) 10px;gap:8px;padding:8px}#arcade-dialog .cartridge-art{width:46px;height:46px}#arcade-dialog .game-choice strong{font-size:13px}#arcade-dialog .game-choice small{line-height:1.4}#arcade-dialog .cartridge-generation{margin-bottom:3px}}
+/* The arcade takes its shell, lettering and raised keys from the homepage instruments. */
+#arcade-dialog {
+  --case:#ffba84; --ink:#241632; --paper:#fff1cf; --rim:#c45556; --key:#baffac;
+  color-scheme:light; color:var(--ink); background:var(--case);
+  width:min(608px,calc(100% - 22px),max(300px,calc(100dvh - 194px))); max-width:100%;
+  max-height:calc(100svh - 26px); max-height:calc(100dvh - 26px);
+  margin:auto; padding:clamp(13px,3vw,25px); padding-top:12px;
+  border:3px solid var(--ink); border-radius:30px 30px 44px 30px;
+  box-shadow:0 7px var(--rim),0 10px var(--ink),0 25px 70px #09041790,inset 0 3px #ffe4ab,inset 0 -4px #e57d61;
+  overscroll-behavior:contain; overflow:auto; font:13px/1.4 var(--mono);
+}
+#arcade-dialog::backdrop { background:#110a23e8 }
+#arcade-dialog button { color:var(--ink); font:inherit; font-weight:700; min-height:44px; min-width:44px; touch-action:manipulation }
+#arcade-dialog button:focus-visible { outline:3px solid var(--ink); outline-offset:2px }
+.deck-head {display:flex;align-items:center;gap:10px}
+.deck-brand,.deck-foot,#deck-record,.game-choice small {
+  font:700 11px/1.35 var(--mono); letter-spacing:.085em; text-transform:uppercase;
+}
+.deck-brand {display:flex;gap:8px;align-items:center}
+.deck-brand::before {content:'';width:9px;height:9px;background:var(--key);border-radius:50%;border:2px solid var(--ink)}
+#arcade-dialog #deck-sound {margin-left:auto;font-size:12px;text-decoration:underline;text-underline-offset:4px}
+#arcade-dialog #arcade-close {font:500 27px/1 Arial;border:2px solid var(--ink);border-radius:50%;background:var(--paper);box-shadow:0 3px var(--ink);padding-bottom:4px}
+#arcade-dialog #arcade-back {padding-inline:0}
+#arcade-dialog h2 {text-transform:none;font:bold italic clamp(30px,9vw,60px)/1 Georgia,serif;letter-spacing:-.058em;margin:8px 0 19px;text-shadow:.035em .04em #ff746d}
+.deck-grid {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(12px,2.6vw,20px);padding:clamp(13px,3vw,24px);padding-bottom:clamp(18px,3vw,29px);background:var(--ink);border-radius:18px;box-shadow:inset 0 5px #130a1c,0 2px #ffdfae}
+[data-game=wake] {--cart:#ff9a7d;--edge:#bf4f54}
+[data-game=puffin] {--cart:#86dbed;--edge:#4381b2}
+[data-game=sonar] {--cart:#c0ed77;--edge:#579156}
+[data-game=orbit] {--cart:#ceb2ff;--edge:#8054ab}
+#arcade-dialog .game-choice {
+  display:flex;flex-direction:column;position:relative;padding:5px;
+  text-align:left;background:var(--cart);border-radius:11px;
+  box-shadow:0 5px var(--edge),0 8px #0f0b20,inset 0 2px #ffffff99;
+  transition:transform .13s;
+}
+#arcade-dialog .game-choice:focus-visible {outline-color:var(--paper);outline-offset:4px}
+.game-choice img {display:block;object-fit:cover;border:2px solid var(--ink);border-radius:7px;width:100%;height:auto;aspect-ratio:3/2;background:var(--cart)}
+.game-choice span {display:block;padding:7px 4px 5px;width:100%}
+.game-choice strong {display:block;font:900 italic clamp(17px,4.85vw,31px)/1.08 Georgia,serif;letter-spacing:-.045em}
+.game-choice small {display:flex;align-items:center;justify-content:space-between;font-size:clamp(9px,2.4vw,11px);margin-top:5px;letter-spacing:.045em}
+.game-choice small::after {content:'';height:9px;width:24px;background:repeating-linear-gradient(90deg,var(--ink) 0 2px,transparent 2px 5px);opacity:.65}
+@media(hover:hover) {
+  #arcade-dialog .game-choice:hover {transform:translateY(-4px)}
+  #arcade-dialog .deck-row button:hover,#arcade-dialog #arcade-close:hover {background:white}
+}
+#arcade-dialog .game-choice:active,#arcade-dialog button.held {transform:translateY(3px);box-shadow:0 2px var(--ink)}
+.deck-foot {display:flex;align-items:center;justify-content:space-between;margin:19px 4px 0}
+.deck-foot::after {content:'';width:68px;height:17px;transform:skew(-20deg);background:repeating-linear-gradient(90deg,#733d46 0 4px,#ffdfac 4px 5px,transparent 5px 9px)}
+/* A short, wide viewport can have a much narrower cabinet than the page.
+   Size type to that cabinet, leaving room for wide fallback serif faces. */
+@supports (font-size:1cqi) {
+  #arcade-dialog[data-state=shelf] {container-type:inline-size}
+  #arcade-dialog h2 {font-size:clamp(28px,11cqi,60px)}
+  .game-choice strong {font-size:clamp(15px,5.5cqi,31px)}
+}
+/* The playfield is always 4:3. The physical controls stay outside the artwork. */
+#arcade-dialog:not([data-state=shelf]) {width:min(684px,calc(100% - 20px),max(328px,calc((100dvh - 389px) * 1.333 + 72px)))}
+#arcade-dialog:not([data-state=shelf]) h2 {font-size:clamp(29px,7vw,43px);margin:5px 0 13px}
+.deck-screen {color:var(--paper);background:var(--ink);border-radius:15px;padding:0 9px 9px;box-shadow:0 2px #ffdb9e}
+.deck-screen canvas {display:block;width:100%;height:auto;aspect-ratio:4/3;border-radius:6px;image-rendering:pixelated;outline:0;touch-action:none}
+.deck-score {display:flex;align-items:center;justify-content:space-between;min-height:32px;gap:3px;font:12px/1.3 var(--mono);padding:4px 3px}
+#deck-points {color:var(--key);font-weight:bold;font-size:15px}
+.deck-controls {text-align:center;padding:13px 0 0}
+#deck-result {font:700 17px/1.25 system-ui,sans-serif;letter-spacing:-.02em}
+#deck-hint {margin:5px 0 13px;font:14px/1.35 system-ui,sans-serif;text-wrap:balance}
+#deck-record {margin-top:14px}
+.deck-row,#deck-pad,.deck-arrows {display:flex;justify-content:center;align-items:center;gap:10px}
+#arcade-dialog .deck-row button,#arcade-dialog #deck-pad button {
+  background:var(--paper);border:2px solid var(--ink);border-radius:13px;box-shadow:0 4px var(--ink);font-size:15px;min-height:50px;padding:0 16px;
+}
+#arcade-dialog #deck-start {background:var(--key);min-width:44%;border-radius:30px}
+#arcade-dialog .deck-row button:active,#arcade-dialog #arcade-close:active,#arcade-dialog #deck-pad button:is(.held,:active) {transform:translateY(3px);box-shadow:0 1px var(--ink)}
+#deck-pad {justify-content:space-between;gap:4px;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+#arcade-dialog #deck-pad button {padding:0 5px;touch-action:none;min-width:clamp(49px,12vw,70px);min-height:clamp(54px,12vw,70px);font:700 24px/1 system-ui,sans-serif}
+#arcade-dialog #deck-pad [data-key=a] {font-size:15px;min-width:76px;min-height:76px;border-radius:50%;background:var(--key)}
+#arcade-dialog #deck-pad #deck-pause {font:700 12px var(--mono);min-width:48px;min-height:44px;background:none;border:0;box-shadow:none;text-decoration:underline;text-underline-offset:4px}
+#arcade-dialog[data-game=sonar] .deck-arrows {display:grid;grid-template-columns:repeat(3,1fr);gap:5px}
+#arcade-dialog[data-game=sonar] #deck-pad .deck-arrows button {min-width:44px;min-height:44px;padding:0}
+.deck-arrows [data-key=left],.deck-arrows [data-key=right] {grid-row:1/3}
+.deck-arrows [data-key=right] {grid-column:3}
+#arcade-dialog[data-state=playing] #deck-hint {font:12px/1.35 var(--mono);margin-top:0}
+/* Allow a second line of instructions with wider system fonts. */
+@media(min-height:601px) and (max-height:820px) {
+  #arcade-dialog:not([data-state=shelf]) {padding-bottom:14px}
+  #arcade-dialog:not([data-state=shelf]) h2 {font-size:clamp(28px,7vw,36px);margin:2px 0 9px}
+  .deck-controls {padding-top:10px}
+  #deck-record {margin-top:11px}
+}
+@media(max-width:375px),(max-height:660px) {
+  #arcade-dialog {padding:10px 12px 16px}
+  .deck-brand,.deck-foot,#deck-record {font-size:10px}
+  #arcade-dialog .game-choice {padding:3px}
+  .game-choice span {padding:6px 2px 4px}
+  .game-choice small::after {width:14px}
+  #arcade-dialog #deck-pad [data-key=a] {font-size:13px;min-width:63px;min-height:63px}
+  #arcade-dialog .deck-arrows {gap:6px}
+  #arcade-dialog[data-game=sonar] .deck-arrows {gap:2px}
+  #deck-pad {gap:0}
+  .deck-controls {padding-top:8px}
+  #deck-result {font-size:15px}
+  #deck-hint {font-size:13px;margin:4px 0 9px}
+  #deck-record {margin-top:10px}
+  .deck-score {font-size:10px;min-height:27px}
+  #arcade-dialog[data-state=playing] #deck-hint {font-size:10px}
+}
+@media(max-height:600px) and (min-width:480px) {
+  #arcade-dialog,#arcade-dialog:not([data-state=shelf]) {width:min(890px,calc(100% - 24px));padding:6px 14px 13px;border-radius:20px}
+  #arcade-dialog h2,#arcade-dialog:not([data-state=shelf]) h2 {font-size:clamp(21px,4vw,32px);position:absolute;top:13px;left:22px;margin:0}
+  #arcade-dialog:not([data-state=shelf]) h2 {left:22%}
+  .deck-brand,.deck-foot {display:none}
+  .deck-head {margin:0 0 10px}
+  .deck-grid {grid-template-columns:repeat(4,minmax(0,1fr));padding:12px 12px 18px;gap:12px}
+  .game-choice strong {font-size:clamp(15px,2.7vw,23px)}
+  .game-choice small {font-size:9px}
+  #arcade-console {display:grid;grid-template-columns:minmax(0,1fr) minmax(245px,40%);gap:14px;align-items:center}
+  .deck-controls {padding:0}
+  .deck-screen {width:min(100%,calc((100dvh - 147px)*1.333 + 18px));margin:auto}
+  #deck-pad {flex-wrap:wrap;justify-content:space-around}
+  #deck-pause {order:3}
+  #arcade-dialog #deck-pad button {min-width:48px;min-height:48px}
+  #arcade-dialog #deck-start {min-width:40%}
+}

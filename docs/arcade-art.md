@@ -1,17 +1,25 @@
-# Arcade artwork
+# Harbour Arcade
 
-The arcade uses one bright palette: navy outlines, cream surfaces, turquoise energy and gold rewards. Piccolo adds emerald and violet, Goku orange and blue, and Brick Breaker jewel colours against three distinct skies. Controls and hazards retain labels, shapes and static cues in reduced motion.
+The illustrations use the warm highlights and plum shadows of the homepage night print. Each button includes a game name and genre. The covers are decorative, served locally, and only requested when the shelf opens. Sharp resized and encoded the four originals to 540 × 360 WebP at quality 78. No image processing runs on the client. The games draw their own moving scenes with Canvas 2D.
 
-| Asset | Creation and use | Size/loading |
-| --- | --- | --- |
-| `assets/arcade-lookout.webp` | Generated cel-shaded floating-lookout environment, then resized and encoded with Sharp. Decorative arcade chooser banner. | 1200×600, 143,224 bytes; referenced only by optional arcade CSS. |
-| `assets/arcade-icons.svg` | Original hand-authored five-panel vector sheet: Piccolo, Goku, bricks, ki and radar. Decorative; each card has a written game name. | 100×500 view box, 3,556 bytes; optional CSS sprite, no external references. |
-| Piccolo art | Code-native pixel sprites compiled into horizontal runs, bright temple/pools, wardens, warning lines and linked-beam badge. | In the existing optional JS/CSS; no extra image request. |
-| Goku art | Code-native character poses, regional skies, outlined target diamonds, dash/landing feedback and chain ribbon. | In the existing optional JS/CSS; no extra image request. |
-| Brick Breaker art | Code-native Orbit/Nova/Zenith arenas, jewel shields, visible powered target bounds and charge pips. | In the existing optional JS/CSS; no extra image request. |
-| Ki Control art | Code-native training stance, lookout floor, energy seal, beam and five release markers. | In the existing optional JS; no extra image request. |
-| Radar Hunt art | Existing seven Dragon Ball images and Shenron reveal, with exact numeric clues and visited-square rings. | Existing images requested when discovered/revealed. |
+## Cover prompts
 
-The lookout was generated with the built-in image generation tool. Prompt: “Final wide illustration for a small Dragon Ball inspired browser arcade, no text or UI. Joyful cel-shaded landscape: ivory-and-gold floating martial-arts lookout, turquoise domed pavilion, emerald cliffs, cream clouds, distant blue mountain islands, brilliant cyan sky, warm orange edges. Small golden orange star-bearing orbs and curved blue ki streaks. Roughly 2:1 panorama, readable silhouettes, crisp navy outlines, simple confident shapes, restrained texture. Generous sky and depth. No characters, faces, logos, text, mockup, frames, buttons or watermark. Opaque.”
+The built-in Image Gen tool used the following common direction for each cover, followed by its individual brief.
 
-No new runtime service, font, analytics, dependency or mandatory sound was added. The generated master and before/after captures are review evidence, not public build files. All other imagery remains the existing project assets; no third-party sprite pack was imported.
+> Create one full bleed 3:2 landscape retro videogame cartridge illustration. Entire image edge to edge is the illustration. Absolutely NO text, words, type, symbols, numbers, logo, borders, printed material, game interface or packaging. Make it iconic, super legible at thumbnail size, exuberant high craft 1998 Japanese arcade box art with screen printed ink texture, plum outlines, striking hard cel shading, geometric swooping shapes. One oversized focal character or vehicle, centered, kinetic diagonal composition. Original design for a Newfoundland game.
+
+### [wake.webp](../assets/wake.webp)
+
+> A sleek scarlet-red offshore racing speedboat with black tinted cockpit jumping diagonally out toward the viewer on a wild sea of splashing bright turquoise waves and cream spray. Orange sky, huge butter yellow setting sun. Tiny lighthouse on purple sea cliffs of St John's in background.
+
+### [puffin.webp](../assets/puffin.webp)
+
+> A charming, determined and delightfully rotund Atlantic puffin with black and white wings spread wide and big bright orange beak soaring right, almost towards us, one tiny silver fish in beak. Bright pool blue sky, dramatic white puffy clouds, sunlit lime grassy sea stacks with a tiny red and white lighthouse, turquoise sea far below.
+
+### [sonar.webp](../assets/sonar.webp)
+
+> Four-tone lime GREEN monochrome vintage handheld game palette! A cute chunky chartreuse miniature research submarine with very large round dark porthole, rivets and a propeller, tilted down into the depths, bright conical headlamp lighting up an eerie sunken ship. Deep black forest green ink shadows and luminous yellow green rays and bubbles, surrounded by jellyfish and kelp. Chunky pixel art edge treatments.
+
+### [orbit.webp](../assets/orbit.webp)
+
+> A retro futurist white and lavender fighter spaceship with turquoise glass canopy swept wings and two enormous sizzling pink engine trails shooting diagonally up and left into outer space over the curve of a dark indigo planet. Firework stars, little glowing orange enemy drones and a huge pink moon in a saturated violet night sky with mint northern lights. Bold graphic perspective.

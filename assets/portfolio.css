@@ -348,6 +348,7 @@ h2 { font-size: clamp(2.05rem,4vw,3.45rem); }
 .ticket h2 em {color:#973253}
 .ticket p {color:inherit;max-width:45ch;font-size:clamp(1rem,1.45vw,1.16rem)}
 .ticket .play-lab {margin-top:1.25rem;background:var(--night);color:var(--lime);box-shadow:0 4px #c6486f}
+.ticket-arcade:not([hidden]) {display:inline-flex;align-items:center;min-height:48px;margin:8px 0 0 1em;font:650 1rem var(--eb-sans);color:inherit;text-decoration:underline;text-underline-offset:4px}
 .ticket .play-lab:hover {color:var(--custard)}
 .stub {position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2rem;
   background:#ffb278;border-left:3px dashed #913458;border-radius:0 1rem 1rem 0}
