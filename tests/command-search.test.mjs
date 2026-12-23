@@ -149,9 +149,9 @@ test("prefixes, multiword queries, deterministic ranking, and arrow selection ch
 
 test("empty input retains ordinary buttons and deliberate arrow selection can be submitted", () => {
   const page = setup();
-  assert.equal(page.visible().length, 18);
+  assert.equal(page.visible().length, 17);
   const commands = page.visible().map(button => button.dataset.command);
-  for (const name of ["arcade", "wake", "puffin", "orbit", "sonar"]) assert.ok(commands.includes(name), name);
+  for (const name of ["arcade", "duel", "rush", "burst"]) assert.ok(commands.includes(name), name);
   assert.equal(page.results.dataset.searching, "false");
   assert.ok(page.visible().every(button => button.dataset.searchActive === "false"));
   page.key("ArrowDown"); page.submit();
@@ -258,15 +258,17 @@ test("native button focus synchronizes the highlighted and announced result with
 });
 
 const retired = {
-  platformer: "puffin", training: "choose", breaker: "choose", kamehameha: "choose", goku: "choose",
-  piccolo: "choose", radar: "choose", hunt: "choose", ki: "choose", charge: "choose",
+  platformer: "rush", training: "choose", breaker: "burst", kamehameha: "duel", goku: "rush",
+  piccolo: "duel", radar: "choose", hunt: "choose", ki: "rush", charge: "choose",
+  wake: "choose", puffin: "choose", sonar: "choose", orbit: "choose",
+  "Wake 64": "choose", "Puffin Peak": "choose", "Deep Signal": "choose", "Aurora X": "choose",
 };
 
 test("retired names and dragon wishes stay out of the result list but still work as exact commands", () => {
   const page = setup();
   const hidden = new Set([...Object.keys(retired), "wish", "shenron"]);
   assert.ok(page.results.children.every(button => !hidden.has(button.dataset.command)));
-  page.search("/kamehameha"); page.submit(); assert.equal(page.calls.games[0].mode, "choose");
+  page.search("/kamehameha"); page.submit(); assert.equal(page.calls.games[0].mode, "duel");
   const locked = setup(); locked.search(":wish"); locked.submit();
   assert.equal(locked.calls.summons, 0); assert.equal(locked.window.location.hash, "");
   assert.equal(locked.feedback.textContent, "follow all seven project signals first.");
@@ -293,17 +295,17 @@ test("ECDSA search and exact commands open the experiment only after dismissing 
   assert.equal(clicked.calls.ecdsa[0].dialogOpen, false);
 });
 
-test("Wake 64 is discoverable and exact normalized commands preserve the original opener", () => {
-  for (const command of ["wake", ":WAKE", "/wake"]) {
+test("Ki Rush 64 is discoverable and exact normalized commands preserve the original opener", () => {
+  for (const command of ["rush", ":RUSH", "/rush"]) {
     const page = setup(); page.search(command); page.submit();
     assert.equal(page.dialog.open, false);
-    assert.equal(page.calls.games[0].mode, "wake"); assert.equal(page.calls.games[0].trigger, page.opener);
+    assert.equal(page.calls.games[0].mode, "rush"); assert.equal(page.calls.games[0].trigger, page.opener);
     assert.equal(page.window.location.hash, "");
   }
   const page = setup(); page.search("racing");
-  assert.equal(page.visible()[0].dataset.command, "wake");
-  page.visible()[0].emit("click"); assert.equal(page.calls.games[0].mode, "wake"); assert.equal(page.calls.games[0].trigger, page.opener);
-  const help = setup(); help.search("help"); help.submit(); assert.match(help.feedback.textContent, /wake/);
+  assert.equal(page.visible()[0].dataset.command, "rush");
+  page.visible()[0].emit("click"); assert.equal(page.calls.games[0].mode, "rush"); assert.equal(page.calls.games[0].trigger, page.opener);
+  const help = setup(); help.search("help"); help.submit(); assert.match(help.feedback.textContent, /rush/);
 });
 
 
@@ -321,8 +323,8 @@ test("explore projects and the projects command open the featured project", asyn
 
 test("arcade commands hand off to the lazy loader after closing the command menu", () => {
   const games = {
-    arcade: "choose", wake: "wake", puffin: "puffin", orbit: "orbit", sonar: "sonar",
-    "Wake 64": "wake", "Puffin Peak": "puffin", "Deep Signal": "sonar", "Aurora X": "orbit",
+    arcade: "choose", duel: "duel", rush: "rush", burst: "burst",
+    "Sky Breakers": "duel", "Ki Rush 64": "rush", "Burst Rally": "burst",
     ...retired,
   };
   for (const [command, mode] of Object.entries(games)) {

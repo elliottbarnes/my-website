@@ -20,13 +20,13 @@
   let dialogOpener;
   let restoreDialogFocus = true;
   const gameCommands = new Map(Object.entries({
-    arcade: "choose", wake: "wake", puffin: "puffin", sonar: "sonar", orbit: "orbit", platformer: "puffin",
-    "wake 64": "wake", "puffin peak": "puffin", "deep signal": "sonar", "aurora x": "orbit",
+    arcade: "choose", duel: "duel", rush: "rush", burst: "burst",
+    "sky breakers": "duel", "ki rush 64": "rush", "burst rally": "burst",
+    platformer: "rush", goku: "rush", ki: "rush", breaker: "burst", piccolo: "duel", kamehameha: "duel",
   }));
-  // Old shortcuts now take returning players to the new library.
-  for (const alias of ["piccolo", "goku", "kamehameha", "training", "breaker", "ki", "charge", "radar", "hunt"]) {
-    gameCommands.set(alias, "choose");
-  }
+  // Keep older bookmarks and exact commands useful without crowding search.
+  for (const alias of ["training", "charge", "radar", "hunt", "wake", "puffin", "sonar", "orbit",
+    "wake 64", "puffin peak", "deep signal", "aurora x"]) gameCommands.set(alias, "choose");
   const aliases = { whoami: "about", links: "connect", projects: featuredRoute };
   for (const [id, panel] of panels) {
     for (const alias of (panel.dataset.projectAliases || "").split(" ").filter(Boolean)) aliases[alias] = id;
@@ -38,11 +38,10 @@
     motion: "motion animation pause resume",
     ecdsa: "ecdsa elliptic curve signature signing cryptography verification",
     help: "help commands shortcuts keyboard",
-    arcade: "arcade games play training harbour",
-    wake: "wake 64 racing boat race",
-    puffin: "puffin peak platformer jump fly",
-    sonar: "deep signal sonar submarine adventure dive",
-    orbit: "aurora x orbit space shooter",
+    arcade: "arcade games play training capsule",
+    duel: "sky breakers fight battle versus beam",
+    rush: "ki rush 64 flight racing dash",
+    burst: "burst rally smash brick tennis",
   };
   const normalizeCommand = value => String(value).trim().toLowerCase().replace(/^[:/]\s*/, "").replace(/\s+/g, " ");
   const searchWords = value => normalizeCommand(value).replace(/[^a-z0-9]+/g, " ").trim();
@@ -406,7 +405,7 @@
       say(`Animation ${motion === "paused" ? "paused" : "running"}.`);
     } else if (command === "help" || command === "?") {
       if (help) help.hidden = !help.hidden;
-      say(`Commands: projects, ${routes.join(", ")}, home, theme, light, dark, motion, ecdsa, arcade, wake, puffin, sonar, orbit, help. Use arrow keys on the wheel or j/k to browse sections; Home/End select its first/last item. Escape returns home.`);
+      say(`Commands: projects, ${routes.join(", ")}, home, theme, light, dark, motion, ecdsa, arcade, duel, rush, burst, help. Use arrow keys on the wheel or j/k to browse sections; Home/End select its first/last item. Escape returns home.`);
     } else {
       say(command ? "Unknown command. Type help to see the available commands." : "Enter a command, such as about or theme.");
     }

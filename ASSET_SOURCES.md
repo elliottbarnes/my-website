@@ -1,8 +1,8 @@
 # Asset sources
 
-## Harbour Arcade
+## Capsule Arcade
 
-The cartridge illustrations are original [Image Gen prints](docs/arcade-art.md) encoded locally as WebP. All four games draw their own scenes and characters procedurally and synthesize sound effects in the browser. The previous arcade and its asset notes remain in Git history.
+The [art and audio notes](docs/arcade-art.md) cover the restored lookout, custom wordmark, original fighter illustrations, combat stage and two optional sound effects. Each game animates its own sprites and effects using Canvas 2D.
 
 ## Terminal redesign typography
 

@@ -1,49 +1,36 @@
-# Harbour Arcade
+# Capsule Arcade
 
-The illustrations use the warm highlights and plum shadows of the homepage night print. Each button includes a game name and genre. The covers are decorative, served locally, and only requested when the shelf opens. Sharp resized and encoded the four originals to 432 × 288 WebP at quality 70. No image processing runs on the client. The games draw their own moving scenes with Canvas 2D.
+The cabinet brings back the original [lookout](../assets/arcade-lookout.webp), cream buttons, navy bezel and turquoise rim. The [wordmark](../assets/capsule.svg) uses custom vector letters. The star ranking, tilt of the labels and red and teal action buttons carry through the game screens. The shelf requests its illustrations only when opened.
 
-## Cover prompts
+[Sky Breakers](../assets/duel.webp), [Ki Rush 64](../assets/rush.webp) and [Burst Rally](../assets/burst.webp) feature two original rivals. Sora wears red wrist wraps and a white gi. Onyx has violet skin and short gold horns. Their gameplay poses, effects and motion are drawn with Canvas 2D. The combat arena uses a [painted stage](../assets/sky-ring.webp) with a built-in fallback while it loads.
 
-The built-in Image Gen tool used the following common direction for each cover, followed by its individual brief.
+## Illustration production
 
-> Create one full bleed 3:2 landscape retro videogame cartridge illustration. Entire image edge to edge is the illustration. Absolutely NO text, words, type, symbols, numbers, logo, borders, printed material, game interface or packaging. Make it iconic, super legible at thumbnail size, exuberant high craft 1998 Japanese arcade box art with screen printed ink texture, plum outlines, striking hard cel shading, geometric swooping shapes. One oversized focal character or vehicle, centered, kinetic diagonal composition. Original design for a Newfoundland game.
+Image Gen created the original lookout and the two new illustrations. Sharp resized the lookout to 780 × 390 and the arena to 480 × 360, both WebP quality 80. The new three-panel sheet is 1024 × 1536. Each 1016 × 508 inset panel was resized to 448 × 224 at WebP quality 81. The browser only loads these display copies.
 
-### [wake.webp](../assets/wake.webp)
+### Lookout prompt from the original arcade
 
-> A sleek scarlet-red offshore racing speedboat with black tinted cockpit jumping diagonally out toward the viewer on a wild sea of splashing bright turquoise waves and cream spray. Orange sky, huge butter yellow setting sun. Tiny lighthouse on purple sea cliffs of St John's in background.
+> Final wide illustration for a small Dragon Ball inspired browser arcade, no text or UI. Joyful cel-shaded landscape: ivory-and-gold floating martial-arts lookout, turquoise domed pavilion, emerald cliffs, cream clouds, distant blue mountain islands, brilliant cyan sky, warm orange edges. Small golden orange star-bearing orbs and curved blue ki streaks. Roughly 2:1 panorama, readable silhouettes, crisp navy outlines, simple confident shapes, restrained texture. Generous sky and depth. No characters, faces, logos, text, mockup, frames, buttons or watermark. Opaque.
 
-### [puffin.webp](../assets/puffin.webp)
+### Cover sheet prompt
 
-> A charming, determined and delightfully rotund Atlantic puffin with black and white wings spread wide and big bright orange beak soaring right, almost towards us, one tiny silver fish in beak. Bright pool blue sky, dramatic white puffy clouds, sunlit lime grassy sea stacks with a tiny red and white lighthouse, turquoise sea far below.
+> Create an original VERTICAL 2:3 illustration sheet of THREE individual, wide, equal-height horizontal full bleed video game key art illustrations stacked edge-to-edge with perfectly straight cuts exactly at 33.33% and 66.67%. No borders or margins, no white gutters. Each of the three widescreen panels MUST be completely different. NO text, no UI, no numbers, no logos or typography. 1990s high-budget Japanese shonen martial arts anime cel art for a retro games console with electric color, manga speed strokes, oversized expressive eyes, fine navy ink lines, bold chunky graphic silhouettes, big perspective foreshortening, bright highlights, deeply saturated contrasting shadows and bursting energy. Clearly legible at small size. SAME original lead design in each illustration: adult athletic male hero, warm tan skin, wild flame RED spiked hair swept backwards, jet dark eyebrows, white sleeveless gi, blue sash, blue pants, red forearm wraps.
+> TOP THIRD is a furious anime fighting game FIST CLASH against a blazing orange sky. Giant close-up face-off in profile, hero on left gritting teeth, his opponent on right is tall violet-skinned bald alien with two short gold horns in black plated armour with magenta aura. Their fists crash together in center in bright golden impact sparks. Make both faces big and dramatic.
+> MIDDLE THIRD is a joyful racing game. On a clear CYAN SKY over soft clouds and green rocky spires, hero flying very fast headfirst diagonally towards us to the left, fist extended, happy fierce grin, blue energy lines streaming behind. He shoots through a glowing golden ring, orange star-bearing orbs in the air. Vivid cyan and yellow!
+> BOTTOM THIRD is a supernatural racket sports game. Moonlit dark INDIGO backgrounds, rich violet arena. An enormous crackling white hot PINK energy ball with orbiting lightning is being struck by hero, hero thrusts both hands toward the ball in a powerful palm strike towards the left, face right looking left. Colorful chunky shattering crystal bricks blast apart flying forward. Big impact starbursts. Three separate distinct illustrations. No text.
 
-### [sonar.webp](../assets/sonar.webp)
+### Arena prompt
 
-> Four-tone lime GREEN monochrome vintage handheld game palette! A cute chunky chartreuse miniature research submarine with very large round dark porthole, rivets and a propeller, tilted down into the depths, bright conical headlamp lighting up an eerie sunken ship. Deep black forest green ink shadows and luminous yellow green rays and bubbles, surrounded by jellyfish and kelp. Chunky pixel art edge treatments.
+> Create a full bleed LANDSCAPE 4:3 original 1990s Japanese cel-shaded martial-arts anime arcade fighting game STAGE BACKGROUND only. NO fighters, NO people, no text or markings, no UI. Side-scrolling 2D fighting platform, level camera straight-on. Big rich turquoise sky, painterly stylised white fluffy cumulus clouds, layered distant teal mountains above a sea of clouds with emerald green tall karst pillars on each side, a few little waterfalls, distant suspended white and gold floating shrine island with a round turquoise dome at the upper left. Sunlight on stone. Low contrast pastel blue open air with bright sky behind the play area at center, very clear negative space. The ground your fighters will stand on fills the entire BOTTOM QUARTER of the image edge to edge, a seamless perfectly straight uninterrupted wide plane of large ivory and golden square martial arts arena floor tiles with perspective grout lines going from bottom towards horizon in the center. The back edge of this floor is a horizontal line at 76% height. No obstacles or railings in front. Friendly and nostalgic, saturated vivid sunny day with warm highlights and striking thin crisp clear dark ink outlines, beautiful adventure, spark of wonder. Compact, readable shapes, vibrant high craft console anime fighting game stage art.
 
-### [orbit.webp](../assets/orbit.webp)
+## Sound effects
 
-> A retro futurist white and lavender fighter spaceship with turquoise glass canopy swept wings and two enormous sizzling pink engine trails shooting diagonally up and left into outer space over the curve of a dark indigo planet. Firework stars, little glowing orange enemy drones and a huge pink moon in a saturated violet night sky with mint northern lights. Bold graphic perspective.
+Sound created two short effects. FFmpeg downmixed the original recordings to mono at 24 kHz and encoded them with LAME at quality 2. The two files load when the player enables sound. The cabinet retains the site's short Web Audio cues for selection, movement and scoring.
 
-## The Last Ferry
+### [Strike](../assets/punch.mp3)
 
-Image Gen made two original prints for the story. Sharp encoded the [portrait sheet](../assets/crew.webp) at 352 × 352, quality 82. A single request supplies the four faces in the log, shelf and radio. The [harbour illustration](../assets/homecoming.webp) is 650 × 366 at quality 78. Its first request comes when the player opens the ending.
+> One single impactful anime martial arts knockout punch hit video game sound effect. Instant hard crunchy thwack right at start with layered deep bass kick and a bright snap. Fast short decay to silence. Clean punchy dry close studio recording, no voice, no speech, no music.
 
-### Crew prompt
+### [Beam](../assets/beam.mp3)
 
-> Generate a square game asset. It is ONE character-select portrait atlas in an exact 2x2 grid, full bleed. Four perfectly square equally-sized tiles touching precisely at 50% width and 50% height. Zero borders, dividers, margins, or text of any kind. In each square a super-readable, close-up head-and-shoulders portrait of a different original anthropomorphic maritime animal hero, face centered in its own square, large lively expressive eyes, dynamic 3/4 angle looking slightly to the right, beautifully designed mascot character with vivid personality. The portraits will be masked to circles so center each face with room around ears. Clean 1990s cel animation key art with dark plum brush outlines, warm ivory highlights, screen print graphic shapes, high contrast, big details legible at a tiny 48px, hand drawn. Unified art style, jewel colors and theatrical lighting. Clockwise order must be correct. TOP LEFT square, a daring young orange RED FOX boat racer with a cream muzzle, mischievous grin and blue vintage racing goggles pushed up onto forehead, yellow oilskin jacket, on a simple coral red sky with sun streaks. TOP RIGHT square, adorable plump black and white ATLANTIC PUFFIN with a large striped orange beak, sweet brave expression and bright red scarf against a turquoise sky. BOTTOM LEFT square, round silvery speckled grey harbour SEAL diver with huge glossy eyes, whiskers, wearing a cozy yellow knit watch cap and wireless radio headphones, on chartreuse lime green background with bubbles. BOTTOM RIGHT square, a formidable snowy WHITE OWL space pilot with golden amber eyes, little beak and a lilac space helmet with turquoise comms, against a bright purple starry sky. No additional characters. No typography, no letters, numbers, graphic overlay, icons, logos or watermarks.
-
-### Homecoming prompt
-
-> A gorgeous illustrated widescreen concluding cinematic frame for an original retro 90s maritime game. Wide horizontal 16:9 landscape illustration without borders or lettering. St John's Newfoundland at twilight, lively jellybean row houses stacked on dark hills, windows shining warm yellow and orange. In the center of the harbour comes a single small sturdy RED HULLED passenger ferry with crisp white superstructure, yellow windows and deck lights, moving toward us through reflective deep blue water, leaving a chunky white foamy V wake. A bright ivory lighthouse with RED roof on the right crag sends a warm shaft of light across the water to the ship. Three tiny puffins in the sky. A delicate mint aurora in a violet plum starry sky where the fog has broken at last. Heartwarming sense of homecoming, emotional animated adventure movie finale, confident graphic forms, crisp lines in plum ink, peach highlights, vivid screenprinted gouache shadows, inspiring hand-painted cel animation production art. Legible at a width of 320px. No written words, no text of any kind, no logo or watermark.
-
-## Audio
-
-Sound generated both clips. FFmpeg downmixed the originals to mono at 24 kHz and raised the gain by 4 dB before encoding with LAME at quality 2. The [victory theme](../assets/finch.mp3) retains the first 2.7 seconds of a 6.5-second recording with a short fade on the quiet tail. The [calf](../assets/calf.mp3) keeps its full 1.3 seconds. Deep Signal plays it a little higher with each recovered fragment. Both recordings stay silent and unloaded until the player enables sound.
-
-### Victory prompt
-
-> Original instrumental victory jingle for a colourful handheld game about a Newfoundland ferry finally coming home under the northern lights. A tiny rising three-note concertina call, answered by sparkling retro chiptune bells, a bouncing warm plucked bass. Buoyant folk jig in 6/8. Resolve to a joyful bright chord at five seconds, ringing out to silence. Dry clean studio game audio, no vocals, no speech, no ambience.
-
-### Calf prompt
-
-> A single short friendly whale calf call, clear flute-like underwater whale chirrup that bends up then down in pitch. Isolated cute retro game sound effect, short soft natural echo, round and audible on a small speaker. No music, voices, or ambient noise. Starts immediately and fades cleanly.
+> Original anime arcade game special attack sound effect, one gigantic electric energy beam fired. Instant powerful white-hot bright electric tearing zap, swooshing burst into a textured sizzling laser roar, falling into a deep crackling impact with short tail. Audible on phone speakers. Clean isolated stereo video game effect, no voice or music.
