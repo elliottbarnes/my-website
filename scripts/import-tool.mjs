@@ -2,7 +2,7 @@
 import { readFile, mkdir, writeFile, lstat } from "node:fs/promises";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { TOOL_FILES } from "./tool-files.mjs";
+import { checkToolFile, TOOL_FILES } from "./tool-files.mjs";
 import { assertRegularPublicFile, inspectPublicTree } from "./public-files.mjs";
 
 const root = fileURLToPath(new URL("../", import.meta.url));
@@ -18,7 +18,7 @@ const bundle = new Map();
 for (const path of sources) {
   await assertRegularPublicFile(from, path, sources);
   const data = await readFile(join(from, path));
-  if (!data.length || data.length > 700000) throw new Error("Unexpected size for " + path);
+  checkToolFile(id + "/" + path, data);
   bundle.set(path, data);
 }
 for (const [path, data] of bundle) {

@@ -1,4 +1,5 @@
 import { portrait } from './portrait.js'
+import { createCamera } from './camera.js'
 
 const el = id => document.getElementById(id)
 const face = el('face').getContext('2d')
@@ -8,6 +9,8 @@ const note = el('note').textContent, hint = el('report').textContent
 const pct = score => (100 * score).toFixed(1) + '%'
 let image, layers, layer = 0, version = 0, upload = 0, frame
 let chart, chartLight = 0, changes = []
+const start = el('camera-start'), stop = el('camera-stop'), cameraStatus = el('camera-status')
+let live = false, busy = false, smoothed, broken = false
 const worker = new Worker('./worker.js', { type: 'module' })
 
 function drawInput(pixels) {
@@ -17,15 +20,20 @@ function drawInput(pixels) {
   })
 }
 
+// Reuse the same small backing surface for frames from a given block.
+const tileCanvas = document.createElement('canvas')
+const ctx = tileCanvas.getContext('2d')
+let patch
 function drawMaps() {
   if (!layers) return
   const { size, channels, values, peaks, top } = layers[layer]
-  el('shape').textContent = size + ' × ' + size + ' × ' + channels
+  const dimensions = size + ' × ' + size + ' × ' + channels
+  if (el('shape').textContent !== dimensions) el('shape').textContent = dimensions
   screen.clearRect(0,0,576,576)
-  const tileCanvas = document.createElement('canvas')
-  tileCanvas.width = tileCanvas.height = size
-  const ctx = tileCanvas.getContext('2d')
-  const patch = ctx.createImageData(size,size)
+  if (patch?.width !== size) {
+    tileCanvas.width = tileCanvas.height = size
+    patch = ctx.createImageData(size,size)
+  }
   screen.imageSmoothingEnabled = false
   top.forEach((channel, tile) => {
     for (let i = 0; i < size * size; i++) {
@@ -39,8 +47,9 @@ function drawMaps() {
     ctx.putImageData(patch,0,0)
     screen.drawImage(tileCanvas,144*(tile%4)+5,144*Math.floor(tile/4)+5,134,134)
   })
-  el('map-note').textContent = '16 channels with the highest peaks. Brightness scales ' +
+  const explanation = '16 channels with the highest peaks. Brightness scales ' +
     (size === 1 ? 'across the whole grid. Each channel is now a single value.' : 'separately in each tile. Switch blocks to see the image shrink.')
+  if (el('map-note').textContent !== explanation) el('map-note').textContent = explanation
 }
 
 // The home page passes only a public synthetic smile in the URL fragment.
@@ -50,7 +59,302 @@ switchLight.onclick = () => {
   synthetic(35, side ? 100 : 0)
 }
 
+function clearInput() {
+  // Invalidate every scheduled still, worker reply and pending file import.
+  ++version
+  ++upload
+  cancelAnimationFrame(frame)
+  image?.fill(0)
+  image = layers = smoothed = null
+  busy = false
+  face.clearRect(0,0,288,288)
+  screen.clearRect(0,0,576,576)
+  tileCanvas.width = 0
+  patch = null
+  el('hval').textContent = el('nval').textContent = '—'
+  el('happy').value = el('neutral').value = 0
+  el('shape').textContent = ''
+  el('patches').hidden = true
+  el('patchlist').replaceChildren()
+}
+
+const labels = ['Angry','Disgust','Fearful','Happy','Neutral','Sad','Surprised']
+const cues = [
+  'The wind just turned your umbrella inside out. Give it a scowl.',
+  'Cold cod liver oil. Wrinkle your nose.',
+  'Something knocked on the foggy side of the window. Widen your eyes.',
+  'The sun finally came out in June. Give us a grin.',
+  'You’ve seen this iceberg before. Keep a straight face.',
+  'Last ferry of the day. You missed it. Pout for the camera.',
+  'A humpback just breached beside the boat. Drop your jaw.'
+]
+const message=el('studio-message'), tracker=el('tracker')
+const matches=new Set(), channels=[]
+let selected=3, since, studioReady=false, classicReady=false, baseScores, tunedScores
+const compare=el('compare-head')
+let comparing=false
+compare.onclick=()=>{
+  comparing=!comparing
+  compare.setAttribute('aria-pressed',String(comparing))
+  compare.textContent=comparing?'Use base only':'Compare fine-tune'
+  el('model-key').textContent=comparing?'Base → Tuned':'Base model'
+  el('channels').classList.toggle('compare',comparing)
+  since=undefined
+}
+// Pixel theatre. One cell is one hand-placed pixel. The camera never enters
+// this canvas. Cue changes play a short take and return to an idle drawing.
+const theatre = el('theatre').getContext('2d')
+const still = matchMedia('(prefers-reduced-motion: reduce)')
+const palette = {
+  k:'#171633',v:'#39305e',b:'#675088',p:'#e1647c',r:'#ac3e5c',o:'#ff864d',
+  y:'#ffd16d',w:'#fff3cd',s:'#e4ae99',g:'#94d6ad',a:'#69bbbf'
+}
+const bird = [
+  '.......kkkkkkkkk',
+  '.....kkbbbbvvvvvkk',
+  '....kbvvvvvvvvvvvvk',
+  '...kbvvvvkkkkkkkkvvk',
+  '..kbvvvkkwwwwwwwwkvvk',
+  '..kvvvkwwwwwwwwwwwkvk',
+  '.kbvvkwwwwwwwwwwwwkwk',
+  '.kvvvkwwwwwwwwwwwwkkokkk',
+  '.kvvvkwwwwwwwwwwskgyooyykk',
+  '.kvvvkwwwwwwwwwskgbyooooyyk',
+  '.kvvvvkswwwwwwskgbbyooooooyk',
+  '.kvvvvvkswwwwwskbbbyoorrrrork',
+  '..kvvvvvkksswwwkbyyrrrkkkkkkk',
+  '..kvvvvvvvkkkkkkrrrkkkk',
+  '..kvvvvvvvvvvvvvkkk',
+  '..kvvvvkkkkkkkkvvvk',
+  '..kvvkkvvvvvvkvkkwwk',
+  '..kvkbbvvvvvvvkkwwwk',
+  '.kvkbbvvvvvvvvvkswwwk',
+  '.kvkvvvvvvvvvvvkswwwk',
+  '.kkvvvvvvvvvvvvkswwwk',
+  'kkvvvvvvvvvvvvksswwwk',
+  'kvvvvvvvvkvvvksswwwk',
+  'kvvvvvvvkvvkksswwwwk',
+  'kvvvvkkkvkksswwwwwk',
+  'kvvkkvvkkssswwwwwk',
+  'kkkvvkkvssssssssk',
+  '..kkk..kkkkkkkkk',
+  '.......koook.koook',
+  '......kooyookkooyook',
+  '......kkkkkkkkkkkkkk'
+]
+const eyes=[
+  ['kk...','..kk.','..kk.','..kk.'],
+  ['.....','kkkk.','...k.','.....'],
+  ['.kkk.','kwwwk','kwkkk','.kkk.'],
+  ['.....','.kkk.','k...k','.....'],
+  ['.....','.kkk.','..kk.','..kk.'],
+  ['...kk','.kk..','..kk.','..kk.'],
+  ['.kkk.','kwkkk','kkkkk','.kkk.']
+]
+const signs=[
+  ['k.k.k','k.k.k','.....','kk.kk','..k..','kk.kk'],
+  ['k.....k','.k...k.','..k.k..','...k...','..k.k..','.k...k.','k.....k'],
+  ['.k...k.','.k...k.','.k...k.','.k...k.','.......','.k...k.'],
+  ['.pp.pp.','ppppppp','ppppppp','.ppppp.','..ppp..','...p...'],
+  ['.......','.......','k..k..k','.......'],
+  ['..a..','..a..','.aaa.','aaaaa','awa.a','aaaaa','.aaa.'],
+  ['.kkk.','k...k','....k','..kk.','..k..','.....','..k..']
+]
+const boat=['......k','......k','.....wk','....wwk','...wwwk','..wwwwko','......k','kkkkkkkkkk','.roooooor.','..rrrrrr..']
+const wings=[['k.....k','.k...k.','..kkk..'],['.......','kk...kk','..kkk..'],['.......','..kkk..','kk...kk']]
+const flower=['.p.','pyp','.p.','.g.','gg.','.gg','.g.']
+function sprite(rows,x,y,scale=1){
+  rows.forEach((row,j)=>{
+    for(let i=0;i<row.length;i++){
+      if(row[i]==='.') continue
+      theatre.fillStyle=palette[row[i]]
+      theatre.fillRect(x+i*scale,y+j*scale,scale,scale)
+    }
+  })
+}
+const bob=[0,0,1,1,1,2,2,1,0,-1,-2,-2,-1,-1,0,0]
+function drawTake(t){
+  theatre.clearRect(0,0,168,120)
+  const step=t%16
+  sprite(boat,120+Math.floor(t/4),78+bob[step])
+  for(let i=0;i<6;i++){
+    const x=[78,119,94,129,82,108][i],y=[75,87,94,104,84,110][i]
+    sprite(['wwww..a'],x+bob[(step+i*3)%16],y)
+  }
+  for(let i=0;i<3;i++) sprite(wings[[0,1,2,1][(t+i)%4]],94+i*13+Math.floor(t/2),27-(i%2)*6+bob[(t+i)%16])
+  sprite(flower,12,78);sprite(flower,18,81);sprite(flower,63,85);sprite(flower,68,88)
+  const nod=[0,0,1,1,0,-1,-2,-2,-1,0,0,0][t%12]
+  sprite(bird.slice(14),18,60,2)
+  sprite(bird.slice(0,16),18,32+nod,2)
+  sprite(t===3||t===22?['.....','kkkkk']:eyes[selected],40,46+nod,2)
+  // The puffin's call sign changes with each expression.
+  const balloon=t===1||t===2 ? 2:0
+  const x=69,y=27+balloon
+  for(const [ink,d] of [['k',0],['w',1]]){
+    theatre.fillStyle=palette[ink]
+    theatre.fillRect(x+d,y+3,24-2*d,13)
+    theatre.fillRect(x+2,y+1+d,20,17-2*d)
+    theatre.fillRect(x+4,y+d,16,19-2*d)
+    theatre.fillRect(x+4+d,y+17,5-2*d,4-d)
+    theatre.fillRect(x+3+d,y+20,4-2*d,2-d)
+  }
+  const sign=signs[selected]
+  sprite(sign,x+12-sign[0].length,y+10-sign.length,2)
+}
+let beat
+function playTake(){
+  clearTimeout(beat)
+  if(live||document.hidden) return
+  let t=0
+  drawTake(0)
+  if(still.matches) return
+  function advance(){
+    if(live||document.hidden||still.matches) return
+    drawTake(++t)
+    if(t<32) beat=setTimeout(advance,118)
+  }
+  beat=setTimeout(advance,118)
+}
+still.addEventListener('change',playTake)
+document.addEventListener('visibilitychange',()=>{if(document.hidden) clearTimeout(beat)})
+
+function pick(id) {
+  selected=id
+  if(!live) playTake()
+  since=undefined
+  for (const [index,row] of channels.entries()) {
+    row.button.setAttribute('aria-pressed', String(index===id))
+    if (!live) row.value.textContent = index===id?'◀':'·'
+  }
+  el('cue').textContent = (live ? 'Try '+labels[id]+' · ' : '')+cues[id]
+  if (!live) message.textContent=labels[id]
+}
+for(const id of [3,4,6,5,2,0,1]) {
+  const row=document.createElement('div')
+  row.className='channel'
+  const button=document.createElement('button'), number=document.createElement('span')
+  number.textContent='0'+(el('channels').childElementCount+1)
+  number.setAttribute('aria-hidden','true')
+  button.type='button'
+  button.append(number,labels[id])
+  button.onclick=()=>pick(id)
+  const meter=document.createElement('meter'), value=document.createElement('strong')
+  meter.max=1
+  meter.setAttribute('aria-label',labels[id]+' score')
+  value.setAttribute('aria-hidden','true')
+  row.append(button,meter,value)
+  el('channels').append(row)
+  channels[id]={button,number,meter,value,original:number.textContent}
+}
+pick(selected)
+
+function clearScores() {
+  baseScores=tunedScores=smoothed=null
+  since=undefined
+  tracker.hidden=true
+  for (const row of channels) {
+    row.meter.value=0
+    row.value.textContent='—'
+  }
+}
+function showStudio(result) {
+  if(result.status==='failed'){
+    camera.stop()
+    cameraStatus.textContent='Could not read the live frame. Please try again.'
+    return
+  }
+  if(!el('state').textContent.startsWith('Live')) el('state').textContent='Live camera'
+  if(result.status!=='ok') {
+    clearScores()
+    message.textContent=result.status==='multiple'?'One face only':'No face yet'
+    return
+  }
+  const [x,y,w,h] = result.box
+  tracker.hidden=false
+  Object.assign(tracker.style,{left:pct(x),top:pct(y),width:pct(w),height:pct(h)})
+  baseScores=result.scores.map((v,i)=>baseScores ? .5*baseScores[i]+.5*v : v)
+  tunedScores=result.tuned.map((v,i)=>tunedScores ? .5*tunedScores[i]+.5*v : v)
+  smoothed=comparing?tunedScores:baseScores
+  const top=smoothed.indexOf(Math.max(...smoothed))
+  if (message.textContent!==labels[top]) message.textContent=labels[top]
+  for(const [i,row] of channels.entries()) {
+    row.meter.value=smoothed[i]
+    row.value.textContent=(comparing?Math.round(100*baseScores[i])+' → ':'')+Math.round(100*smoothed[i])+'%'
+  }
+  // Reward a sustained match, never a single lucky frame. No session history.
+  if(top!==selected || smoothed[top]<.45) since=undefined
+  else if(!matches.has(top)){
+    const now=performance.now()
+    since??=now
+    if(now-since>550){
+      matches.add(top)
+      channels[top].number.textContent='✓'
+      el('tally').textContent=matches.size+' / 7 matched'
+      el('cue').textContent=matches.size===7?'All seven! The puffin gives you a standing ovation.':
+        labels[top]+' matched! Pick another cue below.'
+    }
+  }
+}
+function cameraMode(active) {
+  live=active
+  if(active) clearTimeout(beat)
+  document.body.classList.toggle('using-camera',active)
+  start.hidden=el('standby').hidden=active
+  stop.hidden=el('live-view').hidden=!active
+  el('take-label').textContent=active?'Closest match':'Pick a cue'
+  el('air').textContent=active?'Preview':'Standby'
+  clearInput()
+  clearScores()
+  if(active) {
+    message.textContent='Camera check'
+    pick(selected)
+  }
+  else {
+    if(comparing) compare.click()
+    matches.clear()
+    for (const row of channels) row.number.textContent=row.original
+    el('tally').textContent='0 / 7 matched'
+    pick(selected)
+  }
+}
+
+const camera = createCamera({
+  video: el('selfie'),
+  onReady() {
+    cameraStatus.textContent = 'Centre one face. Hold the cue for a moment. Switching tabs stops video.'
+  },
+  canSample: () => live && !busy && !broken,
+  onFrame(pixels) {
+    busy = true
+    worker.postMessage({id:++version, pixels, live:true}, [pixels.buffer])
+  },
+  onStop(reason) {
+    if (!live) return
+    const restoreFocus = document.activeElement === stop
+    cameraMode(false)
+    cameraStatus.textContent = reason || 'Camera off. No video was saved.'
+    el('state').textContent = 'Camera off'
+    el('note').textContent = note
+    if (!broken) run()
+    if (restoreFocus) start.focus({preventScroll:true})
+  }
+})
+
+start.onclick = () => {
+  if (live || broken || start.disabled) return
+  cameraMode(true)
+  cameraStatus.textContent = 'Waiting for camera permission. You can stop at any time.'
+  el('state').textContent = 'Waiting for video…'
+  stop.focus({preventScroll:true})
+  camera.start()
+}
+stop.onclick = camera.stop
+document.addEventListener('keydown',e=>{
+  if(live && e.key==='Escape') camera.stop()
+})
+
 function run(scanning = false) {
+  if (live || broken) return
   const id = ++version
   changes = []
   el('patches').hidden = true
@@ -73,7 +377,10 @@ function run(scanning = false) {
 }
 
 function fail() {
-  scan.disabled = true
+  broken = true
+  camera.stop()
+  start.disabled = scan.disabled = true
+  cameraStatus.textContent = 'Camera unavailable until the model loads.'
   el('state').textContent = 'Could not verify or run the checkpoint. Reload or open the training log.'
   el('hval').textContent = el('nval').textContent = '—'
   el('happy').value = el('neutral').value = 0
@@ -82,9 +389,21 @@ function fail() {
 }
 worker.onerror = fail
 worker.onmessage = ({data}) => {
+  if ('studioReady' in data) {
+    studioReady=data.studioReady
+    start.disabled=!studioReady || !classicReady || broken
+    if(!studioReady) cameraStatus.textContent='Live mode unavailable. Try the 2021 CNN below.'
+    return
+  }
   if (data.id !== version) return
+  if (live && data.live) {
+    busy=false
+    showStudio(data.live)
+    return
+  }
   if (data.error) return fail()
   if (data.scores) {
+    busy = false
     const [h,n] = data.scores
     layers = data.maps
     drawMaps()
@@ -92,8 +411,10 @@ worker.onmessage = ({data}) => {
     el('nval').textContent = pct(n)
     el('happy').value = h
     el('neutral').value = n
-    el('state').textContent = 'Running on this device · ' + (image ? 'Local photo' : 'Synthetic portrait')
-    scan.disabled = false
+    el('state').textContent = 'Running on this device · ' + (image ? 'Local photo' : 'Pixel seal')
+    classicReady=true
+    start.disabled=!studioReady
+    scan.disabled=false
     return
   }
   const {box,change} = data
@@ -123,6 +444,7 @@ worker.onmessage = ({data}) => {
 }
 
 function synthetic(s,l) {
+  if (live) return
   ++upload
   if (image) {
     image.fill(0)
@@ -144,7 +466,7 @@ el('choose').onclick = () => el('file').click()
 el('file').onchange = async event => {
   const file = event.target.files[0]
   event.target.value = ''
-  if (!file) return
+  if (!file || live) return
   const ticket = ++upload
   let bitmap
   try {
