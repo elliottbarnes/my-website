@@ -93,7 +93,26 @@ function remember() {
   if (historyStack.length > 64) historyStack.shift();
 }
 
+// A ticket is exactly eight row bytes. The URL fragment stays client-side.
+const studioShortcut = document.querySelector('[data-studio]');
+const boarding = document.querySelector('[data-boarding]');
+const stamp = document.getElementById('ticket-print');
+const ink = stamp.getContext('2d');
+function printTicket() {
+  boarding.hash = 'print-' + Array.from(rows, b => b.toString(16).padStart(2, '0')).join('');
+  if (historyStack.length || studioShortcut.hash) studioShortcut.hash = boarding.hash;
+  if (!ink) return;
+  stamp.previousElementSibling.hidden = true;
+  stamp.hidden = false;
+  ink.clearRect(0, 0, 8, 8);
+  ink.fillStyle = '#251539';
+  rows.forEach((byte, y) => {
+    for (let x = 0; x < 8; x++) if (byte & (128 >> x)) ink.fillRect(x, y, 1, 1);
+  });
+}
+
 function render(index, turn = 0) {
+  printTicket();
   generation = turn;
   counter.textContent = 'Generation ' + generation;
   pixels.forEach((_, i) => paintPixel(i));

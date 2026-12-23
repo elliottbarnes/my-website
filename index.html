@@ -31,6 +31,7 @@
     <link rel="stylesheet" href="/assets/portfolio.css">
     <script defer src="/assets/first-look.js"></script>
     <script defer src="/assets/pixel-press.js"></script>
+    <script defer src="/assets/day-vignette.js"></script>
     <script type="application/ld+json">
       {
         "@context": "https://schema.org",
@@ -63,17 +64,19 @@
             <p class="introduction-copy">My university CNN learned two expressions. Now try seven on camera, or turn the dial for this harbour seal.</p>
             <div class="try-links">
               <!-- projects:invitation -->
-<a class="play-lab" href="https://elliottbarnes.ca/emotion-detection-cnn/">Open camera lab <span aria-hidden="true">↗</span></a>
+<a class="play-lab" data-demo="emotion-detection-cnn" href="https://elliottbarnes.ca/emotion-detection-cnn/" aria-label="Open camera lab — Expression Lab">Open camera lab <span aria-hidden="true">↗</span></a>
 <!-- /projects:invitation -->
               <a class="work-link" href="#projects">More work <span aria-hidden="true">↓</span></a>
             </div>
           </div>
-          <section class="receiver" aria-labelledby="machine">
+          <section id="emotion-detection-cnn" class="receiver" aria-labelledby="machine">
             <div class="device-title"><h2 id="machine">Expression Lab</h2><span class="grille" aria-hidden="true"></span><b>01</b></div>
             <div class="monitor">
               <canvas width="48" height="48" id="sample" aria-label="A smiling mint-green pixel seal peeking out of the harbour"></canvas>
               <div class="reading">
-                <span>CNN · 48 × 48</span>
+                <span><!-- projects:lab-source -->
+<a class="lab-source" data-source="emotion-detection-cnn" href="https://github.com/elliottbarnes/emotion-detection-cnn" aria-label="CNN · 48 × 48 — Expression Lab source on GitHub">CNN · 48 × 48</a>
+<!-- /projects:lab-source --></span>
                 <output id="readout" for="dial">Happy 64%</output>
                 <span id="challenge">Slide left to flip the label.</span>
               </div>
@@ -90,160 +93,91 @@
       <div class="page-shell collection">
       <section id="projects" aria-labelledby="work-heading">
         <div class="section-label"><h2 id="work-heading">Selected work</h2><span>Made in Newfoundland</span></div>
-        <div class="tools">
-          <!-- projects:tools -->
-<article class="tool" id="emotion-detection-cnn">
-            <a class="tool-demo" href="https://elliottbarnes.ca/emotion-detection-cnn/">
-              <svg viewBox="0 0 560 260" aria-hidden="true" focusable="false" class="tool-print">
-  <defs>
-    <linearGradient id="dusk" x2="0" y2="1"><stop stop-color="#241544"/><stop offset=".55" stop-color="#a53987"/><stop offset="1" stop-color="#ff946a"/></linearGradient>
-    <linearGradient id="orbit" x2="0" y2="1"><stop stop-color="#ffea86"/><stop offset=".55" stop-color="#ff825b"/><stop offset="1" stop-color="#fe3978"/></linearGradient>
-    <g id="signal"><circle r="5.5" fill="#19314e" stroke="#77fee3" stroke-width="2"/><circle r="1.5" fill="#fcf8d0"/></g>
-    <g id="mast"><path d="M1 66L5 1l5 65" stroke="#171632" stroke-width="2"/><path d="M0 22h11M1 38h8" stroke="#ff9692"/><circle cx="5" cy="0" r="2.5" fill="#ff658c"/></g>
-  </defs>
-  <rect width="560" height="260" fill="url(#dusk)"/>
-  <circle cx="375" cy="125" r="93" fill="url(#orbit)"/>
-  <path fill="#992b78" d="M275 98h200v2H275zM275 112h200v3H275zM275 127h200v5H275zm0 17h200v7H275zm0 19h200v9H275z"/>
-  <path fill="#4a215a" d="m0 85 54 8 66 40 58 12 91 16 38 10 41 3 71-23 56-42 37 2 48-29v178H0"/>
-  <path fill="#151630" d="M0 100l170 56 76 10 38 13 74 3 28-6 32-15 52-33 25-4 47-20 18 2v154H0"/>
-  <path fill="#151630" d="M460 143v-35h-3v-9h9v-7h9v7h11v-7h10v7h9v9h-3v25z"/>
-  <path fill="#ffb589" d="M467 110h4v7h-4zm10-1h4v7h-4zm13 0h5v7h-5z"/>
-  <use href="#mast" x="514" y="52"/><use href="#mast" x="530" y="47"/>
-  <path fill="#222757" d="m0 178 427 5 133-31v108H0"/>
-  <path fill="none" stroke="#f57199" stroke-width="3" d="M326 186h65m-87 6h72m-54 7h80m-63 6h45m-88 5h68m-17 8h79m-99 5h51m-81 6h63m-40 6h65m-31 8h60m-103 7h61"/>
-  <path fill="#11142d" d="m0 140 114 14 124 45 54 5-41 10-125 9-39 37H0zm560 47-72 26-43 8 51 8-104 31h168z"/>
-  <path fill="none" stroke="#77fee3" stroke-width="1.3" opacity=".72" d="M48 64 123 44 198 95 268 124 198 159 123 196 48 177 123 95 48 64 123 147 198 95 123 95 198 159 123 147 48 177M48 120 123 44 198 159 123 95 48 120 123 196 198 95 123 147 48 120"/>
-  <g fill="#fff3bc"><circle cx="222" cy="41" r="2"/><circle cx="72" cy="38" r="1.5"/><circle cx="415" cy="24" r="1.4"/><path d="m267 47 2 9 9 2-9 2-2 9-2-9-9-2 9-2z"/></g>
-  <use href="#signal" x="48" y="64"/><use href="#signal" x="48" y="120"/><use href="#signal" x="48" y="177"/><use href="#signal" x="123" y="44"/><use href="#signal" x="123" y="95"/><use href="#signal" x="123" y="147"/><use href="#signal" x="123" y="196"/><use href="#signal" x="198" y="95"/><use href="#signal" x="198" y="159"/><use href="#signal" x="268" y="124"/>
-</svg>
-              <span class="tool-kind">Featured · Computer vision</span>
-              <h3>Expression Lab <span aria-hidden="true">↗</span></h3>
-            </a>
-            <p>Take seven acting cues from a puffin in St. John’s. Compare two models live on your device, then try my original university CNN on a pixel seal.</p>
-            <a class="source-link" href="https://github.com/elliottbarnes/emotion-detection-cnn" aria-label="Expression Lab source on GitHub">Source <span aria-hidden="true">↗</span></a>
-          </article>
-          <article class="tool" id="daymark">
-            <a class="tool-demo" href="https://elliottbarnes.ca/daymark/">
-              <svg viewBox="0 0 560 210" aria-hidden="true" focusable="false" class="tool-print">
-  <rect width="560" height="210" fill="var(--sky)"/>
-  <circle cx="358" cy="115" r="82" fill="var(--sun)"/>
-  <path fill="var(--sky)" d="M250 86h220v2H250zm0 13h220v3H250zm0 13h220v4H250zm0 13h220v6H250z"/>
-  <path d="M0 118q65-31 104-18t42-4l36 7 39-18 25 3 50 23 64 23 54-26 55-15 21 7 44-19 26-2v83H0" fill="var(--far)"/>
-  <path fill="var(--water)" d="M0 134h560v76H0z"/>
-  <path fill="none" stroke="var(--sun)" stroke-width="3" d="M285 136h139m-123 6h95m12 0h7m-92 6h83m-109 0h17m-12 7h71m6 0h16m-75 7h89m-108 7h80m10 0h8m-77 9h50m-72 8h40m8 0h29m-53 10h40"/>
-  <path fill="var(--deep)" d="M0 114l34-6 37 8 53-23 32 5 36 26 9 14 18 5 18 15 43 10-30 4-55 1-44 12-106 14L0 210zm560 14-28-1-35 17-32 6-14 8 109 7z"/>
-  <path fill="var(--shadow)" d="M0 150l85-20-28 19 90-33-30 25 44-6-64 20-87 19-10-1zm0 60 40-25 42 4 26-13 14 4 62-16 29 19 28 2 48 25zm560-41-39-5-44 15 20 6-69 11-39 14h171z"/>
-  <g transform="translate(99 16)">
-    <path fill="var(--shadow)" d="m15 19 15-9 15 9v3H15zm3 3h24v14H18zm-3 12h30v5H15zM0 76h48v7H0z"/>
-    <path fill="#fff2ca" d="M21 39h18l7 47H14z"/><path fill="#ff6247" d="M18 54h24l3 17H16z"/>
-    <path fill="#fdd379" d="M22 22h6v10h-6zm10 0h6v10h-6z"/>
-    <path fill="var(--shadow)" d="M29 3h2v9h-2zM27 76h6v10h-6zM28 44h4v6h-4z"/>
-    <path fill="#fff2ca" d="M-13 73h24v16h-24z"/><path fill="#e44934" d="m-18 73 7-9H6l10 9z"/>
-  </g>
-  <path stroke="var(--shadow)" stroke-linecap="round" stroke-width="2" fill="none" d="M209 52q9-1 14 6 2-6 11-8m-2-12q7-1 10 4 3-6 10-7m-57 0q5 0 8 4 1-4 7-6"/>
-  <path stroke="var(--spray)" stroke-width="2" d="M224 175h40m4 0h9m-54 6h16m192-18h47m-34 6h12m-181 17h12m100-42h10"/>
-</svg>
-              <span class="tool-kind">Daylight planner</span>
-              <h3>Daymark <span aria-hidden="true">↗</span></h3>
-            </a>
-            <p>Find a stretch of evening light on the Avalon Peninsula. Pick a spot and save the window to your calendar.</p>
-            <a class="source-link" href="https://github.com/elliottbarnes/daymark" aria-label="Daymark source on GitHub">Source <span aria-hidden="true">↗</span></a>
-          </article>
-          <article class="tool" id="context-press">
-            <a class="tool-demo" href="https://elliottbarnes.ca/context-press/">
-              <svg viewBox="0 0 560 210" aria-hidden="true" focusable="false" class="tool-print">
-  <rect width="560" height="210" fill="var(--blueprint)"/>
-  <pattern id="ruling" width="22" height="22" patternUnits="userSpaceOnUse">
-    <circle cx="1" cy="1" r="1" fill="var(--dots)"/>
-  </pattern>
-  <rect width="560" height="210" fill="url(#ruling)"/>
-  <g fill="none" stroke="var(--wires)" stroke-width="2" stroke-linejoin="round">
-    <path d="M0 40h109l66 65h210l67-66h108M0 74h110l38 31h267l33-31h112M0 105h560M0 135h109l32-30h280l29 30h110M0 169h108l68-64h209l67 64h108"/>
-    <path stroke-dasharray="2 5" d="M282 0v210"/>
-  </g>
-  <g fill="var(--pin)"><circle cx="67" cy="40" r="5"/><circle cx="91" cy="74" r="5"/><circle cx="47" cy="135" r="5"/><circle cx="474" cy="105" r="5"/><circle cx="500" cy="169" r="5"/></g>
-  <g stroke="#0a2935" stroke-width="2.4" stroke-linejoin="round">
-    <path fill="#0c343e" d="m164 141 116-51 117 51v11l-117 51-116-51z"/>
-    <path fill="#ff795c" d="m164 141 116-51 117 51-117 51z"/>
-    <path fill="#0c343e" d="m164 108 116-51 117 51v11l-117 51-116-51z"/>
-    <path fill="#65c9bc" d="m164 108 116-51 117 51-117 51z"/>
-    <path fill="#0c343e" d="m164 75 116-51 117 51v11l-117 51-116-51z"/>
-    <path fill="#fff2d1" d="m164 75 116-51 117 51-117 51z"/>
-  </g>
-  <g fill="none" stroke-width="5" stroke-linecap="round">
-    <path stroke="#0c343e" d="m260 52 62 27m-78-20 32 14m-47-7 18 8m15 7 39 17"/>
-    <path stroke="#da4733" d="m289 78 23 10m-30-46 18 8"/>
-  </g>
-  <path fill="var(--pin)" d="m152 15 4 12 12 4-12 4-4 12-4-12-12-4 12-4zm245 125 3 9 10 4-10 3-3 10-3-10-10-3 10-4z"/>
-</svg>
-              <span class="tool-kind">Prompt builder</span>
-              <h3>Context Press <span aria-hidden="true">↗</span></h3>
-            </a>
-            <p>Fit project files into a smaller prompt. Compare the byte counts, review the text and export only what you need.</p>
-            <a class="source-link" href="https://github.com/elliottbarnes/context-press" aria-label="Context Press source on GitHub">Source <span aria-hidden="true">↗</span></a>
-          </article>
-<!-- /projects:tools -->
-        </div>
-        <div class="section-label"><h2 id="labs-heading">Experiments</h2><span>Lab</span></div>
-        <ul class="work-list" aria-labelledby="labs-heading">
-          <!-- projects:index -->
-<li id="architecture-lab" class="work-row">
-            <div class="work-title"><img class="eb-stamp" src="/assets/stamps/architecture-lab.png" width="48" height="48" alt="">
-              <div><p class="work-kind">Computer architecture</p>
-                <h3><a data-demo="architecture-lab" href="https://elliottbarnes.github.io/architecture-lab/" aria-label="Open Architecture Lab">Architecture Lab <span aria-hidden="true">↗</span></a></h3></div></div>
-            <p class="work-description">Take apart three generations of Macintosh hardware in 3D. Follow a signal from a keypress to the screen.</p>
-            <a class="source-link" data-source="architecture-lab" href="https://github.com/elliottbarnes/architecture-lab" aria-label="Architecture Lab source on GitHub">Source <span aria-hidden="true">↗</span></a>
-          </li>
-          <li id="glassbox" class="work-row">
-            <div class="work-title"><img class="eb-stamp" src="/assets/stamps/glassbox.png" width="48" height="48" alt="">
-              <div><p class="work-kind">WebAssembly compiler</p>
-                <h3><a data-demo="glassbox" href="https://elliottbarnes.github.io/glassbox/" aria-label="Open Glassbox">Glassbox <span aria-hidden="true">↗</span></a></h3></div></div>
-            <p class="work-description">Compile a typed language to WebAssembly and compare the result with a reference interpreter.</p>
-            <a class="source-link" data-source="glassbox" href="https://github.com/elliottbarnes/glassbox" aria-label="Glassbox source on GitHub">Source <span aria-hidden="true">↗</span></a>
-          </li>
-          <li id="pixel-language" class="work-row">
-            <div class="work-title"><img class="eb-stamp" src="/assets/stamps/pixel-language.png" width="48" height="48" alt="">
-              <div><p class="work-kind">Graphics language</p>
-                <h3><a data-demo="pixel-language" href="https://elliottbarnes.github.io/pixel-language/" aria-label="Open Pixel Language">Pixel Language <span aria-hidden="true">↗</span></a></h3></div></div>
-            <p class="work-description">Edit a shader, inspect the GLSL it generates, and watch the program draw on the GPU.</p>
-            <a class="source-link" data-source="pixel-language" href="https://github.com/elliottbarnes/pixel-language" aria-label="Pixel Language source on GitHub">Source <span aria-hidden="true">↗</span></a>
-          </li>
-          <li id="automata-lab" class="work-row">
-            <div class="work-title"><img class="eb-stamp" src="/assets/stamps/automata-lab.png" width="48" height="48" alt="">
-              <div><p class="work-kind">Regular expression engine</p>
-                <h3><a data-demo="automata-lab" href="https://elliottbarnes.github.io/automata-lab/" aria-label="Open Automata Lab">Automata Lab <span aria-hidden="true">↗</span></a></h3></div></div>
-            <p class="work-description">Turn a regular expression into a state machine. Step through a string to see exactly where it matches.</p>
-            <a class="source-link" data-source="automata-lab" href="https://github.com/elliottbarnes/automata-lab" aria-label="Automata Lab source on GitHub">Source <span aria-hidden="true">↗</span></a>
-          </li>
-          <li id="ellmiott" class="work-row">
-            <div class="work-title"><img class="eb-stamp" src="/assets/stamps/ellmiott.png" width="48" height="48" alt="">
-              <div><p class="work-kind">Language model</p>
-                <h3><a data-demo="ellmiott" href="https://elliottbarnes.github.io/ellmiott/" aria-label="Open ellmiott">ellmiott <span aria-hidden="true">↗</span></a></h3></div></div>
-            <p class="work-description">Train a tiny GPT on your own writing. See what it predicts, then step through an agent’s decisions.</p>
-            <a class="source-link" data-source="ellmiott" href="https://github.com/elliottbarnes/ellmiott" aria-label="ellmiott source on GitHub">Source <span aria-hidden="true">↗</span></a>
-          </li>
-          <li id="batchline" class="work-row">
-            <div class="work-title"><img class="eb-stamp" src="/assets/stamps/batchline.png" width="48" height="48" alt="">
-              <div><p class="work-kind">Inference infrastructure</p>
-                <h3><a data-demo="batchline" href="https://elliottbarnes.github.io/batchline/" aria-label="Open Batchline">Batchline <span aria-hidden="true">↗</span></a></h3></div></div>
-            <p class="work-description">Change incoming traffic and watch a bounded queue batch requests or reject work.</p>
-            <a class="source-link" data-source="batchline" href="https://github.com/elliottbarnes/batchline" aria-label="Batchline source on GitHub">Source <span aria-hidden="true">↗</span></a>
-          </li>
-          <li id="evaldeck" class="work-row">
-            <div class="work-title"><img class="eb-stamp" src="/assets/stamps/evaldeck.png" width="48" height="48" alt="">
-              <div><p class="work-kind">Output contracts</p>
-                <h3><a data-demo="evaldeck" href="https://elliottbarnes.github.io/evaldeck/" aria-label="Open EvalDeck">EvalDeck <span aria-hidden="true">↗</span></a></h3></div></div>
-            <p class="work-description">Edit a saved AI answer and see which output checks pass, fail, or regress against a baseline.</p>
-            <a class="source-link" data-source="evaldeck" href="https://github.com/elliottbarnes/evaldeck" aria-label="EvalDeck source on GitHub">Source <span aria-hidden="true">↗</span></a>
-          </li>
-<!-- /projects:index -->
-        </ul>
+        <section class="chapter" id="daymark" aria-labelledby="day-title">
+          <div class="chapter-note">
+            <span class="tool-kind">02 / Solar geometry</span>
+            <h3 id="day-title">Daymark</h3>
+            <p>How late can you stay out on the East Coast Trail? Scrub through the year to see when and where the sun sets at Cape Spear.</p>
+            <div class="try-links">
+              <!-- projects:day-links -->
+<a class="play-lab" data-demo="daymark" href="https://elliottbarnes.ca/daymark/" aria-label="Open Daymark">Open Daymark <span aria-hidden="true">↗</span></a>
+<a class="source-link" data-source="daymark" href="https://github.com/elliottbarnes/daymark" aria-label="Source — Daymark on GitHub">Source <span aria-hidden="true">↗</span></a>
+<!-- /projects:day-links -->
+            </div>
+          </div>
+          <figure class="dm-device" aria-label="Cape Spear sunset almanac">
+            <div class="dm-badge"><i></i><b>Cape Spear</b><span>47°31′ N</span><i></i></div>
+            <div class="dm-glass">
+              <svg viewBox="0 0 192 84" class="dm-coast" shape-rendering="crispEdges" aria-hidden="true" focusable="false">
+                <defs>
+                  <linearGradient id="dm-sky" x2="0" y2="1">
+                    <stop stop-color="#46265d"/><stop offset=".4" stop-color="#bf496d"/>
+                    <stop offset=".8" stop-color="#ff8453"/><stop offset="1" stop-color="#ffca74"/>
+                  </linearGradient>
+                  <linearGradient id="dm-sea" x2="0" y2="1">
+                    <stop stop-color="#ed6460"/><stop offset=".26" stop-color="#805485"/>
+                    <stop offset=".65" stop-color="#23647c"/><stop offset="1" stop-color="#173a56"/>
+                  </linearGradient>
+                  <path id="dm-fir" d="M0 0V-4H-4V-6H-2V-8H-3V-10H-1V-13H0V-17H1V-13H2V-10H4V-8H3V-6H5V-4H1V0Z"/>
+                  <path id="dm-gull" d="M0 0h3v1h2v1h1V1h2V0h3v1H9v1H7v1H6v1H5V3H4V2H2V1H0Z"/>
+                </defs>
+                <path fill="url(#dm-sky)" d="M0 0H192V52H0z"/>
+                <path fill="#ffd799" d="M45 7h1v1h-1zM13 24h1v1h-1zM83 15h1v1h-1zM126 6h1v1h-1zM177 9h1v1h-1zM141 21h1v1h-1zM104 9h1v5h-1zM102 11h5v1h-5z"/>
+                <path fill="#f99183" d="M0 15h14v1h12v1H0ZM36 21h23v1h13v1H41ZM53 18h21v1H53ZM139 14h29v-1h24v3h-46v-1h-7ZM166 22h26v2h-38v-1h12Z"/>
+                <path fill="#ffbc77" d="M0 31h58v1h11v1H0ZM76 36h24v1H76ZM120 31h36v1h-36ZM156 38h36v1h-36Z"/>
+                <path fill="url(#dm-sea)" d="M0 52H192V84H0Z"/>
+                <path fill="#66cfbf" d="M60 58h26v1H60zM90 55h34v1H90zM122 69h21v1h-21zM70 67h12v1H70zM66 74h28v1H66zM106 78h30v1h-30zM133 61h29v1h-29zM165 58h11v1h-11zM90 71h13v1H90zM137 73h8v1h-8zM43 65h20v1H43z"/>
+                <g id="dm-sun" transform="translate(145 52)">
+                  <circle fill="#ffb749" opacity=".34" r="26"/>
+                  <path fill="#fff699" d="M-5-19H5V-18H8V-17H10V-16H12V-14H14V-12H16V-10H17V-8H18V-6H-18V-8H-17V-10H-16V-12H-14V-14H-12V-16H-10V-17H-8V-18H-5ZM-19-5H19V-3H-19ZM-19-2H19V0H-19Z"/>
+                  <path fill="#ffac51" d="M-22 0H22V2H-22ZM-18 3H14V5H-18ZM-15 6H16V8H-15ZM-8 10H13V12H-8ZM-10 14H6V16H-10ZM-5 20H9V21H-5ZM-9 24H2V25H-9Z"/>
+                  <path fill="#fff2a4" d="M-16 0H18V1H-16ZM-12 3H5V4H-12ZM-8 6H10V7H-8ZM-4 10H6V11H-4ZM-4 14H2V15H-4ZM1 20H7V21H1ZM-3 24H1V25H-3Z"/>
+                </g>
+                <path fill="#ad4864" d="M0 41H56V43H64V45H71V47H79V49H86V50H91V52H0ZM153 52V50H161V48H168V45H176V42H184V40H192V52Z"/>
+                <path fill="#65375b" d="M0 38H46V40H51V43H59V46H66V48H72V50H78V53H0ZM163 55V52H170V50H175V46H181V44H187V43H192V55Z"/>
+                <g fill="#352041"><use href="#dm-gull" x="73" y="24"/><use href="#dm-gull" x="88" y="20"/><use href="#dm-gull" x="94" y="28"/></g>
+                <path fill="#ffdd87" opacity=".56" d="M37 20 96 14V17L37 22Z"/>
+                <path fill="#291b39" d="M27 54V42H28V31H29V26H26V23H29V17H27V15H30V13H33V9H34V13H37V15H40V17H38V23H41V26H38V31H39V42H40V54Z"/>
+                <path fill="#fff0c6" d="M30 26H37V32H38V43H39V53H28V43H29V32H30Z"/>
+                <path fill="#e69179" d="M30 26H33V43H32V53H28V43H29V32H30Z"/>
+                <path fill="#f74340" d="M28 15H39V17H28ZM31 13H36V15H31ZM27 23H40V25H27ZM34 45H37V53H34Z"/>
+                <path fill="#ffe777" d="M30 18H37V23H30Z"/>
+                <path fill="#fff" d="M34 18H37V22H34Z"/>
+                <path fill="#261935" d="M32 18H33V23H32ZM34 29H36V32H34ZM34 37H36V40H34ZM9 53V42H7V40H10V37H13V34H17V37H20V40H28V53Z"/>
+                <path fill="#ff644c" d="M14 36H22V38H24V40H26V42H19V40H17V38H14Z"/>
+                <path fill="#ffbe7e" d="M10 43H18V51H10ZM12 41H16V43H12ZM20 46H23V49H20Z"/>
+                <path fill="#ed5345" d="M12 45H15V51H12Z"/>
+                <path fill="#e65a56" d="M0 49H24V51H42V53H49V56H57V59H63V63H70V66H0Z"/>
+                <path fill="#341f42" d="M0 51H20V53H40V55H46V58H55V61H62V65H68V68H72V70H58V72H0Z"/>
+                <path fill="#793654" d="M16 55H35V58H39V60H26V58H16ZM45 60H48V62H56V65H51V63H45Z"/>
+                <path fill="#5bb9ad" d="M47 72H70V73H47ZM52 75H60V76H52ZM80 80H111V81H80ZM100 64H117V65H100Z"/>
+                <path fill="#1d1938" d="M0 49H8V55H13V59H20V62H31V67H44V72H50V75H64V78H78V81H92V84H0ZM192 55H181V61H175V63H170V67H163V73H152V76H142V79H129V82H118V84H192Z"/>
+                <g fill="#1d1938"><use href="#dm-fir" x="3" y="56"/><use href="#dm-fir" x="15" y="67"/><use href="#dm-fir" x="171" y="76"/><use href="#dm-fir" x="182" y="67"/><use href="#dm-fir" x="189" y="62"/></g>
+              </svg>
+              <div class="dm-display">
+                <div><span>Sunset · NL</span><strong id="dm-time">9:02 PM</strong></div>
+                <div><span>Direction</span><strong id="dm-az">307° NW</strong></div>
+              </div>
+            </div>
+            <div class="dm-calendar">
+              <span id="dm-caption">Local date</span>
+              <time id="dm-day" datetime="2026-06-21">Jun 21, 2026</time>
+            </div>
+            <div class="dm-track" hidden>
+              <input type="range" id="dm-date" min="0" max="364" step="1" value="171" aria-labelledby="dm-caption">
+              <div class="dm-months" aria-hidden="true"><span>Jan</span><span>Apr</span><span>Jul</span><span>Oct</span><span>Dec</span></div>
+            </div>
+          </figure>
+
+        </section>
       </section>
-      <section class="toy" aria-labelledby="toy-title">
+      <section id="pixel-press" class="chapter toy" aria-labelledby="toy-title">
         <div class="toy-note">
-          <span class="tool-kind">A detour in eight bytes</span>
-          <h2 id="toy-title">This cat has a secret.</h2>
-          <p>Draw on the screen, then tap the underlined binary number. A little piece of computer science from 1970 is hiding there.</p>
+          <span class="tool-kind">03 / Bitmap editor</span>
+          <h2 id="toy-title"><!-- projects:press-title -->
+<a class="press-jump" data-demo="pixel-press" href="#pixel-press" aria-label="Pixel Press">Pixel Press</a>
+<!-- /projects:press-title --></h2>
+          <p>Draw your own ticket to the Studio. Each row fits in one byte. Tap the underlined binary number for a little surprise from 1970.</p>
           <details><summary>Give me a hint</summary>
             <p>Choose Glider. Every time you press Step, eight neighbours vote on whether a pixel lives. In four steps the whole shape moves one square diagonally.</p>
           </details>
@@ -269,20 +203,33 @@
           </div>
           <figcaption><span data-hint>A cat drawn in eight bytes.</span>
             <!-- projects:cover -->
-<a class="bench-link" href="https://elliottbarnes.github.io/architecture-lab/">Inside Architecture Lab <span aria-hidden="true">↗</span></a>
+<a class="bench-link" data-source="pixel-press" href="https://github.com/elliottbarnes/my-website/blob/main/assets/pixel-press.js" aria-label="Source — Pixel Press on GitHub">Source <span aria-hidden="true">↗</span></a>
 <!-- /projects:cover -->
           </figcaption>
         </figure>
       </section>
-      <aside id="studio" class="studio-note" aria-labelledby="studio-heading">
-        <h2 id="studio-heading">Interactive studio</h2>
-        <p>Explore the source behind these projects, try a visual experiment, or play a game in the terminal.</p>
-        <a href="/studio.html">Enter the studio <span aria-hidden="true">→</span></a>
-      </aside>
       </div>
+      <aside class="crossing" id="studio" aria-labelledby="studio-heading">
+        <div class="page-shell">
+          <div class="ticket">
+            <div id="context-press">
+              <span class="ticket-line">St. John’s &nbsp; ✦ &nbsp; After hours</span>
+              <h2 id="studio-heading">Interactive <em>Studio</em></h2>
+              <p>Step through a framebuffer, explore a compiler or play a game in the terminal. Your drawing comes along for the ride.</p>
+              <a href="/studio.html" data-boarding class="play-lab">Enter Studio <span aria-hidden="true">→</span></a>
+            </div>
+            <div class="stub" aria-hidden="true">
+              <span>Admit one</span>
+              <img src="/assets/pixel-cat.png" width="64" height="64" alt="">
+              <canvas id="ticket-print" width="8" height="8" hidden></canvas>
+              <span>08 bytes</span>
+            </div>
+          </div>
+        </div>
+      </aside>
     </main>
     <footer id="connect" class="page-shell contact">
-      <div><h2>Get in touch</h2><p>Elliott Barnes · Senior Software Developer at Nasdaq Verafin</p></div>
+      <div><h2>Get in touch</h2><p>Elliott Barnes · Senior Software Developer</p></div>
       <nav aria-label="Contact links"><a href="https://www.linkedin.com/in/elliottbarnes1/" rel="me">LinkedIn <span aria-hidden="true">↗</span></a><a href="https://github.com/elliottbarnes" rel="me">GitHub <span aria-hidden="true">↗</span></a></nav>
       <small class="icon-credit">Site icon by <a href="https://www.iconarchive.com/show/dragon-ballz-icons-by-musett/Dragon-Ball-icon.html">Musett</a> · <a href="https://creativecommons.org/licenses/by-nc-nd/4.0/">CC BY-NC-ND</a></small>
     </footer>

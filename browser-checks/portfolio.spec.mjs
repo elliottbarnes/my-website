@@ -193,13 +193,19 @@ test('reduced motion and unavailable storage keep navigation and preferences usa
   await expect(page.locator('html')).toHaveAttribute('data-motion', 'paused');
 });
 
-test('all project destinations remain available without JavaScript', async ({ browser, baseURL }) => {
+test('three home projects and their sources remain available without JavaScript', async ({ browser, baseURL }) => {
   const context = await browser.newContext({ javaScriptEnabled: false, viewport: { width: 390, height: 844 } });
   const page = await context.newPage();
   try {
     await page.goto(baseURL);
-    await expect(page.locator('[data-demo]')).toHaveCount(7);
-    for (const link of await page.locator('[data-demo]').all()) await expect(link).toBeVisible();
+    for (const selector of ['a[data-demo]', 'a[data-source]']) {
+      const links = page.locator(selector);
+      await expect(links).toHaveCount(3);
+      for (const link of await links.all()) {
+        await expect(link).toBeVisible();
+        await expect(link).toHaveAccessibleName(/\S/);
+      }
+    }
     const preview = page.locator('.cover img');
     await preview.scrollIntoViewIfNeeded();
     await expect.poll(() => preview.evaluate(image => image.complete && image.naturalWidth > 0)).toBe(true);

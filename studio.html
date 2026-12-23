@@ -5,7 +5,7 @@
     <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta name="description" content="Elliott Barnes, Senior Software Developer. Explore compilers, interactive systems, and AI experiments through working demos and source code.">
-    <meta name="theme-color" content="#090e18">
+    <meta name="theme-color" content="#251539">
     <meta name="color-scheme" content="light dark">
     <meta name="robots" content="noindex">
     <title>Interactive studio — Elliott Barnes</title>
@@ -23,16 +23,21 @@
     <div class="page">
       <header class="masthead">
         <a class="wordmark" href="/" aria-label="EB Portfolio — Return to Elliott Barnes’s portfolio"><span class="eb-mark" aria-hidden="true">EB</span> <span>Portfolio</span></a>
-        <span class="byline visually-hidden">ai wizard</span><span class="system-badge" aria-hidden="true">capsule / dev</span>
+        <span class="byline visually-hidden">Elliott Barnes</span><span class="system-badge" aria-hidden="true">capsule / dev</span>
         <a class="github-link" href="https://github.com/elliottbarnes" rel="me">github</a>
         <a class="connect-link" href="#connect">connect</a>
       </header>
       <main id="main">
         <section id="entrance" class="entrance" aria-labelledby="entrance-title">
           <div class="entrance-intro">
-            <h1 id="entrance-title">Elliott Barnes</h1>
-            <p class="entrance-role">Senior Software Developer</p>
-            <p>Compilers, interactive systems, and small worlds you can take apart.</p>
+            <div class="admit">
+              <img src="/assets/pixel-cat.png" alt="" width="64" height="64">
+              <canvas id="ticket-print" width="8" height="8" hidden></canvas>
+              <span>08 bytes</span>
+              <button type="button" hidden>Decode</button>
+            </div>
+            <h1 id="entrance-title">Interactive <em>Studio</em></h1>
+            <p id="decode" role="status">Tap a line of code to see it run.</p>
           </div>
           <div class="scene" id="scene">
             <div class="scene-heading"><span aria-hidden="true">~/projects</span><button type="button" data-scene-file aria-label="architecture-lab/src/framebuffer.js — Show this project’s Git history" title="git history">architecture-lab/src/framebuffer.js</button></div>
@@ -72,7 +77,7 @@
           </div>
           <p class="entrance-hint visually-hidden">Press Enter to explore projects. Use the theme button to select a colour scheme.</p>
           <div class="entrance-footer">
-            <p>// “a computer can be a bicycle for the mind”</p>
+            <a class="context-link" href="https://elliottbarnes.ca/context-press/">Context Press ↗</a>
             <div class="entrance-controls"><button type="button" data-motion-toggle aria-label="Pause animation">:pause</button><button type="button" data-theme-toggle aria-label="Change theme">:theme</button><!-- projects:featured -->
 <a class="enter-link" data-enter href="#architecture-lab">explore projects <span aria-hidden="true">↵</span></a>
 <!-- /projects:featured --></div>
@@ -122,8 +127,8 @@
                 </div>
               </div><p class="prompt"><span>elliott@dev</span> ~ <span class="prompt-command">› whoami</span></p>
               <h2 id="about-title">elliott<span class="text-cursor" aria-hidden="true">_</span></h2>
-              <p class="about-tagline">ai wizard<br><span>“a computer can be a bicycle for the mind”</span></p>
-              <p class="about-role">Senior Software Developer<br><span>Nasdaq Verafin</span></p>
+              <p class="about-tagline">Elliott Barnes</p>
+              <p class="about-role">Senior Software Developer<br><span>St. John’s, Newfoundland</span></p>
               <p class="about-text">Compilers, interactive systems, and small worlds you can take apart.</p>
               <p class="prompt"><span>elliott@dev</span> ~ <span class="prompt-command">› ls projects/</span></p>
               <p class="about-text">Type a little code. Follow a signal. See what happens inside.</p>

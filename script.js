@@ -198,7 +198,45 @@
     panel.focus({ preventScroll: true });
   }
 
+  // Decode a row of the Pixel Press stamp, high bit at the left.
+  // The hash only accepts eight bytes. Never inject a string from the URL.
+  let ticket;
+  function readTicket() {
+    const paper = document.getElementById("ticket-print");
+    if (!paper) return;
+    const match = /^#print-([a-f0-9]{16})$/i.exec(window.location.hash);
+    const hex = match ? match[1] : (ticket || "81c3ffffbde77e3c");
+    if (ticket === hex) return;
+    const ink = paper.getContext("2d");
+    if (!ink) return;
+    ticket = hex;
+    const rows = hex.match(/../g).map(pair => parseInt(pair, 16));
+    const hint = document.getElementById("decode");
+    const key = paper.parentElement.querySelector("button");
+    function paint(cursor) {
+      ink.clearRect(0, 0, 8, 8);
+      rows.forEach((byte, y) => {
+        if (y === cursor) {
+          ink.fillStyle = "#fff3cf";
+          ink.fillRect(0, y, 8, 1);
+        }
+        ink.fillStyle = y === cursor ? "#962052" : "#251539";
+        for (let x = 0; x < 8; x++) if (byte & (128 >> x)) ink.fillRect(x, y, 1, 1);
+      });
+      hint.textContent = cursor < 0 ? "Tap a line of code to see it run." :
+        "Row " + (cursor + 1) + " · " + rows[cursor].toString(2).padStart(8, "0") +
+        " = 0x" + rows[cursor].toString(16).toUpperCase().padStart(2, "0");
+      key.textContent = cursor < 0 ? "Decode" : cursor === 7 ? "Reset" : "Next ↓";
+    }
+    let index = -1;
+    key.onclick = () => paint(index = index === 7 ? -1 : index + 1);
+    paint(index);
+    paper.previousElementSibling.hidden = paper.nextElementSibling.hidden = true;
+    key.hidden = paper.hidden = false;
+  }
+
   function routeFromHash() {
+    readTicket();
     const id = window.location.hash.slice(1);
     if (id === "projects" && routes.includes(featuredRoute)) return featuredRoute;
     return routes.includes(id) ? id : null;

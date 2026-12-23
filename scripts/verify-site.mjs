@@ -7,7 +7,7 @@ import { PUBLIC_FILES, VERSIONED_FILES, contentType, assertRegularPublicFile, in
 
 import { cacheControl, createArtifact, readArtifactManifest, resourceReferences } from "./artifact.mjs";
 
-import { PROJECTS, TOOLS } from "../data/projects.mjs";
+import { HOME_PROJECTS, PROJECTS, TOOLS } from "../data/projects.mjs";
 
 const origin = "https://elliottbarnes.ca";
 
@@ -141,16 +141,26 @@ export async function verifySite(directory, { sourceRoot } = {}) {
     }
   }
   const index = documents.get("index.html").parsed;
-  // The homepage remains useful without JavaScript: every project has ordinary
-  // demo and source links, each with an accessible name.
-  for (const name of ["index.html", "studio.html"]) {
+  // Context Press is reached through Studio, outside the seven radar entries.
+  const context = TOOLS.find(tool => tool.id === "context-press");
+  for (const [name, projects] of [["index.html", HOME_PROJECTS], ["studio.html", PROJECTS]]) {
     const document = documents.get(paths[name]);
+    const contextLinks = document.parsed.filter(tag => {
+      if (tag.name !== "a" || !tag.attrs.has("href")) return false;
+      const url = new URL(tag.attrs.get("href"), origin);
+      return url.origin === origin && /^\/context-press(?:\/|$)/.test(url.pathname);
+    });
+    if (name === "index.html" ? contextLinks.length !== 0 :
+        contextLinks.length !== 1 || contextLinks[0].attrs.get("href") !== context.demo.url ||
+        !contextLinks[0].attrs.get("class")?.split(/\s+/).includes("context-link")) {
+      throw new Error(`${name}: Context Press requires one canonical link in Studio only`);
+    }
     for (const [attribute, destination] of [["data-demo", p => p.demo.url], ["data-source", p => p.source]]) {
       const links = document.parsed.filter(tag => tag.attrs.has(attribute));
-      if (links.length !== PROJECTS.length) throw new Error(`${name}: expected ${PROJECTS.length} ${attribute} links`);
-      for (const project of PROJECTS) {
+      if (links.length !== projects.length) throw new Error(`${name}: expected ${projects.length} ${attribute} links`);
+      for (const project of projects) {
         const link = links.find(tag => tag.attrs.get(attribute) === project.id);
-        if (link?.name !== "a" || link.attrs.get("href") !== destination(project) || !link.attrs.get("aria-label")) {
+        if (link?.name !== "a" || link.attrs.get("href") !== destination(project) || !link.attrs.get("aria-label")?.trim()) {
           throw new Error(`${name}: invalid ${attribute} link for ${project.id}`);
         }
       }
@@ -179,7 +189,8 @@ export async function verifySite(directory, { sourceRoot } = {}) {
       }
     }
     for (const raw of refs) {
-      if (!/^(?:\/assets\/|\/script\.js|\/styles\.css|\.\.?\/)/.test(raw)) continue;
+      const toolAsset = TOOLS.some(tool => raw.startsWith("/" + tool.id + "/"));
+      if (!toolAsset && !/^(?:\/assets\/|\/script\.js|\/styles\.css|\.\.?\/)/.test(raw)) continue;
       const url = new URL(raw, `${origin}/${paths[file]}`);
       const target = decodeURIComponent(url.pathname).slice(1);
       // Relative require calls are checked too. Non-resource strings are ignored.
