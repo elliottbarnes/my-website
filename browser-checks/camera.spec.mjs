@@ -14,21 +14,27 @@ function mockCamera(mode) {
       return { getTracks: () => [track] };
     }
     canvas.width = canvas.height = 320;
-    const ctx = canvas.getContext('2d');
+    const ctx = canvas.getContext('2d',{willReadFrequently:true});
+    // A painted source avoids suspension of off-screen canvases by WebKit.
+    canvas.setAttribute('aria-hidden','true');
+    Object.assign(canvas.style,{position:'fixed',bottom:'0',left:'0',width:'4px',height:'4px',pointerEvents:'none'});
+    document.body.append(canvas);
     const source = canvas.captureStream(12);
     camera.tracks.push(...source.getTracks());
     let tick = 0;
     const paint = () => {
-      ctx.fillStyle = 'black';
-      ctx.fillRect(0, 0, 320, 320);
-      if (camera.avatar) ctx.drawImage(camera.avatar, 0, 0, 320, 320);
-      // Keep the canvas producing frames even with a still input.
-      ctx.fillStyle = '#111';
-      ctx.fillRect(tick++ % 320, 0, 1, 1);
+      if (camera.avatar) ctx.putImageData(camera.avatar, 0, 0);
+      else {
+        ctx.fillStyle='black';
+        ctx.fillRect(0,0,320,320);
+      }
+      ctx.fillStyle = 'teal';
+      ctx.fillRect((tick++*5) % 300, 0, 18, 8);
+      source.getVideoTracks()[0]?.requestFrame?.();
     };
     paint();
     const timer = setInterval(() => {
-      if (!source.active) return clearInterval(timer);
+      if (!source.active) { canvas.remove(); return clearInterval(timer); }
       paint();
     }, 80);
     return source;
@@ -133,7 +139,13 @@ test('live preview is mirrored, scores local frames and releases the camera on S
   const png = readFileSync(new URL('./fixtures/virtual-joy.png', import.meta.url));
   await page.evaluate(async base64 => {
     const bytes = Uint8Array.from(atob(base64), c => c.charCodeAt(0));
-    window.testCamera.avatar = await createImageBitmap(new Blob([bytes], { type: 'image/png' }));
+    const bitmap=await createImageBitmap(new Blob([bytes], { type: 'image/png' }));
+    const canvas=document.createElement('canvas');
+    canvas.width=canvas.height=320;
+    const ctx=canvas.getContext('2d',{willReadFrequently:true});
+    ctx.drawImage(bitmap,0,0);
+    bitmap.close();
+    window.testCamera.avatar=ctx.getImageData(0,0,320,320);
   }, png.toString('base64'));
   await expect(message).toContainText(/\b(Happy|Neutral|Angry|Disgust|Fearful|Sad|Surprised)\b/i, { timeout: 10000 });
   await expect(meters).toHaveCount(7);
@@ -146,7 +158,6 @@ test('live preview is mirrored, scores local frames and releases the camera on S
   await expect(page.locator('#channels strong').first()).toContainText('→')
   await expect.poll(async () => (await values()).reduce((sum, v) => sum + v, 0)).toBeCloseTo(1, 2)
   await page.evaluate(() => {
-    window.testCamera.avatar.close();
     window.testCamera.avatar = null;
   });
   await blank();
