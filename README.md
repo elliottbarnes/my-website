@@ -1,11 +1,14 @@
 # Elliott Barnes / portfolio
 
-The homepage is a static project index with direct links to seven public demos and their source. Drag across Pixel press to draw or erase, then undo a stroke or clear the grid. Each row is one byte in binary and hex. The initial print and navigation also work without JavaScript. Studio opens the interactive terminal and arcade on demand.
+Move the harbour seal’s smile slider one step left, or try the right edge to find the stars. Open [Expression Lab](https://elliottbarnes.ca/emotion-detection-cnn/). Choose **Start front camera** for seven live expression scores. **Compare fine-tune** shows the base and tuned predictions on the same frame. Stop or leave the tab to release the camera. For a camera-free test, change the light at smile +35. The original university CNN runs entirely on the visitor’s device. The homepage links to three Firebase tools and seven independent demos, each with source. Drag across Pixel press to draw or erase, then undo a stroke or clear the grid. Each row is one byte in binary and hex. The initial print and navigation also work without JavaScript. Studio opens the interactive terminal and arcade on demand.
 
-The [design language](docs/design-language.md) documents the shared typography, navigation, colour, and focus rules. The public apps vendor the same [stylesheet](assets/portfolio-system.css) with their independent releases.
+The [design language](docs/design-language.md) documents the shared typography, navigation, colour, and focus rules. The seven independent demos vendor the same [stylesheet](assets/portfolio-system.css) with their independent releases.
 
 | Project | Playground | Source |
 | --- | --- | --- |
+| Expression Lab — run my university CNN | [Inspect the network](https://elliottbarnes.ca/emotion-detection-cnn/) | [Repository](https://github.com/elliottbarnes/emotion-detection-cnn) |
+| Daymark — plan evening light on the Avalon | [Compare seven spots](https://elliottbarnes.ca/daymark/) | [Repository](https://github.com/elliottbarnes/daymark) |
+| Context Press — fit source files into a prompt | [Build a packet](https://elliottbarnes.ca/context-press/) | [Repository](https://github.com/elliottbarnes/context-press) |
 | Glassbox — inspectable WebAssembly compiler | [Run the compiler](https://elliottbarnes.github.io/glassbox/) | [Repository](https://github.com/elliottbarnes/glassbox) |
 | Pixel Language — typed graphics language | [Write a shader](https://elliottbarnes.github.io/pixel-language/) | [Repository](https://github.com/elliottbarnes/pixel-language) |
 | Automata Lab — regex compiler | [Explore automata](https://elliottbarnes.github.io/automata-lab/) | [Repository](https://github.com/elliottbarnes/automata-lab) |
@@ -14,14 +17,18 @@ The [design language](docs/design-language.md) documents the shared typography, 
 | batchline — batching and backpressure | [Shape the traffic](https://elliottbarnes.github.io/batchline/) | [Repository](https://github.com/elliottbarnes/batchline) |
 | evaldeck — output contracts | [Inspect the checks](https://elliottbarnes.github.io/evaldeck/) | [Repository](https://github.com/elliottbarnes/evaldeck) |
 
+## Look closer
+
+Click the dotted binary byte on Pixel press to reveal Conway’s Game of Life. Load a glider, step four times and watch it shift by one cell diagonally. After 32 steps the wraparound grid returns to its starting state. Undo works for each step. The drawing stays in this tab.
+
 ## Make a change
 
-Use Node 24. For example, to update the ellmiott description, edit its entry in [the catalogue](data/projects.mjs), then run `node scripts/generate-projects.mjs` to update both surfaces. Change Pixel press in [its script](assets/pixel-press.js) and [homepage styles](assets/portfolio.css). Leave generated files in `dist/` alone.
+Use Node 24. For example, to update the ellmiott description, edit its entry in [the catalogue](data/projects.mjs), then run `node scripts/generate-projects.mjs` to update both surfaces. When the checkpoint or drawing changes, run `node scripts/generate-preview.mjs` to refresh the local slider from the published 41-point curve. Change Pixel press in [its script](assets/pixel-press.js) and [homepage styles](assets/portfolio.css). Leave generated files in `dist/` alone.
 
 1. Run `npm run check` to build, validate and measure the release. Preview it with `node server.mjs --dir dist`.
 2. Run `npm test` for source tests. For a UI change, follow [browser setup](docs/browser-checks.md) and use `npm run test:browser -- --grep "pixel press|fast stroke"` for just the drawing tests. CI covers both browser engines.
 3. Review the diff and open a PR against `main`. Wait for **Verify public artifact**. A merge starts [deployment](DEPLOYMENT.md).
-4. From a checkout of the deployed commit, run `npm run check` and `npm run check:live`. Use `npm run check:firebase` for the Google copy. To check independent Pages sites alone, run `npm run check:apps`. It checks each demo, canonical URL, return link, source destination, stamp and shared stylesheet.
+4. From a checkout of the deployed commit, run `npm run check` and `npm run check:live`. Use `npm run check:firebase` for the Google copy. To check the three tool roots and the independent Pages sites, run `npm run check:apps`. It checks each demo, canonical URL, return link, source destination, stamp and shared stylesheet.
 
 ## Studio interaction and accessibility
 

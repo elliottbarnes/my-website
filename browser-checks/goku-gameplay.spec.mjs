@@ -1,6 +1,6 @@
 import { openStudio } from './helpers/studio.mjs';
 import { test, expect } from '@playwright/test';
-import { runCallbacks } from './helpers/clock.mjs';
+import { controlledClock, runCallbacks } from './helpers/clock.mjs';
 
 // This observer returns a serialized copy. Navigation uses real browser key or
 // touch events; it never alters a life, actor, collectible, or game phase.
@@ -35,7 +35,7 @@ for (const controls of ['keyboard', 'touch']) test(`Goku: normal ${controls} pla
   // Run every browser animation/physics callback in small clock batches. IPC
   // and runner CPU speed must not turn a requested jump into a late air rush.
   // The separate real-time play evidence verifies the unmodified live clock.
-  await page.clock.install(); await page.clock.pauseAt(new Date());
+  await controlledClock(page);
   await page.locator('#platform-action').click(); await page.clock.runFor(32);
   const held = new Set(), events = [], bankedChains = new Map(); let lastEvent = -1, decisionBatches = 0, touchGeometry;
   const cdp = controls === 'touch' ? await page.context().newCDPSession(page) : null, contacts = new Map();
@@ -178,7 +178,7 @@ test('Goku: a cancelled real multitouch hold releases movement and jump', async 
 // Queue a real second input just before the first connection. The observer is
 // read-only; the character starts on the same ground as every new player.
 async function approachFirstConnection(page) {
-  await openGame(page); await page.clock.install(); await page.clock.pauseAt(new Date());
+  await openGame(page); await controlledClock(page);
   await page.locator('#platform-action').click();
   await page.keyboard.down('ArrowRight'); await page.keyboard.down('Space');
   for (let i = 0; i < 60 && !(await snapshot(page)).lock; i++) await page.clock.runFor(8);
@@ -225,7 +225,7 @@ test('Goku: a short earned chain survives failure, touch retry and reload', asyn
   const context = await browser.newContext({ baseURL, viewport: { width: 390, height: 844 }, hasTouch: true, reducedMotion: 'reduce' });
   const page = await context.newPage();
   try {
-    await openGame(page); await page.clock.install(); await page.clock.pauseAt(new Date());
+    await openGame(page); await controlledClock(page);
     await page.locator('#platform-action').tap();
     await page.keyboard.down('ArrowRight'); await page.keyboard.down('Space');
     for (let i = 0; i < 500; i++) {

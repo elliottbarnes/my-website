@@ -1,19 +1,12 @@
 import { openStudio } from './helpers/studio.mjs';
 import { test, expect } from '@playwright/test';
-import { runCallbacks } from './helpers/clock.mjs';
+import { controlledClock, runCallbacks } from './helpers/clock.mjs';
 
 async function command(page, name) {
   await page.locator('.scene-body').focus();
   await page.keyboard.press('/');
   await page.locator('#command-input').fill(name);
   await page.locator('#command-input').press('Enter');
-}
-
-async function controlledClock(page) {
-  await page.clock.install();
-  // install() still advances with wall time. Freeze between trusted input and
-  // observation calls so a slower CI host cannot change release/catch timing.
-  await page.clock.pauseAt(new Date());
 }
 
 async function hitTarget(locator) {

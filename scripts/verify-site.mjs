@@ -1,12 +1,13 @@
 import { createHash } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import { join, resolve } from "node:path";
+import { checkToolFile, TOOL_FILES, toolIndex } from "./tool-files.mjs";
 import { fileURLToPath } from "node:url";
 import { PUBLIC_FILES, VERSIONED_FILES, contentType, assertRegularPublicFile, inspectPublicTree } from "./public-files.mjs";
 
 import { cacheControl, createArtifact, readArtifactManifest, resourceReferences } from "./artifact.mjs";
 
-import { PROJECTS } from "../data/projects.mjs";
+import { PROJECTS, TOOLS } from "../data/projects.mjs";
 
 const origin = "https://elliottbarnes.ca";
 
@@ -39,6 +40,7 @@ export async function verifySite(directory, { sourceRoot } = {}) {
     await assertRegularPublicFile(directory, paths[file], published);
     const bytes = await readFile(join(directory, paths[file]));
     if (!bytes.length) throw new Error(`Empty public file: ${file}`);
+    if (TOOL_FILES.includes(file)) checkToolFile(file, bytes);
     if (file === "assets/dragon-ball.png") {
       const signature = Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]);
       if (bytes.length < 33 || !bytes.subarray(0, 8).equals(signature)
@@ -88,7 +90,7 @@ export async function verifySite(directory, { sourceRoot } = {}) {
     }
     let file, fragment;
     try {
-      file = decodeURIComponent(url.pathname).replace(/^\//, "") || "index.html";
+      file = toolIndex(decodeURIComponent(url.pathname).replace(/^\//, "") || "index.html");
       fragment = decodeURIComponent(url.hash.slice(1));
     } catch {
       throw new Error(`${from}: invalid encoded reference: ${raw}`);
@@ -124,6 +126,20 @@ export async function verifySite(directory, { sourceRoot } = {}) {
       }
     }
   }
+  for (const tool of TOOLS) {
+    const file = tool.id + "/index.html";
+    const markup = tags(content.get(file));
+    const csp = markup.find(tag => tag.attrs.get("http-equiv") === "Content-Security-Policy")?.attrs.get("content");
+    const rules = csp?.split("; ");
+    for (const rule of ["default-src 'none'", "script-src 'self'", "connect-src 'self'", "form-action 'none'", "base-uri 'none'", "object-src 'none'"]) {
+      if (!rules?.includes(rule)) throw new Error(file + ": missing " + rule);
+    }
+    for (const tag of markup) {
+      if (tag.attrs.has("src")) reference(tag.attrs.get("src"), file, {localOnly:true});
+      if (tag.name === "link" && tag.attrs.has("href")) reference(tag.attrs.get("href"), file, {localOnly:true});
+      if (tag.name === "a" && tag.attrs.get("href")?.startsWith(origin)) reference(tag.attrs.get("href"), file);
+    }
+  }
   const index = documents.get("index.html").parsed;
   // The homepage remains useful without JavaScript: every project has ordinary
   // demo and source links, each with an accessible name.
@@ -150,12 +166,24 @@ export async function verifySite(directory, { sourceRoot } = {}) {
   // Optional games load through literal URLs in the loader, not eager script tags.
   const incoming = new Map(VERSIONED_FILES.map(file => [paths[file], 0]));
   for (const file of PUBLIC_FILES.filter(file => /\.(?:html|css|js)$/.test(file))) {
-    for (const raw of resourceReferences(content.get(file))) {
+    // Fictional source files inside Context Press template literals are data,
+    // including their intentionally unresolved example imports.
+    const code = file === "context-press/samples.js"
+      ? content.get(file).replace(/`[^`]*`/g, "") : content.get(file);
+    const refs = resourceReferences(code);
+    // Application modules can also use bare relative filenames in script/link tags.
+    if (file.includes("/") && file.endsWith(".html")) {
+      for (const tag of tags(content.get(file))) {
+        const src = tag.name === "script" ? tag.attrs.get("src") : tag.name === "link" ? tag.attrs.get("href") : null;
+        if (src) refs.push(/^[a-z0-9-]+\.(?:js|css)$/.test(src) ? "./" + src : src);
+      }
+    }
+    for (const raw of refs) {
       if (!/^(?:\/assets\/|\/script\.js|\/styles\.css|\.\.?\/)/.test(raw)) continue;
       const url = new URL(raw, `${origin}/${paths[file]}`);
       const target = decodeURIComponent(url.pathname).slice(1);
       // Relative require calls are checked too. Non-resource strings are ignored.
-      if (!/\.(?:css|js|png|jpg|webp|svg|ttf|woff2)$/.test(target)) continue;
+      if (!/\.(?:css|js|png|jpg|webp|svg|ttf|woff2|wasm|bin)$/.test(target)) continue;
       if (raw.includes("${")) throw new Error(`${file}: dynamic resource URL is not verifiable: ${raw}`);
       reference(raw, paths[file], { localOnly: true });
       if (incoming.has(target)) incoming.set(target, incoming.get(target) + 1);

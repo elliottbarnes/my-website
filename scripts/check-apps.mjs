@@ -1,6 +1,6 @@
 // Read-only post-release check. Pages deploys independently from the homepage.
 import { readFile } from 'node:fs/promises';
-import { PROJECTS } from '../data/projects.mjs';
+import { PROJECTS, TOOLS } from '../data/projects.mjs';
 import { tags } from './verify-site.mjs';
 
 const sharedCSS = await readFile(new URL('../assets/portfolio-system.css', import.meta.url));
@@ -10,16 +10,26 @@ async function download(url) {
   return Buffer.from(await response.arrayBuffer());
 }
 
-async function check({ id, demo, source }) {
+const apps = [...TOOLS, ...PROJECTS];
+async function check(app) {
+  const { id, demo, source } = app;
+  const firebase = TOOLS.includes(app);
   const root = new URL(demo.url);
-  if (root.href !== `https://elliottbarnes.github.io/${id}/`) throw new Error('Unexpected Pages URL');
-  const elements = tags((await download(root)).toString());
+  const host = firebase ? 'elliottbarnes.ca' : 'elliottbarnes.github.io';
+  if (root.href !== `https://${host}/${id}/`) throw new Error('Unexpected demo URL');
+  const body = await download(root);
+  const elements = tags(body.toString());
   const links = elements.filter(t => t.name === 'a').map(t => t.attrs.get('href'));
   for (const href of [source, `https://elliottbarnes.ca/#${id}`]) {
     if (!links.includes(href)) throw new Error(`Missing link to ${href}`);
   }
   const canonical = elements.find(t => t.name === 'link' && t.attrs.get('rel') === 'canonical');
   if (canonical?.attrs.get('href') !== demo.url) throw new Error('Missing or incorrect canonical URL');
+  if (firebase) {
+    const bytes = await readFile(new URL(`../${id}/index.html`, import.meta.url));
+    if (!body.equals(bytes)) throw new Error('Directory URL does not match the reviewed application');
+    return;
+  }
   for (const [tag, attribute, file, bytes] of [
     ['link', 'href', 'portfolio-system.css', sharedCSS],
     ['img', 'src', 'stamp.png', await readFile(new URL(`../assets/stamps/${id}.png`, import.meta.url))],
@@ -31,9 +41,9 @@ async function check({ id, demo, source }) {
   }
 }
 
-const results = await Promise.allSettled(PROJECTS.map(check));
+const results = await Promise.allSettled(apps.map(check));
 for (const [i, result] of results.entries()) {
   const failed = result.status === 'rejected';
-  console.log(PROJECTS[i].id, failed ? result.reason.message : 'OK');
+  console.log(apps[i].id, failed ? result.reason.message : 'OK');
   if (failed) process.exitCode = 1;
 }
