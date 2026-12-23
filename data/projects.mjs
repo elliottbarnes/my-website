@@ -218,7 +218,7 @@ export const PROJECTS = Object.freeze([
 export const TOOLS = Object.freeze([
   {
     id: "emotion-detection-cnn", displayName: "Expression Lab", label: "Featured · Computer vision",
-    description: "Smile at your front camera and see the filters in my university CNN respond in real time. Video stays on your device. You can also try the seal without a camera.",
+    description: "Take seven acting cues from a puffin in St. John’s. Compare two models live on your device, then try my original university CNN on a pixel seal.",
   },
   {
     id: "daymark", displayName: "Daymark", label: "Daylight planner",

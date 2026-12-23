@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import { join, resolve } from "node:path";
-import { toolIndex } from "./tool-files.mjs";
+import { checkToolFile, TOOL_FILES, toolIndex } from "./tool-files.mjs";
 import { fileURLToPath } from "node:url";
 import { PUBLIC_FILES, VERSIONED_FILES, contentType, assertRegularPublicFile, inspectPublicTree } from "./public-files.mjs";
 
@@ -40,6 +40,7 @@ export async function verifySite(directory, { sourceRoot } = {}) {
     await assertRegularPublicFile(directory, paths[file], published);
     const bytes = await readFile(join(directory, paths[file]));
     if (!bytes.length) throw new Error(`Empty public file: ${file}`);
+    if (TOOL_FILES.includes(file)) checkToolFile(file, bytes);
     if (file === "assets/dragon-ball.png") {
       const signature = Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]);
       if (bytes.length < 33 || !bytes.subarray(0, 8).equals(signature)
@@ -182,7 +183,7 @@ export async function verifySite(directory, { sourceRoot } = {}) {
       const url = new URL(raw, `${origin}/${paths[file]}`);
       const target = decodeURIComponent(url.pathname).slice(1);
       // Relative require calls are checked too. Non-resource strings are ignored.
-      if (!/\.(?:css|js|png|jpg|webp|svg|ttf|woff2)$/.test(target)) continue;
+      if (!/\.(?:css|js|png|jpg|webp|svg|ttf|woff2|wasm|bin)$/.test(target)) continue;
       if (raw.includes("${")) throw new Error(`${file}: dynamic resource URL is not verifiable: ${raw}`);
       reference(raw, paths[file], { localOnly: true });
       if (incoming.has(target)) incoming.set(target, incoming.get(target) + 1);

@@ -1,9 +1,10 @@
+import { readFileSync } from 'node:fs';
 import { test, expect } from '@playwright/test';
 
 // This runs before the app module. Never call through to a browser's real media
-// devices, grant permissions, read a photo, or record a stream.
+// devices, grant permissions or record a stream. The only input is a cartoon.
 function mockCamera(mode) {
-  const camera = window.testCamera = { calls: [], tracks: [], bright: false };
+  const camera = window.testCamera = { calls: [], tracks: [], avatar: null };
   function stream() {
     const canvas = document.createElement('canvas');
     if (!canvas.captureStream) {
@@ -12,18 +13,18 @@ function mockCamera(mode) {
       camera.tracks.push(track);
       return { getTracks: () => [track] };
     }
-    canvas.width = canvas.height = 192;
+    canvas.width = canvas.height = 320;
     const ctx = canvas.getContext('2d');
     const source = canvas.captureStream(12);
     camera.tracks.push(...source.getTracks());
     let tick = 0;
     const paint = () => {
-      // The model's centre crop sees a black or white square. A moving border
-      // outside the crop keeps video frames flowing even on a static test card.
-      ctx.fillStyle = camera.bright ? 'white' : 'black';
-      ctx.fillRect(0, 0, 192, 192);
-      ctx.fillStyle = 'teal';
-      ctx.fillRect(tick++ % 180, 0, 12, 8);
+      ctx.fillStyle = 'black';
+      ctx.fillRect(0, 0, 320, 320);
+      if (camera.avatar) ctx.drawImage(camera.avatar, 0, 0, 320, 320);
+      // Keep the canvas producing frames even with a still input.
+      ctx.fillStyle = '#111';
+      ctx.fillRect(tick++ % 320, 0, 1, 1);
     };
     paint();
     const timer = setInterval(() => {
@@ -72,7 +73,7 @@ async function openLab({ page, context, baseURL }, mode) {
   await expect(page.locator('#hval')).toHaveText('73.1%');
   await expect(page.locator('#bars button')).toHaveCount(41);
   await expect(status).toHaveAttribute('role', 'status');
-  await expect(start).toBeEnabled();
+  await expect(start).toBeEnabled({ timeout: 15000 });
   await expect(video).toHaveJSProperty('srcObject', null);
   expect(await page.evaluate(() => window.testCamera.calls)).toEqual([]);
   loaded = true;
@@ -107,6 +108,7 @@ async function requireCapture(page, browserName) {
 }
 
 test('live preview is mirrored, scores local frames and releases the camera on Stop', async ({ page, context, baseURL, browserName }) => {
+  test.setTimeout(60000);
   await requireCapture(page, browserName);
   const { stop, video, assertOff } = await openLab({ page, context, baseURL }, 'live');
   await expect(page.locator('#state')).toContainText('Live', { timeout: 10000 });
@@ -117,13 +119,37 @@ test('live preview is mirrored, scores local frames and releases the camera on S
       v.srcObject.getAudioTracks().length === 0 && matrix.a < 0 && matrix.d > 0;
   })).toBe(true);
 
-  // Black and white are independent checkpoint fixtures. Allow for minor
-  // differences in video colour conversion between browser engines.
-  const scores = () => page.evaluate(() =>
-    ['hval', 'nval'].map(id => Math.round(parseFloat(document.getElementById(id).textContent))));
-  await expect.poll(scores).toEqual([39, 61]);
-  await page.evaluate(() => { window.testCamera.bright = true; });
-  await expect.poll(scores, { timeout: 10000 }).toEqual([61, 39]);
+  const message = page.locator('#studio-message');
+  const meters = page.locator('#channels meter');
+  const values = () => meters.evaluateAll(items => items.map(meter => meter.value));
+  const blank = async () => {
+    await expect(message).toContainText(/no face/i, { timeout: 10000 });
+    await expect.poll(values).toEqual(Array(7).fill(0));
+  };
+  await blank();
+
+  // Pass the licensed cartoon directly to the decoder. No fixture URL or
+  // fetch, no model stub and no assertions about the avatar's actual mood.
+  const png = readFileSync(new URL('./fixtures/virtual-joy.png', import.meta.url));
+  await page.evaluate(async base64 => {
+    const bytes = Uint8Array.from(atob(base64), c => c.charCodeAt(0));
+    window.testCamera.avatar = await createImageBitmap(new Blob([bytes], { type: 'image/png' }));
+  }, png.toString('base64'));
+  await expect(message).toContainText(/\b(Happy|Neutral|Angry|Disgust|Fearful|Sad|Surprised)\b/i, { timeout: 10000 });
+  await expect(meters).toHaveCount(7);
+  await expect.poll(async () => (await values()).reduce((sum, v) => sum + v, 0)).toBeCloseTo(1, 2);
+
+  await expect(page.locator('#tally')).toContainText('1 / 7', {timeout:10000})
+  const compare = page.locator('#compare-head')
+  await compare.click()
+  await expect(compare).toHaveAttribute('aria-pressed','true')
+  await expect(page.locator('#channels strong').first()).toContainText('→')
+  await expect.poll(async () => (await values()).reduce((sum, v) => sum + v, 0)).toBeCloseTo(1, 2)
+  await page.evaluate(() => {
+    window.testCamera.avatar.close();
+    window.testCamera.avatar = null;
+  });
+  await blank();
   await stop.click();
   await assertOff(1);
 });

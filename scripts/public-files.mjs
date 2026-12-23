@@ -22,6 +22,7 @@ export const VERSIONED_FILES = Object.freeze(PUBLIC_FILES.filter((file) => /\.(?
 
 export const CONTENT_TYPES = Object.freeze({
   ".bin": "application/octet-stream",
+  ".wasm": "application/wasm",
   ".json": "application/json; charset=utf-8",
   ".css": "text/css; charset=utf-8",
   ".html": "text/html; charset=utf-8",

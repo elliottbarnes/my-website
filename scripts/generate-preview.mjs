@@ -34,7 +34,7 @@ function mount() {
     128: [255, 143, 146], 146: [83, 196, 188], 187: [162, 242, 210],
     216: [230, 255, 209], 232: [255, 244, 211], 255: [255, 252, 232]
   };
-  let flipped = false;
+  let flipped = false, smile, timer, visible = false;
 
   function paint(smile) {
     const pixels = portrait(smile, 0);
@@ -45,6 +45,10 @@ function mount() {
       frame.data.set(color, i * 4);
       frame.data[i * 4 + 3] = 255;
     }
+    still();
+  }
+
+  function still() {
     ctx.putImageData(frame, 0, 0);
     // A few coloured ripples and glints only decorate the preview.
     ctx.fillStyle = '#89ffe7';
@@ -65,10 +69,48 @@ function mount() {
     }
   }
 
-  function update() {
+  // Five splash cels. Each horizontal run is reflected at the other cheek.
+  const spray = [
+    [[1,41,7],[4,40,2],[6,42,4]],
+    [[2,37,2],[3,38,2],[4,39,2],[5,40,4],[8,41,3],[1,43,4]],
+    [[1,34,2],[2,35,1],[6,37,2],[4,39,1],[7,40,2],[9,42,5],[2,44,4]],
+    [[1,36,1],[5,34,1],[7,38,2],[2,41,3],[11,43,6],[7,45,3]],
+    [[3,39,1],[6,42,3],[14,44,6],[10,46,2]]
+  ];
+  const motion = matchMedia('(prefers-reduced-motion: reduce)');
+  function halt() {
+    clearTimeout(timer);
+    if (timer) still();
+    timer = 0;
+  }
+  function splash(i) {
+    halt();
+    if (!visible || motion.matches || document.hidden || i === spray.length) return;
+    const r = [0,1,2,1,0][i];
+    for (const side of [0,1]) {
+      for (const [x,y,n] of spray[i]) {
+        ctx.fillStyle = y < 42 ? '#edfff5' : '#70f4d9';
+        ctx.fillRect(side ? 48-x-n : x,y,n,1);
+      }
+      ctx.fillStyle = '#ffcd59';
+      const x = side ? 37 : 5, y = side ? 6 : 12;
+      ctx.fillRect(x-r,y,2*r+1,1);
+      ctx.fillRect(x,y-r,1,2*r+1);
+    }
+    timer = setTimeout(() => splash(i+1), 92);
+  }
+  if ('IntersectionObserver' in window) new IntersectionObserver(entries => {
+    visible = entries[entries.length - 1].isIntersecting;
+    if (!visible) halt();
+  }).observe(sample);
+  document.addEventListener('visibilitychange', halt);
+  motion.addEventListener?.('change', halt);
+
+  function update(event) {
     const index = Math.round((Number(dial.value) + 100) / 5);
     if (index < 0 || index >= scores.length || !Number.isInteger(index)) return;
-    const smile = index * 5 - 100;
+    halt();
+    smile = index * 5 - 100;
     const score = scores[index], happy = score >= 0.5;
     const label = (happy ? 'Happy ' : 'Neutral ') + Math.round(100 * (happy ? score : 1 - score)) + '%';
     const hint = smile === 100 ? 'You found the stars!' :
@@ -76,6 +118,7 @@ function mount() {
       flipped ? 'Back to happy. Try 100.' : 'Go lower. Can you flip it?';
     if (!happy) flipped = true;
     if (ctx) paint(smile);
+    if (event && ctx) splash(0);
     const link = document.querySelector('.play-lab');
     if (link) link.hash = 'smile=' + smile;
     readout.textContent = label;
