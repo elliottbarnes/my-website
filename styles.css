@@ -561,8 +561,8 @@ html:not([data-view=workspace]) .entrance-intro{min-height:76px}
 @media(max-width:375px){.entrance-intro h1{max-width:7ch;font-size:31px}.entrance-intro p{clear:both}}
 html[data-theme=blackmoney]:not([data-view=workspace]) .enter-link{border-radius:30px;background:#b2ffac;box-shadow:0 4px #429b79;border:0}
 @media(prefers-reduced-motion:no-preference){
- @view-transition{navigation:auto}
- .admit canvas{view-transition-name:studio-ticket}
+ @keyframes stamp{0%{transform:translate(-7px,-14px) rotate(-8deg) scale(1.06)}70%{transform:translateY(3px) rotate(3deg) scale(.95)}}
+ html[data-motion=running] .admit:has(canvas:not([hidden])){animation:stamp .3s steps(5,end)}
 }
 @media(max-width:610px){
  .admit{padding:8px;font-size:9px}

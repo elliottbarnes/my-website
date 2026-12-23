@@ -112,6 +112,9 @@ test('the Cape Spear dial updates the local sunset and bearing across seasons', 
 });
 
 test('Studio ticket carries the edited bitmap in the fragment and decodes the same bytes', async ({ page }) => {
+  const errors = [];
+  page.on('pageerror', error => errors.push(error.message));
+  await page.emulateMedia({reducedMotion:'no-preference'});
   await page.goto('/');
   await page.locator('.press-controls button').filter({hasText:'Rocket'}).click();
   await page.locator('.pixel-grid button').first().press('Space');
@@ -135,6 +138,9 @@ test('Studio ticket carries the edited bitmap in the fragment and decodes the sa
   await expect(page.locator('#decode')).toHaveText('Row 2 · 00000111 = 0x07');
   await page.locator('[data-enter]').click();
   await expect(page.locator('#architecture-lab')).toBeVisible();
+  await page.locator('.wordmark').click();
+  await expect(page.locator('#dial')).toBeVisible();
+  expect(errors).toEqual([]);
   await openStudio(page, '#print-xyz');
   await key.click();
   await expect(page.locator('#decode')).toHaveText('Row 1 · 10000001 = 0x81');

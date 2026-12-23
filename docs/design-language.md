@@ -8,7 +8,7 @@ The opening scene is a St. John’s night print. A dark plum sky frames the hand
 
 The three homepage instruments share a thick housing, a dark screen and one immediate gesture. Frame the seal in apricot, the Cape Spear almanac in cherry red and Pixel Press in mint. Use italic Georgia for the wordmarks, labels stamped in monospace and a lime key for the primary action.
 
-The last drawing becomes the stub on an after-hours ticket. Interactive Studio continues the plum sky, coral shadow and warm lettering around the source editor. Decode reveals one row per tap. A shared view transition carries the stamp across in supporting browsers with motion enabled. Keep the navigation a normal link so it also works without motion, scripts or saved state.
+The last drawing becomes the stub on an after-hours ticket. Interactive Studio continues the plum sky, coral shadow and warm lettering around the source editor. Decode reveals one row per tap. The ticket straightens as you board. When motion is enabled, the stub lands beside the same heading in five short steps. Keep the navigation a normal link so it also works without motion, scripts or saved state.
 
 A stroke starts with the opposite value of the first cell. Following the pointer sets every crossed cell to that value. Clear, a preset, or one stroke each take one Undo. Arrow keys move through the grid and Space flips the current cell. Without scripts the drawing becomes a static print and the editing controls stay hidden.
 

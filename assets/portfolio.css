@@ -355,8 +355,8 @@ h2 { font-size: clamp(2.05rem,4vw,3.45rem); }
 .stub::after {top:auto;bottom:-1.1rem}
 .stub canvas,.stub img {width:60%;height:auto;image-rendering:pixelated}
 @media(prefers-reduced-motion:no-preference) {
-  @view-transition {navigation:auto}
-  .stub canvas {view-transition-name:studio-ticket}
+  .ticket {transition:transform .18s steps(4,end)}
+  .ticket:has(.play-lab:hover,.play-lab:focus-visible) {transform:rotate(-1deg) translateY(-4px)}
 }
 @media(max-width:760px) {
   .chapter {grid-template-columns:minmax(0,1fr);gap:2rem;padding-inline:0}
