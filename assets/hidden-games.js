@@ -19,8 +19,8 @@
     },
     orbit: {
       title: 'Aurora X', genre: 'Shooter', art: '/assets/orbit.webp', engine: 'HarbourOrbit',
-      action: 'Reflect', goal: 'Clear three waves and take down the mothership.',
-      tip: 'Auto-fire is on. Tap Reflect just before impact when the mint arc is lit.',
+      action: 'Reflect', goal: 'Beat three waves and the mothership.',
+      tip: 'Auto-fire is on. Mint arc lit? Tap Reflect just before impact.',
     },
   };
   const dialog = document.getElementById('arcade-dialog');
