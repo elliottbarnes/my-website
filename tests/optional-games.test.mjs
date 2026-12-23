@@ -14,81 +14,144 @@ function harness() {
     closest() { return null; } showModal() { this.open = true; } close() { this.open = false; this.fire('close'); }
     remove() { this.removed = true; } focus() { focus = this; }
   }
-  const footer = new Element(), root = new Element();
+  const footer = new Element(), root = new Element(), arcade = new Element('dialog');
+  nodes.set('arcade-dialog', arcade);
   const document = { documentElement: root, activeElement: footer, body: new Element(), head: new Element(), createElement: tag => new Element(tag), getElementById: id => nodes.get(id), querySelector: () => footer, querySelectorAll: () => [] };
   const window = new Element(); window.dispatchEvent = () => {};
   vm.runInNewContext(source, { document, window, CustomEvent: class {}, console });
   const loading = nodes.get('game-loading-dialog');
-  return { window, document, root, pending, loading, footer, nodes, Element, focus: () => focus };
+  return { window, document, root, pending, loading, footer, arcade, focus: () => focus };
 }
-const flush = async () => { await Promise.resolve(); await Promise.resolve(); await Promise.resolve(); };
-test('optional games make zero initial requests and load only the selected cartridge, in dependency order', async () => {
-  const h = harness(); assert.equal(h.pending.length, 0);
-  const opening = h.window.PortfolioGames.open('breaker', h.footer);
-  assert.equal(h.pending.length, 1); assert.equal(h.pending[0].href, '/assets/arcade.css');
-  h.pending[0].onload(); await flush(); assert.equal(h.pending[1].src, '/assets/brick-breaker.js');
-  h.pending[1].onload(); await flush(); assert.equal(h.pending[2].src, '/assets/training-chamber.js');
-  let trigger; h.window.PortfolioTraining = { open(value) { trigger = value; } };
-  h.pending[2].onload(); assert.equal(await opening, true); assert.equal(trigger, h.footer); assert.equal(h.loading.open, false);
+async function load(h, index, expected) {
+  // Let cached dependencies settle before inspecting the next request.
+  await new Promise(resolve => setImmediate(resolve));
+  assert.equal(h.pending.length, index + 1, 'dependencies must load in sequence');
+  const request = h.pending[index];
+  assert.equal(request.href || request.src, expected);
+  request.onload();
+  await new Promise(resolve => setImmediate(resolve));
+}
+function observe(h) {
+  const calls = [];
+  h.window.PortfolioArcade = { open(mode, trigger) { calls.push({ mode, trigger }); h.arcade.showModal(); } };
+  return calls;
+}
+
+test('the shelf makes no initial requests and opens without fetching a cartridge', async () => {
+  const h = harness();
+  assert.equal(h.pending.length, 0);
+  const opening = h.window.PortfolioGames.open('choose', h.footer);
+  await load(h, 0, '/assets/arcade.css');
+  const calls = observe(h);
+  await load(h, 1, '/assets/hidden-games.js');
+  assert.equal(await opening, true);
+  assert.equal(h.pending.length, 2);
+  assert.deepEqual(calls, [{ mode: 'choose', trigger: h.footer }]);
+  assert.equal(h.loading.open, false);
 });
-test('slow cartridge switches close the current game immediately and cancellation stops the remaining dependency chain', async () => {
-  const h = harness(), existing = new h.Element(); existing.open = true; h.nodes.set('platformer-dialog', existing);
-  const opening = h.window.PortfolioGames.open('goku', h.footer);
-  assert.equal(existing.open, false); assert.equal(h.loading.open, true);
-  h.pending[0].onload(); await flush(); assert.equal(h.pending[1].src, '/assets/goku-story.js');
-  h.loading.fire('cancel'); assert.equal(h.loading.open, false); assert.equal(h.focus(), h.footer);
-  h.pending[1].onload(); assert.equal(await opening, false); assert.equal(h.pending.length, 2);
-});
-test('each generation loads its own stylesheet before its game and caches successful loads', async () => {
-  for (const [mode, css, js, api] of [
-    ['piccolo', '/assets/piccolo.css', '/assets/piccolo-lookout.js', 'PortfolioPiccolo'],
-    ['platformer', '/assets/goku-platformer.css', '/assets/goku-platformer.js', 'PortfolioPlatformer'],
-  ]) {
-    const h = harness(); const opening = h.window.PortfolioGames.open(mode, h.footer);
-    h.pending[0].onload(); await flush();
-    assert.equal(h.pending.length, 2); assert.equal(h.pending[1].href, css);
-    h.pending[1].onload(); await flush();
-    assert.equal(h.pending.length, 3); assert.equal(h.pending[2].src, js);
-    let opened = 0; h.window[api] = { open(trigger) { assert.equal(trigger, h.footer); opened++; } };
-    h.pending[2].onload(); assert.equal(await opening, true);
+
+test('a direct launch loads the shared shell first and caches only games that were opened', async () => {
+  const h = harness();
+  let opening = h.window.PortfolioGames.open('wake', h.footer);
+  await load(h, 0, '/assets/arcade.css');
+  const calls = observe(h);
+  await load(h, 1, '/assets/hidden-games.js');
+  assert.equal(calls.length, 0);
+  for (const [i, mode] of ['wake', 'puffin', 'orbit', 'sonar'].entries()) {
+    if (i) opening = h.window.PortfolioGames.open(mode, h.footer);
+    await load(h, i + 2, '/assets/' + mode + '.js');
+    assert.equal(await opening, true);
     assert.equal(await h.window.PortfolioGames.open(mode, h.footer), true);
-    assert.equal(h.pending.length, 3); assert.equal(opened, 2);
+    assert.equal(h.pending.length, i + 3);
+    assert.deepEqual(calls.splice(0), [{ mode, trigger: h.footer }, { mode, trigger: h.footer }]);
+    assert.equal(h.loading.open, false);
   }
 });
-test('a failed game stylesheet can be retried without fetching its script early', async () => {
-  const h = harness(); const first = h.window.PortfolioGames.open('piccolo').catch(error => error);
-  h.pending[0].onload(); await flush(); h.pending[1].onerror();
-  assert.match((await first).message, /styles could not load/);
-  assert.equal(h.pending[1].removed, true); assert.equal(h.pending.length, 2);
-  const second = h.window.PortfolioGames.open('piccolo'); await flush();
-  assert.equal(h.pending[2].href, '/assets/piccolo.css'); h.pending[2].onload(); await flush();
-  assert.equal(h.pending[3].src, '/assets/piccolo-lookout.js');
-  h.window.PortfolioPiccolo = { open() {} }; h.pending[3].onload(); assert.equal(await second, true);
+
+test('switches close the current game immediately and cancellation stops the remaining dependency chain', async () => {
+  const h = harness();
+  h.arcade.showModal();
+  const opening = h.window.PortfolioGames.open('orbit', h.footer);
+  assert.equal(h.arcade.open, false); assert.equal(h.loading.open, true);
+  await load(h, 0, '/assets/arcade.css');
+  h.loading.fire('cancel'); assert.equal(h.loading.open, false); assert.equal(h.focus(), h.footer);
+  await load(h, 1, '/assets/hidden-games.js');
+  assert.equal(await opening, false); assert.equal(h.pending.length, 2);
 });
-test('a failed script can be retried and does not leave a rejected load cached', async () => {
-  const h = harness(); const first = h.window.PortfolioGames.open('piccolo').catch(error => error);
-  h.pending[0].onload(); await flush(); h.pending[1].onload(); await flush(); h.pending[2].onerror();
-  assert.match((await first).message, /could not load/);
+
+test('a failed stylesheet can be retried without fetching scripts early', async () => {
+  const h = harness(), first = h.window.PortfolioGames.open('sonar');
+  h.pending[0].onerror();
+  await assert.rejects(first, /styles could not load/);
+  assert.equal(h.pending[0].removed, true); assert.equal(h.pending.length, 1);
+  const second = h.window.PortfolioGames.open('sonar');
+  await load(h, 1, '/assets/arcade.css');
+  observe(h);
+  await load(h, 2, '/assets/hidden-games.js');
+  await load(h, 3, '/assets/sonar.js');
+  assert.equal(await second, true);
+});
+
+test('a failed cartridge can be retried without fetching the shell again', async () => {
+  const h = harness(), first = h.window.PortfolioGames.open('puffin');
+  await load(h, 0, '/assets/arcade.css');
+  const calls = observe(h);
+  await load(h, 1, '/assets/hidden-games.js');
+  h.pending[2].onerror();
+  await assert.rejects(first, /could not load/);
+  assert.equal(calls.length, 0);
   assert.equal(h.loading.querySelector('[data-game-retry]').hidden, false);
   assert.equal(h.pending[2].removed, true);
-  const second = h.window.PortfolioGames.open('piccolo'); await flush(); await flush();
-  assert.equal(h.pending.length, 4); assert.equal(h.pending[3].src, '/assets/piccolo-lookout.js');
-  h.window.PortfolioPiccolo = { open() {} }; h.pending[3].onload(); assert.equal(await second, true);
+  const second = h.window.PortfolioGames.open('puffin');
+  await load(h, 3, '/assets/puffin.js');
+  assert.equal(await second, true);
+  assert.deepEqual(calls, [{ mode: 'puffin', trigger: h.footer }]);
 });
-test('cancelling while a game stylesheet loads prevents its script from starting', async () => {
-  const h = harness(); const opening = h.window.PortfolioGames.open('platformer');
-  h.pending[0].onload(); await flush(); assert.equal(h.pending[1].href, '/assets/goku-platformer.css');
-  h.loading.fire('cancel'); h.pending[1].onload();
-  assert.equal(await opening, false); assert.equal(h.pending.length, 2); assert.equal(h.focus(), h.footer);
+
+test('cancelling while the stylesheet loads prevents the shell from starting', async () => {
+  const h = harness(), opening = h.window.PortfolioGames.open('wake');
+  h.loading.fire('cancel');
+  await load(h, 0, '/assets/arcade.css');
+  assert.equal(await opening, false);
+  assert.equal(h.pending.length, 1);
+  assert.equal(h.focus(), h.footer);
 });
-test('removed Block Blast route is not loadable', async () => {
-  const h = harness(); await assert.rejects(h.window.PortfolioGames.open('blocks'), /Unknown arcade cartridge/);
+
+test('unknown or retired cartridge IDs cannot load a script directly', async () => {
+  const h = harness();
+  for (const id of ['blocks', 'breaker', 'goku', 'piccolo', 'ki', 'radar', 'platformer']) {
+    await assert.rejects(h.window.PortfolioGames.open(id), /Unknown arcade cartridge/);
+  }
   assert.equal(h.pending.length, 0);
 });
-test('newer request wins a shared in-flight load and never opens the superseded cartridge', async () => {
-  const h = harness(); let firstOpened = false, secondOpened = false;
-  const first = h.window.PortfolioGames.open('ki'), second = h.window.PortfolioGames.open('radar');
-  assert.equal(h.pending.length, 1); h.pending[0].onload(); await flush();
-  assert.equal(h.pending.length, 2); h.window.PortfolioArcade = { open(mode) { if (mode === 'ki') firstOpened = true; if (mode === 'radar') secondOpened = true; } };
-  h.pending[1].onload(); assert.equal(await first, false); assert.equal(await second, true); assert.equal(firstOpened, false); assert.equal(secondOpened, true);
+
+test('the newer request wins a shared in-flight load and skips the superseded cartridge', async () => {
+  const h = harness();
+  const first = h.window.PortfolioGames.open('wake'), second = h.window.PortfolioGames.open('orbit');
+  await load(h, 0, '/assets/arcade.css');
+  const calls = observe(h);
+  await load(h, 1, '/assets/hidden-games.js');
+  await load(h, 2, '/assets/orbit.js');
+  assert.equal(await first, false); assert.equal(await second, true);
+  assert.deepEqual(calls, [{ mode: 'orbit', trigger: h.footer }]);
+});
+
+test('leaving Studio cancels pending games or closes the open arcade and resumes the page', async () => {
+  const h = harness();
+  const first = h.window.PortfolioGames.open('sonar');
+  await load(h, 0, '/assets/arcade.css');
+  const calls = observe(h);
+  await load(h, 1, '/assets/hidden-games.js');
+  h.window.fire('portfolio:view');
+  await load(h, 2, '/assets/sonar.js');
+  assert.equal(await first, false);
+  assert.equal(calls.length, 0);
+  assert.equal(h.root.dataset.training, undefined);
+  assert.equal(await h.window.PortfolioGames.open('choose'), true);
+  assert.equal(h.arcade.open, true);
+  assert.equal(h.root.dataset.training, 'open');
+  h.window.fire('portfolio:view');
+  assert.equal(h.arcade.open, false);
+  assert.equal(h.root.dataset.training, undefined);
+  assert.equal(h.focus(), h.footer);
 });

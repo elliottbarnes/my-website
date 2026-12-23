@@ -19,8 +19,14 @@
   let navigationRevision = 0;
   let dialogOpener;
   let restoreDialogFocus = true;
-  const gameCommands = new Map(Object.entries({ arcade: "choose", piccolo: "piccolo", platformer: "platformer", goku: "goku",
-    kamehameha: "breaker", training: "breaker", breaker: "breaker", ki: "ki", charge: "ki", radar: "radar", hunt: "radar" }));
+  const gameCommands = new Map(Object.entries({
+    arcade: "choose", wake: "wake", puffin: "puffin", sonar: "sonar", orbit: "orbit", platformer: "puffin",
+    "wake 64": "wake", "puffin peak": "puffin", "deep signal": "sonar", "aurora x": "orbit",
+  }));
+  // Old shortcuts now take returning players to the new library.
+  for (const alias of ["piccolo", "goku", "kamehameha", "training", "breaker", "ki", "charge", "radar", "hunt"]) {
+    gameCommands.set(alias, "choose");
+  }
   const aliases = { whoami: "about", links: "connect", projects: featuredRoute };
   for (const [id, panel] of panels) {
     for (const alias of (panel.dataset.projectAliases || "").split(" ").filter(Boolean)) aliases[alias] = id;
@@ -32,10 +38,11 @@
     motion: "motion animation pause resume",
     ecdsa: "ecdsa elliptic curve signature signing cryptography verification",
     help: "help commands shortcuts keyboard",
-    goku: "goku dragon ball adventure story episode",
-    arcade: "arcade games play training",
-    piccolo: "piccolo lookout handheld training target aim",
-    platformer: "platformer goku jump run",
+    arcade: "arcade games play training harbour",
+    wake: "wake 64 racing boat race",
+    puffin: "puffin peak platformer jump fly",
+    sonar: "deep signal sonar submarine adventure dive",
+    orbit: "aurora x orbit space shooter",
   };
   const normalizeCommand = value => String(value).trim().toLowerCase().replace(/^[:/]\s*/, "").replace(/\s+/g, " ");
   const searchWords = value => normalizeCommand(value).replace(/[^a-z0-9]+/g, " ").trim();
@@ -204,12 +211,13 @@
   function readTicket() {
     const paper = document.getElementById("ticket-print");
     if (!paper) return;
-    const match = /^#print-([a-f0-9]{16})$/i.exec(window.location.hash);
+    const match = /^#(?:print|arcade)-([a-f0-9]{16})$/i.exec(window.location.hash);
     const hex = match ? match[1] : (ticket || "81c3ffffbde77e3c");
     if (ticket === hex) return;
     const ink = paper.getContext("2d");
     if (!ink) return;
     ticket = hex;
+    paper.dataset.print = hex;
     const rows = hex.match(/../g).map(pair => parseInt(pair, 16));
     const hint = document.getElementById("decode");
     const key = paper.parentElement.querySelector("button");
@@ -398,7 +406,7 @@
       say(`Animation ${motion === "paused" ? "paused" : "running"}.`);
     } else if (command === "help" || command === "?") {
       if (help) help.hidden = !help.hidden;
-      say(`Commands: projects, ${routes.join(", ")}, home, theme, light, dark, motion, ecdsa, arcade, piccolo, platformer, goku, help. Use arrow keys on the wheel or j/k to browse sections; Home/End select its first/last item. Escape returns home.`);
+      say(`Commands: projects, ${routes.join(", ")}, home, theme, light, dark, motion, ecdsa, arcade, wake, puffin, sonar, orbit, help. Use arrow keys on the wheel or j/k to browse sections; Home/End select its first/last item. Escape returns home.`);
     } else {
       say(command ? "Unknown command. Type help to see the available commands." : "Enter a command, such as about or theme.");
     }
@@ -546,5 +554,6 @@
 
   updatePreferences();
   renderRoute(routeFromHash());
+  if (/^#arcade(?:-[0-9a-f]{16})?$/i.test(window.location.hash)) window.PortfolioGames?.run("choose", document.querySelector(".studio-arcade"));
   root.dataset.enhanced = "true";
 })();

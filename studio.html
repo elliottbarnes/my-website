@@ -88,7 +88,8 @@
           </div>
           <p class="entrance-hint visually-hidden">Press Enter to explore projects. Use the theme button to select a colour scheme.</p>
           <div class="entrance-footer">
-            <a class="context-link" href="https://elliottbarnes.ca/context-press/">Context Press ↗</a>
+            <div class="studio-extras"><a class="context-link" href="https://elliottbarnes.ca/context-press/">Context Press ↗</a>
+              <button id="arcade" class="studio-arcade" data-arcade-open="choose" type="button">Arcade</button></div>
             <div class="entrance-controls"><button type="button" data-motion-toggle aria-label="Pause animation">:pause</button><button type="button" data-theme-toggle aria-label="Change theme">:theme</button><!-- projects:featured -->
 <a class="enter-link" data-enter href="#architecture-lab">explore projects <span aria-hidden="true">↵</span></a>
 <!-- /projects:featured --></div>
@@ -217,67 +218,48 @@ output color * (0.35 + 0.65 * glow);</code></pre></div>
         </section>
       </main>
       <p class="visually-hidden" data-radar-feedback role="status" aria-live="polite" aria-atomic="true"></p>
-      <footer class="colophon"><button class="training-trigger" type="button" data-game-trigger data-arcade-open="choose" aria-label="Open Capsule Arcade" title="capsule arcade"><img src="/assets/dragon-ball-7.webp" width="128" height="128" alt="" loading="lazy" decoding="async"></button><p>© <span data-current-year>2026</span> elliott</p><p>Icon: <a href="https://www.iconarchive.com/show/dragon-ballz-icons-by-musett/Dragon-Ball-icon.html">Musett</a> / <a href="https://creativecommons.org/licenses/by-nc-nd/4.0/">CC BY-NC-ND</a></p></footer>
+      <footer class="colophon"><button class="training-trigger" type="button" data-game-trigger data-arcade-open="choose" aria-label="Open Harbour Arcade" title="Harbour Arcade"><img src="/assets/dragon-ball-7.webp" width="128" height="128" alt="" loading="lazy" decoding="async"></button><p>© <span data-current-year>2026</span> elliott</p><p>Icon: <a href="https://www.iconarchive.com/show/dragon-ballz-icons-by-musett/Dragon-Ball-icon.html">Musett</a> / <a href="https://creativecommons.org/licenses/by-nc-nd/4.0/">CC BY-NC-ND</a></p></footer>
     </div>
     <dialog id="command-dialog" aria-labelledby="command-title"><div class="dialog-heading"><h2 id="command-title">command</h2><button type="button" data-command-close aria-label="esc — Close command menu">esc</button></div><form id="command-form"><label for="command-input">find a project or run a command</label><div class="command-input-row"><span aria-hidden="true">:</span><input id="command-input" type="text" autocomplete="off" spellcheck="false" placeholder="compiler, regex, theme…"><button type="submit">run ↵</button></div></form><div class="command-options"><button type="button" data-command="about">whoami</button><!-- projects:commands -->
 <button type="button" data-command="architecture-lab">architecture lab</button><button type="button" data-command="glassbox">glassbox</button><button type="button" data-command="pixel-language">pixel language</button><button type="button" data-command="automata-lab">automata lab</button><button type="button" data-command="ellmiott">ellmiott</button><button type="button" data-command="batchline">batchline</button><button type="button" data-command="evaldeck">evaldeck</button>
-<!-- /projects:commands --><button type="button" data-command="connect">links</button><button type="button" data-command="theme">theme</button><button type="button" data-command="motion">motion</button><button type="button" data-command="ecdsa">ecdsa</button><button type="button" data-command="arcade">arcade</button><button type="button" data-command="piccolo">piccolo</button><button type="button" data-command="platformer">platformer</button><button type="button" data-command="goku">goku</button><button type="button" data-command="help">help</button></div><p id="command-feedback" role="status">A small set of shortcuts. Try “help”.</p></dialog>
-    <dialog id="training-dialog" aria-labelledby="training-title">
-      <div class="training-heading"><img src="/assets/memoji-saiyan.webp" width="512" height="512" alt="" loading="lazy" decoding="async" aria-hidden="true"><h2 id="training-title">brick breaker</h2><button type="button" data-training-close aria-label="esc · close training chamber">esc</button></div>
-      <div class="training-hud"><span>power <strong id="training-score">0</strong></span><span>arena <strong id="training-wave">1 / 3</strong></span><span>chain <strong id="training-chain">×1</strong></span><span>lives <strong id="training-lives">3</strong></span></div>
-      <div class="training-stage"><canvas id="training-canvas" width="360" height="480" tabindex="0" aria-label="Dragon Ball brick breaker" aria-describedby="training-instructions training-status"></canvas></div>
-      <p id="training-status" role="status" aria-live="polite">ready to train</p>
-      <div class="training-controls"><button id="training-action" type="button">launch ki ↗</button><button id="training-pause" type="button">pause</button></div>
-      <nav class="arcade-links" aria-label="Hidden games"><button type="button" data-arcade-open="choose">← choose a game</button></nav>
-      <p id="training-instructions">drag or ← → to aim · Space / pulse just before a return · chain perfects for ×5 · best runs stay on this device · esc to leave</p>
-    </dialog>
+<!-- /projects:commands --><button type="button" data-command="connect">links</button><button type="button" data-command="theme">theme</button><button type="button" data-command="motion">motion</button><button type="button" data-command="ecdsa">ecdsa</button><button type="button" data-command="arcade">arcade</button><button type="button" data-command="wake">Wake 64</button><button type="button" data-command="puffin">Puffin Peak</button><button type="button" data-command="sonar">Deep Signal</button><button type="button" data-command="orbit">Aurora X</button><button type="button" data-command="help">help</button></div><p id="command-feedback" role="status">A small set of shortcuts. Try “help”.</p></dialog>
     <dialog id="arcade-dialog" aria-labelledby="arcade-title">
-      <div class="arcade-heading"><span class="arcade-eyebrow">CAPSULE / GAME SHELF</span><button id="arcade-close" type="button" aria-label="esc · close hidden arcade">esc</button></div>
-      <h2 id="arcade-title">ki control</h2>
-      <section id="arcade-picker" aria-label="Choose a training game" hidden>
-        <div class="arcade-panorama" aria-hidden="true"></div>
-        <p class="arcade-picker-intro">Three games to get good at. Pick your kind of challenge.</p>
-        <div class="arcade-choice-grid" role="group" aria-label="Main games">
-          <button id="game-pick-piccolo" class="game-choice" data-game="piccolo" type="button"><span class="cartridge-art cartridge-piccolo" aria-hidden="true"></span><span><span class="cartridge-generation">aim + explore</span><strong>Piccolo’s Lookout</strong><small>Read the room. Line up a brilliant beam.</small></span><span class="cartridge-arrow" aria-hidden="true">→</span></button>
-          <button id="game-pick-platformer" class="game-choice" data-game="platformer" type="button"><span class="cartridge-art cartridge-platformer" aria-hidden="true"></span><span><span class="cartridge-generation">jump + chain</span><strong>Goku Ki Rush</strong><small>Catch the next ring. Make the sky your route.</small></span><span class="cartridge-arrow" aria-hidden="true">→</span></button>
-          <button id="game-pick-breaker" class="game-choice" data-game="breaker" type="button"><span class="cartridge-art cartridge-breaker" aria-hidden="true"></span><span><span class="cartridge-generation">aim + rebound</span><strong>Brick Breaker</strong><small>Perfect the return. Light up the last shields.</small></span><span class="cartridge-arrow" aria-hidden="true">→</span></button>
+      <header class="deck-head">
+        <button id="arcade-back" type="button" hidden>← Games</button>
+        <span class="deck-brand">EB · St. John’s</span>
+        <button id="deck-sound" type="button" aria-pressed="false">Sound off</button>
+        <button id="arcade-close" type="button" aria-label="Close arcade">×</button>
+      </header>
+      <h2 id="arcade-title">Harbour Arcade</h2>
+      <section id="arcade-picker" aria-label="Choose a cartridge">
+        <div class="deck-grid"></div>
+        <p class="deck-foot">Select a cartridge</p>
+      </section>
+      <section id="arcade-console" hidden>
+        <div class="deck-screen">
+          <p class="deck-score"><span id="deck-status"></span><span id="deck-points"></span></p>
+          <canvas width="320" height="240" tabindex="-1" aria-describedby="deck-hint deck-status"></canvas>
         </div>
-        <details id="arcade-bonus" class="arcade-bonus">
-          <summary>Bonus challenges <span>Ki Control · Radar Hunt</span></summary>
-          <div class="arcade-choice-grid">
-            <button id="game-pick-ki" class="game-choice" data-game="ki" type="button"><span class="cartridge-art cartridge-ki" aria-hidden="true"></span><span><span class="cartridge-generation">hold + release</span><strong>Ki Control</strong><small>A five-shot precision warm-up.</small></span><span class="cartridge-arrow" aria-hidden="true">→</span></button>
-            <button id="game-pick-radar" class="game-choice" data-game="radar" type="button"><span class="cartridge-art cartridge-radar" aria-hidden="true"></span><span><span class="cartridge-generation">scan + discover</span><strong>Radar Hunt</strong><small>A quiet hunt. Read clues; find all seven.</small></span><span class="cartridge-arrow" aria-hidden="true">→</span></button>
+        <div class="deck-controls">
+          <p id="deck-result" role="status"></p>
+          <p id="deck-hint"></p>
+          <div class="deck-row">
+            <button type="button" id="deck-start">Start</button>
+            <button type="button" id="deck-restart" hidden>Restart</button>
           </div>
-        </details>
+          <div id="deck-pad" hidden>
+            <div class="deck-arrows">
+              <button type="button" data-key="left" aria-label="Left">←</button>
+              <button type="button" data-key="up" aria-label="Up">↑</button>
+              <button type="button" data-key="down" aria-label="Down">↓</button>
+              <button type="button" data-key="right" aria-label="Right">→</button>
+            </div>
+            <button type="button" id="deck-pause">Pause</button>
+            <button type="button" data-key="a"></button>
+          </div>
+          <p id="deck-record"></p>
+        </div>
       </section>
-      <button id="arcade-back" type="button" hidden>← choose a game</button>
-      <p id="arcade-score"></p>
-      <p id="arcade-record" class="arcade-record"></p>
-      <section id="ki-game" aria-label="Ki Control">
-        <canvas id="ki-canvas" width="360" height="230" aria-hidden="true"></canvas>
-        <div class="ki-readout"><span>energy <strong id="ki-power">0%</strong></span><span>target <strong id="ki-band">56–78%</strong></span></div>
-        <div class="ki-gauge"><progress id="ki-meter" max="100" value="0" aria-label="Ki energy"></progress><span id="ki-target" aria-hidden="true"></span></div>
-        <button id="ki-charge" type="button" aria-pressed="false" aria-describedby="ki-help">charge ki</button>
-        <p id="ki-help">Hold and release, or tap twice. Keyboard: Enter or Space to start, then again to release. Aim for the marked band; the centre earns a perfect release.</p>
-      </section>
-      <section id="radar-game" aria-label="Dragon Radar Hunt" hidden>
-        <div class="hunt-screen"><div id="hunt-grid" role="group" aria-label="Radar search grid, six rows A to F and columns 1 to 6"></div><img id="hunt-dragon" width="512" height="512" alt="The dragon appears: all seven balls found" hidden></div>
-        <p class="hunt-legend"><span>1 · adjacent</span><span>2 · near</span><span>3+ · farther</span></p>
-        <p>Scan any square. Each number is the exact horizontal + vertical distance to the nearest remaining ball. Compare readings to narrow your next search. Use arrow keys to move; Enter to scan. Tab leaves the grid.</p>
-      </section>
-      <p id="arcade-status" role="status" aria-live="polite" aria-atomic="true"></p>
-      <button id="arcade-reset" type="button">start fresh ↻</button>
-    </dialog>
-    <dialog id="piccolo-dialog" class="console-dialog" aria-labelledby="piccolo-title"></dialog>
-    <dialog id="platformer-dialog" class="console-dialog" aria-labelledby="platformer-title"></dialog>
-    <dialog id="goku-dialog" aria-labelledby="goku-title">
-      <div class="goku-heading"><h2 id="goku-title">goku / the quiet current</h2><button type="button" id="goku-close" aria-label="exit adventure">exit <span aria-hidden="true">[esc]</span></button></div>
-      <p id="goku-location"></p>
-      <div id="goku-output" tabindex="0" role="region" aria-label="adventure transcript"><div id="goku-transcript"></div></div>
-      <nav id="goku-choices" aria-label="available commands"></nav>
-      <form id="goku-form"><label for="goku-input" class="visually-hidden">adventure command</label><div class="goku-command-row"><span aria-hidden="true">&gt;</span><input id="goku-input" type="text" maxlength="64" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="go" placeholder="type a command" aria-describedby="goku-hint"><button type="submit" aria-label="run adventure command">return ↵</button></div></form>
-      <p id="goku-hint">help · ↑↓ history · tab complete · esc exit</p>
-      <p id="goku-status" class="visually-hidden" role="status" aria-live="polite" aria-atomic="true"></p>
     </dialog>
     <script src="/assets/optional-games.js" defer></script>
     <script src="/assets/themes.js?v=b674fe50a97d" defer></script>

@@ -9,6 +9,8 @@ import { PUBLIC_FILES, VERSIONED_FILES, inspectPublicTree } from "../scripts/pub
 import { cacheControl, digest, manifestPath, publishedPath, readArtifactManifest, ROOT_FILES } from "../scripts/artifact.mjs";
 import { verifySite } from "../scripts/verify-site.mjs";
 
+const cartridges = ["wake", "puffin", "orbit", "sonar"];
+const gameScripts = cartridges.map(name => `assets/${name}.js`);
 const project = fileURLToPath(new URL("..", import.meta.url));
 async function fixture(t) {
   const root = await mkdtemp(join(tmpdir(), "portfolio-build-test-"));
@@ -55,14 +57,17 @@ test("build rewrites CSS fonts, HTML images, and lazy script/style dependency UR
   assert.ok(css.includes('/' + manifest.assets["assets/fonts/IBMPlexMono-Regular.woff2"].path));
   assert.ok(html.includes('/' + manifest.assets["assets/dragon-ball.png"].path));
   const loader = await readFile(path("assets/optional-games.js"), "utf8");
-  for (const source of ["assets/piccolo-lookout.js", "assets/piccolo.css", "assets/goku-platformer.js", "assets/goku-platformer.css", "assets/arcade.css"]) {
+  for (const source of ["assets/arcade.css", "assets/hidden-games.js", ...gameScripts]) {
     assert.ok(loader.includes('/' + manifest.assets[source].path), source);
     assert.ok(!html.includes('/' + manifest.assets[source].path), `${source} must load on demand`);
   }
-  for (const source of ["assets/hidden-games.js", "assets/training-chamber.js"]) {
-    const game = await readFile(path(source), "utf8");
-    for (let i = 1; i <= 7; i++) assert.ok(game.includes('/' + manifest.assets[`assets/dragon-ball-${i}.webp`].path));
+  const shelf = await readFile(path("assets/hidden-games.js"), "utf8");
+  for (const name of cartridges) {
+    const cover = '/' + manifest.assets[`assets/${name}.webp`].path;
+    assert.ok(shelf.includes(cover), name);
+    assert.ok(!html.includes(cover), `${name} artwork must load on demand`);
   }
+  for (let i = 1; i <= 7; i++) assert.ok(html.includes('/' + manifest.assets[`assets/dragon-ball-${i}.webp`].path));
   assert.equal(cacheControl(manifest.assets["styles.css"].path), "public,max-age=31536000,immutable");
   for (const file of ROOT_FILES) assert.equal(cacheControl(file), "no-cache,max-age=0,must-revalidate");
   await verifySite(directory);
@@ -70,13 +75,13 @@ test("build rewrites CSS fonts, HTML images, and lazy script/style dependency UR
 
 test("nested changes alter dependent filenames while unrelated assets stay stable", async t => {
   const { root, directory, manifest } = await built(t);
-  await writeFile(join(root, "assets/piccolo-lookout.js"), await readFile(join(root, "assets/piccolo-lookout.js"), "utf8") + "\n// revision\n");
+  await writeFile(join(root, "assets/wake.js"), await readFile(join(root, "assets/wake.js"), "utf8") + "\n// revision\n");
   await buildSite({ root });
   const next = await readArtifactManifest(directory);
-  for (const file of ["assets/piccolo-lookout.js", "assets/optional-games.js"]) assert.notEqual(next.assets[file].path, manifest.assets[file].path);
+  for (const file of ["assets/wake.js", "assets/optional-games.js", "studio.html"]) assert.notEqual(next.assets[file].path, manifest.assets[file].path);
   assert.notEqual(next.assets["index.html"].sha256, manifest.assets["index.html"].sha256);
   assert.equal(next.assets["assets/dragon-ball.png"].path, manifest.assets["assets/dragon-ball.png"].path);
-  await assert.rejects(readFile(join(directory, manifest.assets["assets/piccolo-lookout.js"].path)), { code: "ENOENT" });
+  await assert.rejects(readFile(join(directory, manifest.assets["assets/wake.js"].path)), { code: "ENOENT" });
   await verifySite(directory, { sourceRoot: root });
 });
 
@@ -129,9 +134,9 @@ test("source and output directory/file/manifest symlinks are rejected", async t 
 test("artifact verification catches tampering, source drift, missing assets, and unsafe manifest paths", async t => {
   for (const kind of ["tamper", "source", "missing", "manifest", "sidecar"]) {
     const { root, directory, manifest, path } = await built(t);
-    if (kind === "tamper") await writeFile(path("assets/piccolo-lookout.js"), "tampered");
+    if (kind === "tamper") await writeFile(path("assets/wake.js"), "tampered");
     if (kind === "source") await writeFile(join(root, "styles.css"), "body { color: red }");
-    if (kind === "missing") await rm(path("assets/piccolo-lookout.js"));
+    if (kind === "missing") await rm(path("assets/wake.js"));
     if (kind === "manifest") { manifest.assets["styles.css"].path = "../private.css"; await writeFile(manifestPath(directory), JSON.stringify(manifest)); }
     if (kind === "sidecar") await rm(manifestPath(directory));
     await assert.rejects(verifySite(directory, { sourceRoot: root }), /hash mismatch|differs from source|Missing public|Invalid artifact|requires its private manifest/);
@@ -165,22 +170,22 @@ test("source validation catches broken references, metadata, and eager script at
 
 test("build preserves descriptive text and external source URLs", async t => {
   const root = await fixture(t);
-  const suffix = '\nconst label = "assets are at /assets/piccolo-lookout.js";\nconst external = "https://example.com/assets/piccolo-lookout.js";\n';
-  await writeFile(join(root, "assets/piccolo-lookout.js"), await readFile(join(root, "assets/piccolo-lookout.js"), "utf8") + suffix);
+  const suffix = '\nconst label = "assets are at /assets/wake.js";\nconst external = "https://example.com/assets/wake.js";\n';
+  await writeFile(join(root, "assets/wake.js"), await readFile(join(root, "assets/wake.js"), "utf8") + suffix);
   const directory = await buildSite({ root }), manifest = await readArtifactManifest(directory);
-  assert.ok((await readFile(join(directory, manifest.assets["assets/piccolo-lookout.js"].path), "utf8")).endsWith(suffix));
+  assert.ok((await readFile(join(directory, manifest.assets["assets/wake.js"].path), "utf8")).endsWith(suffix));
 });
 
-test("changing a cartridge stylesheet updates its lazy loader and entrypoint without changing other games", async t => {
+test("changing the arcade stylesheet updates the lazy loader and entrypoint without changing cartridge scripts", async t => {
   const { root, directory, manifest } = await built(t);
-  const css = "assets/piccolo.css";
+  const css = "assets/arcade.css";
   await writeFile(join(root, css), await readFile(join(root, css), "utf8") + "\n/* cartridge revision */\n");
   await buildSite({ root });
   const next = await readArtifactManifest(directory);
   assert.notEqual(next.assets[css].path, manifest.assets[css].path);
   assert.notEqual(next.assets["assets/optional-games.js"].path, manifest.assets["assets/optional-games.js"].path);
   assert.notEqual(next.assets["index.html"].sha256, manifest.assets["index.html"].sha256);
-  for (const source of ["assets/piccolo-lookout.js", "assets/goku-platformer.js", "assets/goku-platformer.css", "assets/brick-breaker.js", "assets/training-chamber.js"]) {
+  for (const source of ["assets/hidden-games.js", ...gameScripts]) {
     assert.equal(next.assets[source].path, manifest.assets[source].path, source);
   }
   await verifySite(directory, { sourceRoot: root });
