@@ -46,6 +46,13 @@
 #arcade-dialog .game-choice:active,#arcade-dialog button.held {transform:translateY(3px);box-shadow:0 2px var(--ink)}
 .deck-foot {display:flex;align-items:center;justify-content:space-between;margin:19px 4px 0}
 .deck-foot::after {content:'';width:68px;height:17px;transform:skew(-20deg);background:repeating-linear-gradient(90deg,#733d46 0 4px,#ffdfac 4px 5px,transparent 5px 9px)}
+/* A short, wide viewport can have a much narrower cabinet than the page.
+   Size type to that cabinet, leaving room for wide fallback serif faces. */
+@supports (font-size:1cqi) {
+  #arcade-dialog[data-state=shelf] {container-type:inline-size}
+  #arcade-dialog h2 {font-size:clamp(28px,11cqi,60px)}
+  .game-choice strong {font-size:clamp(15px,5.5cqi,31px)}
+}
 /* The playfield is always 4:3. The physical controls stay outside the artwork. */
 #arcade-dialog:not([data-state=shelf]) {width:min(684px,calc(100% - 20px),max(328px,calc((100dvh - 389px) * 1.333 + 72px)))}
 #arcade-dialog:not([data-state=shelf]) h2 {font-size:clamp(29px,7vw,43px);margin:5px 0 13px}
