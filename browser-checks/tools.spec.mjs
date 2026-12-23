@@ -18,13 +18,13 @@ test('the university checkpoint reacts to light, scans patches and processes ima
   const requests = [];
   context.on('request', r => requests.push([r.method(),new URL(r.url()).origin]));
   await page.goto('/emotion-detection-cnn/');
-  await expect(page.locator('#hval')).toHaveText('85.1%');
+  await expect(page.locator('#hval')).toHaveText('73.1%');
   await expect(page.locator('#bars button')).toHaveCount(41);
   await page.locator('#bars button').nth(27).click();
-  await expect(page.locator('#hval')).toHaveText('64.3%');
+  await expect(page.locator('#hval')).toHaveText('64.2%');
   await page.locator('[data-light="100"]').click();
   await page.locator('#bars button').nth(27).click();
-  await expect(page.locator('#hval')).toHaveText('40.1%');
+  await expect(page.locator('#hval')).toHaveText('33.5%');
   await page.locator('[data-layer="3"]').click();
   await expect(page.locator('#shape')).toHaveText('1 × 1 × 128');
   await page.locator('#scan').click();
@@ -35,7 +35,7 @@ test('the university checkpoint reacts to light, scans patches and processes ima
   await page.setInputFiles('#file', {name:'synthetic.png',mimeType:'image/png',buffer:Buffer.from(png,'base64')});
   await expect(page.locator('#state')).toContainText('Local photo');
   await page.locator('#reset').click();
-  await expect(page.locator('#hval')).toHaveText('85.1%');
+  await expect(page.locator('#hval')).toHaveText('73.1%');
   await expect(page.locator('#patchlist li')).toHaveCount(0);
   expect(requests).toHaveLength(before);
   for (const request of requests) expect(request).toEqual(['GET',new URL(baseURL).origin]);
@@ -62,17 +62,17 @@ test('one key flips the homepage example and the lab can replay the same smile',
   const dial = page.locator('#dial');
   await expect(page.locator('#readout')).toHaveText('Happy 64%');
   await dial.press('ArrowLeft');
-  await expect(page.locator('#readout')).toHaveText('Neutral 74%');
+  await expect(page.locator('#readout')).toHaveText('Neutral 60%');
   await expect(page.locator('.play-lab')).toHaveAttribute('href', /#smile=30$/);
   await dial.press('End');
   await expect(page.locator('#challenge')).toContainText('stars');
   expect(requests.some(url => /weights\.bin|curve\.json/.test(url))).toBe(false);
   await page.goto('/emotion-detection-cnn/#smile=30');
-  await expect(page.locator('#nval')).toHaveText('74.5%');
+  await expect(page.locator('#nval')).toHaveText('60.1%');
   await page.locator('#flip').click();
-  await expect(page.locator('#hval')).toHaveText('40.1%');
+  await expect(page.locator('#hval')).toHaveText('33.5%');
   await page.locator('#flip').click();
-  await expect(page.locator('#hval')).toHaveText('64.3%');
+  await expect(page.locator('#hval')).toHaveText('64.2%');
   for (const id of ['face','hval','smile','light','scan']) {
     await expect(page.locator('#'+id)).toBeInViewport();
   }

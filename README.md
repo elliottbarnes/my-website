@@ -1,6 +1,6 @@
 # Elliott Barnes / portfolio
 
-Move the homepage smile slider one step left, or try the right edge to find the stars. Open [Expression Lab](https://elliottbarnes.ca/emotion-detection-cnn/). At smile +35, change the light from 0 to +100 to flip the result. The original university CNN runs entirely on the visitor’s device. The homepage links to three Firebase tools and seven independent demos, each with source. Drag across Pixel press to draw or erase, then undo a stroke or clear the grid. Each row is one byte in binary and hex. The initial print and navigation also work without JavaScript. Studio opens the interactive terminal and arcade on demand.
+Move the harbour seal’s smile slider one step left, or try the right edge to find the stars. Open [Expression Lab](https://elliottbarnes.ca/emotion-detection-cnn/). At smile +35, change the light from 0 to +100 to flip the result. The original university CNN runs entirely on the visitor’s device. The homepage links to three Firebase tools and seven independent demos, each with source. Drag across Pixel press to draw or erase, then undo a stroke or clear the grid. Each row is one byte in binary and hex. The initial print and navigation also work without JavaScript. Studio opens the interactive terminal and arcade on demand.
 
 The [design language](docs/design-language.md) documents the shared typography, navigation, colour, and focus rules. The seven independent demos vendor the same [stylesheet](assets/portfolio-system.css) with their independent releases.
 

@@ -26,24 +26,36 @@ function mount() {
   sample.width = sample.height = 48;
   const ctx = sample.getContext('2d', { alpha: false });
   const frame = ctx && ctx.createImageData(48, 48);
-  const colors = [
-    [3, 28, 32], [7, 74, 77], [13, 142, 132],
-    [66, 203, 173], [158, 239, 193], [255, 241, 174]
-  ];
-  const dither = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
+  // The lab shows the actual grayscale grid. Give the same pixels a small
+  // harbour palette here, keeping the soft edge of the mouth intact.
+  const inks = {
+    18: [19, 29, 54], 28: [16, 39, 49], 37: [28, 36, 58],
+    65: [33, 130, 150], 75: [48, 74, 99], 100: [77, 225, 210],
+    128: [255, 143, 146], 146: [83, 196, 188], 187: [162, 242, 210],
+    216: [230, 255, 209], 232: [255, 244, 211], 255: [255, 252, 232]
+  };
   let flipped = false;
 
   function paint(smile) {
     const pixels = portrait(smile, 0);
     for (let i = 0; i < pixels.length; i++) {
-      const x = i % 48, y = Math.floor(i / 48);
-      const v = pixels[i] + dither[(x & 3) + 4 * (y & 3)] - 7.5;
-      const color = colors[v < 46 ? 0 : v < 84 ? 1 : v < 127 ? 2 : v < 163 ? 3 : v < 195 ? 4 : 5];
+      const value = pixels[i];
+      const ink = Math.max(0, Math.min(1, (value - 30) / 202));
+      const color = inks[value] || [19 + 236*ink, 29 + 215*ink, 54 + 157*ink];
       frame.data.set(color, i * 4);
       frame.data[i * 4 + 3] = 255;
     }
     ctx.putImageData(frame, 0, 0);
-    // Decorative glints sit outside the model input.
+    // A few coloured ripples and glints only decorate the preview.
+    ctx.fillStyle = '#89ffe7';
+    ctx.fillRect(4, 44, 6, 1);
+    ctx.fillRect(13, 46, 3, 1);
+    ctx.fillRect(31, 44, 4, 1);
+    ctx.fillRect(38, 45, 7, 1);
+    ctx.fillStyle = '#659da5';
+    ctx.fillRect(9, 9, 2, 2);
+    ctx.fillRect(5, 15, 1, 1);
+    ctx.fillRect(40, 12, 2, 2);
     if (smile === 100) {
       ctx.fillStyle = '#fff1ae';
       for (const [x, y, r] of [[5, 8, 2], [42, 6, 1], [44, 33, 2], [7, 38, 1]]) {
