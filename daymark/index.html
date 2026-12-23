@@ -1,0 +1,246 @@
+<!doctype html>
+<html lang="en-CA">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; base-uri 'none'; object-src 'none'; form-action 'none'; frame-src 'none'; worker-src 'none'">
+  <meta name="referrer" content="no-referrer">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>Daymark — Avalon daylight planner</title>
+  <meta name="description" content="Plan a walk or a photo session on Newfoundland’s Avalon Peninsula. Compare daylight, catch golden hour and save the next window to your calendar.">
+  <link rel="canonical" href="https://elliottbarnes.ca/daymark/">
+  <link rel="icon" type="image/svg+xml" href="./icon.svg">
+  <link rel="stylesheet" href="./daymark.css">
+  <script type="module" src="./app.js"></script>
+</head>
+<body>
+  <a href="#plan" class="skip">Skip to outing planner</a>
+  <header class="wrap mast">
+    <div class="identity">
+      <img alt="" width="38" height="38" src="./icon.svg">
+      <h1>Daymark</h1>
+      <span>Daylight planner</span>
+    </div>
+    <nav aria-label="Site">
+      <a href="https://elliottbarnes.ca/#daymark">Portfolio <span aria-hidden="true">↗</span></a>
+      <button type="button" class="icon" id="theme" aria-label="Use dark theme" title="Switch colour theme">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/></svg>
+      </button>
+    </nav>
+  </header>
+
+  <noscript><p class="wrap">Enable JavaScript for on-device daylight calculations. No location permission is needed.</p></noscript>
+  <main class="wrap" data-source="archive" hidden>
+    <div class="controls">
+      <div>
+        <label class="eyebrow" for="spot">Avalon Peninsula, NL</label>
+        <div class="spot-control">
+          <span id="spot-name" aria-hidden="true"></span>
+          <select id="spot" aria-label="Location on the Avalon Peninsula"></select>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 9 7 7 7-7"/></svg>
+        </div>
+      </div>
+      <div class="navigation">
+        <div class="date-control">
+          <button type="button" class="icon" id="prev" aria-label="Previous day"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg></button>
+          <label class="date-label">
+            <span aria-hidden="true" id="day-label"></span>
+            <input type="date" id="day" aria-label="Planning date" min="2020-01-01" max="2099-12-31">
+          </label>
+          <button type="button" class="icon" id="next" aria-label="Next day"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button>
+        </div>
+        <button type="button" class="plain" id="today">Today</button>
+      </div>
+    </div>
+
+    <section aria-label="Light at the selected location">
+      <div class="scene" data-light="pm">
+        <div class="sky-copy">
+          <div role="group" aria-label="Golden hour">
+            <button type="button" id="morning" aria-pressed="false">Morning</button>
+            <button type="button" id="evening" aria-pressed="true">Evening</button>
+          </div>
+          <div class="readout" aria-live="polite" aria-atomic="true">
+            <h2 id="period">Evening golden hour</h2>
+            <p id="gold"></p>
+            <p id="bearing"></p>
+          </div>
+        </div>
+
+        <!-- A screen-printed coast, deliberately illustrative, separate from the data below. -->
+        <svg class="coast" viewBox="0 0 1160 324" preserveAspectRatio="xMaxYMax meet" aria-hidden="true">
+          <defs>
+            <linearGradient id="sky" x2="0" y2="1">
+              <stop stop-color="var(--sky)"/>
+              <stop offset=".63" stop-color="var(--haze)"/>
+              <stop offset="1" stop-color="var(--light)"/>
+            </linearGradient>
+            <linearGradient id="sea" x2="0" y2="1">
+              <stop stop-color="var(--sea)"/>
+              <stop offset="1" stop-color="var(--deep)"/>
+            </linearGradient>
+            <linearGradient id="fade" x2="1" y2="0">
+              <stop stop-color="var(--paper)" stop-opacity=".95"/>
+              <stop offset=".26" stop-color="var(--paper)" stop-opacity=".78"/>
+              <stop offset=".55" stop-color="var(--paper)" stop-opacity="0"/>
+            </linearGradient>
+            <pattern id="ripples" width="104" height="23" patternUnits="userSpaceOnUse">
+              <path d="M2 4h26m14-2h9M16 14h30m42-5h11M65 17h19m5 2h6" fill="none" stroke="var(--foam)" stroke-opacity=".29" stroke-width="1.5"/>
+            </pattern>
+            <pattern id="grain" width="4" height="4" patternUnits="userSpaceOnUse">
+              <circle cx=".8" cy=".8" r=".6" fill="var(--ink)" opacity=".17"/>
+            </pattern>
+            <path id="gull" d="M0 4q8-6 15 3 5-10 15-7-9 1-14 11Q8 4 0 4Z"/>
+            <path id="tree" d="M0 0l-6 15h3l-5 10h3l-5 10H10L5 25h3L3 15h3Z"/>
+          </defs>
+          <path fill="url(#sky)" d="M0 0h1160v324H0z"/>
+          <path fill="url(#fade)" d="M0 0h1160v239H0z"/>
+          <g fill="var(--cloud)">
+            <path d="M392 91h167l-7-5h-38l-8-6h-26l-12-8h-15l-15 10h-21Z"/>
+            <path d="M998 68h162V40l-33-2-14 7h-34l-18 11h-36ZM817 109h90l-18-5h-8l-9-5h-22l-11 5Z"/>
+            <path d="M440 111h37v2h-37zm42-8h34v2h-34zM1046 80h24v2h-24zm55 5h55v2h-55z"/>
+          </g>
+          <path d="M495 239Q672 -157 849 239" fill="none" stroke="var(--orbit)" stroke-width="1.7" stroke-dasharray="4 7"/>
+          <circle cx="672" cy="41" r="4" fill="var(--orbit)"/>
+          <g class="orb">
+            <circle cx="793" cy="134" r="86" fill="var(--light)" opacity=".23"/>
+            <circle cx="793" cy="134" r="65" fill="var(--light)" opacity=".47"/>
+            <circle cx="793" cy="134" r="48" fill="var(--sun)"/>
+            <path d="M754 152h68m-56 8h70m-81 5h25m-15 6h63" stroke="var(--light)" stroke-width="2"/>
+          </g>
+          <g fill="var(--bird)">
+            <use href="#gull" transform="translate(623 115) rotate(7)"/>
+            <use href="#gull" transform="translate(663 94) scale(.7)"/>
+            <use href="#gull" transform="translate(665 140) scale(.5) rotate(-6)"/>
+          </g>
+          <path d="M0 226l245 2 91-7 33 2 56-17 25-2 12 3 67-13 24 5 26 1 29 9 35 3 26 9 39 2 17 6 49 5 34 10H0Z" fill="var(--far)"/>
+          <path d="M0 233l75-1 34-2 41 2 27-1 39 2 36-3 73-3 29 4 62-7 21-5 35 2 43-7 36 4 14 4 48 6 29 11H0Z" fill="var(--mid)"/>
+          <path d="M0 237h1160v87H0z" fill="url(#sea)"/>
+          <path fill="url(#ripples)" d="M0 237h1160v87H0z"/>
+          <path d="M0 237h1160" stroke="var(--foam)" stroke-width="1.5"/>
+          <g class="orb" fill="var(--gleam)">
+            <path d="M748 237h95l-13 4h-23l-1 3h-41Zm-16 13h59l9-3h58l-17 5h-38l-2 2h-57zm20 12h36v-3h42l-23 5h-29l-2 2h-13zm-3 13h65l10-3h19l-17 6h-72zm18 14h50l-7 4h-26zm4 13h24l7-2h32l-13 5h-30zm-8 14h52l-24 3z"/>
+          </g>
+          <path d="M0 229l68 7 21-3 21 6 12 4 41 2 26 8 22-4 35 3 16 5 48 3 29 11-61 4-86-2-23 7H0z" fill="var(--mid)"/>
+          <path d="M0 258l43 4 39 15 53 8 23 9 80 7 32 11 31 12H0Z" fill="var(--rock)"/>
+          <path d="M0 260l56 7 26 10 53 8 47 12 55 5-73 1-38-9-78-11z" fill="var(--grass)"/>
+          <g fill="var(--rock)">
+            <use href="#tree" x="6" y="231"/><use href="#tree" x="24" y="208" transform="scale(1.08)"/><use href="#tree" x="47" y="239"/><use href="#tree" x="62" y="246"/>
+            <use href="#tree" x="92" y="251"/><use href="#tree" x="111" y="255"/>
+          </g>
+          <g transform="translate(965 43)">
+            <path fill="#1a3535" d="M-2 0h3v18H-2zM-21 29h42v4h-42zm5-13H16v15h-32z"/>
+            <path fill="#fff2a5" d="M-13 18h6v10h-6zm9 0H4v10h-8zm11 0h6v10H7z"/>
+            <path fill="#c63921" d="M-20 16L0 4l20 12z"/>
+            <path fill="#ffefce" d="M-14 33h28l10 93h-48z"/>
+            <path fill="#e14725" d="M-16 56h32l2 22h-36zM-21 100h42l3 26h-48z"/>
+            <path fill="#172f38" opacity=".23" d="M0 33h14l10 93H2Z"/>
+            <path fill="#183635" d="M-4 41h5v9h-5zm0 43h5v9h-5zm-2 25h8v17h-8z"/>
+            <g stroke="#183635" fill="none"><path d="M-21 31V21h42v10M-17 31V21M17 31V21"/></g>
+          </g>
+          <path d="M995 166v-30h62v29l-13 11z" fill="#fdf0cd"/>
+          <path d="M1037 166v-31l10-12 13 13v30z" fill="#bcb8a0"/>
+          <path d="M993 138l10-16h46l-12 16z" fill="#c63d25"/>
+          <path d="M1013 127v-14h7v14zm-8 17h6v9h-6zm14 0h6v9h-6zm26 2h7v17h-7z" fill="#173838"/>
+          <g fill="var(--rock)">
+            <use href="#tree" x="1085" y="137"/><use href="#tree" x="1102" y="132"/><use href="#tree" x="1119" y="145"/>
+            <use href="#tree" x="1132" y="136"/><use href="#tree" x="1146" y="125"/><use href="#tree" x="1160" y="132"/>
+          </g>
+          <path fill="var(--rock)" d="M1160 158l-43 5-41-6-31 8-56-7-49 5-19 19-39 5-14 30-29 8-3 15 60-2 35 10 9 23 33 3 23 12-44 9-64 29h272Z"/>
+          <path fill="var(--grass)" d="M1160 157l-41 3-44-7-33 8-70-5-36 6-19 16-35 6-12 26 27-14 13-1 28-17 40-6 53 12 40-6 17 7 72-4Z"/>
+          <path fill="var(--lit)" d="M919 179l20-15 43-7-25 13zm-49 40 14-31 22-4-14 27-17 24-36 2 5-8zm81-25 19-8-20 39-12 14-14-3zm45 13 34-11-26 15-28 39zm-36 59 45-34-24 37zm119-72 59-8-51 27-45 27zm-156 122 43-18 73-10-61 18zm140-24 78-45-46 43-48 8z"/>
+          <path fill="var(--deep)" d="M1160 247l-52 30-51 26-18 21h121Z"/>
+          <path fill="var(--foam)" d="M838 239h62l13 4-84-1zm38 11h39l-19 2h-31zm41 23h57l8 3h-48zm-27 30h47l-14 4h-46zm-619-27h61l-30 4h-47z"/>
+          <path d="M0 0h1160v324H0z" fill="url(#grain)"/>
+        </svg>
+      </div>
+      <dl class="readings">
+        <div><dt>Sunrise</dt><dd id="rise"></dd></div>
+        <div><dt>Solar noon</dt><dd id="noon"></dd></div>
+        <div><dt>Sunset</dt><dd id="set"></dd></div>
+        <div><dt>Daylight</dt><dd id="length"></dd></div>
+      </dl>
+    </section>
+
+    <div class="planner">
+      <section id="plan" aria-labelledby="plan-heading" tabindex="-1">
+        <h2 id="plan-heading">Find a window</h2>
+        <label for="mode">Light</label>
+        <select id="mode">
+          <option value="daylight">Any daylight</option>
+          <option value="am">Morning gold</option>
+          <option value="pm">Evening gold</option>
+        </select>
+        <div class="times">
+          <label>Free from<input id="after" type="time" value="17:00" required></label>
+          <label>Time needed<select id="duration">
+            <option value="15">15 min</option>
+            <option value="30" selected>30 min</option>
+            <option value="45">45 min</option>
+            <option value="60">1 hour</option>
+            <option value="90">1½ hours</option>
+            <option value="120">2 hours</option>
+          </select></label>
+        </div>
+        <div class="answer" role="status" aria-atomic="true">
+          <p class="eyebrow" id="match-label">Next fit</p>
+          <h3 id="match"></h3>
+          <p id="hint"></p>
+        </div>
+        <div class="actions">
+          <button id="save" type="button">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg>
+            Save .ics
+          </button>
+          <button id="jump" type="button" class="plain">View date <span aria-hidden="true">↑</span></button>
+        </div>
+        <p class="note">Downloads one calendar event to your device.</p>
+      </section>
+
+      <section class="week" aria-labelledby="week-heading">
+        <h2 id="week-heading">Seven days of light</h2>
+        <p id="week-help" class="visually-hidden">Each row shows date, sunrise, then sunset. Choose a row to view that day.</p>
+        <div id="week-info" hidden></div>
+        <div id="week-rows" role="group" aria-label="Date, sunrise, sunset" aria-describedby="week-help"></div>
+        <p class="key"><span>Daylight</span><span>Golden hour</span><span id="change"></span></p>
+      </section>
+    </div>
+    <section class="compare" aria-labelledby="compare-title">
+      <div class="compare-intro">
+        <div>
+          <h2 id="compare-title">Across the Avalon</h2>
+          <p class="note" id="privacy">Compare seven spots by sunset. Only the month goes to the server.</p>
+        </div>
+        <button type="button" id="compare" aria-expanded="false" aria-controls="comparison" aria-describedby="privacy">Compare spots</button>
+      </div>
+      <p role="status" id="report-status"></p>
+      <div id="comparison" hidden>
+        <table>
+          <caption id="caption"></caption>
+          <thead><tr>
+            <th scope="col">Location</th>
+            <th scope="col">Sunrise</th>
+            <th scope="col" class="extra">Morning gold ends</th>
+            <th scope="col" class="extra">Evening gold starts</th>
+            <th scope="col">Sunset</th>
+            <th scope="col" class="wide">Daylight</th>
+          </tr></thead>
+          <tbody id="spots"></tbody>
+        </table>
+      </div>
+    </section>
+    <details>
+      <summary>How to read these times</summary>
+      <p id="coords"></p>
+      <p>Each bar runs from sunrise to sunset on the same 24-hour scale. Pick a row to start the week there. The highlighted ends show direct golden light, when the sun is between the visible horizon and 6° up. The coast above is an illustration.</p>
+      <p>The planner looks for the first full interval from your selected date or today, whichever comes later. It skips elapsed time and checks up to 366 days. Imports into other time zones show the equivalent local time.</p>
+      <p>Sun times assume an open horizon and round to the nearest minute. The planner uses only whole minutes inside each light window. Hills, buildings, clouds and fog change what you can actually see. Bearings are clockwise from true north.</p>
+      <p>Daymark uses the <a href="https://aa.usno.navy.mil/faq/sun_approx">U.S. Naval Observatory’s solar equations</a> and <a href="https://natural-resources.canada.ca/maps-tools-publications/maps/geographical-names-canada/geoname-service-api">Canadian geographical names data</a>. Contains information licensed under the <a href="https://open.canada.ca/en/open-government-licence-canada">Open Government Licence – Canada</a>.</p>
+    </details>
+  </main>
+  <footer class="wrap">
+    <p>Selected day <span id="zone"></span></p>
+    <a href="https://github.com/elliottbarnes/daymark">Source <span aria-hidden="true">↗</span></a>
+  </footer>
+</body>
+</html>

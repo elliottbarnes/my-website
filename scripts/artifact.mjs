@@ -4,7 +4,9 @@ import { extname, join } from "node:path";
 import { PUBLIC_FILES, CONTENT_TYPES, assertRegularPublicFile } from "./public-files.mjs";
 import { renderIndex, renderProjects } from "./generate-projects.mjs";
 
-export const ROOT_FILES = Object.freeze(["index.html", "404.html", "robots.txt", "sitemap.xml", "site.webmanifest"]);
+import { TOOL_FILES } from "./tool-files.mjs";
+
+export const ROOT_FILES = Object.freeze([...TOOL_FILES, "index.html", "404.html", "robots.txt", "sitemap.xml", "site.webmanifest"]);
 export const digest = (bytes) => createHash("sha256").update(bytes).digest("hex");
 export const manifestPath = (directory) => `${directory.replace(/\/$/, "")}.manifest.json`;
 export const cacheControl = (file) => ROOT_FILES.includes(file)
@@ -78,7 +80,7 @@ export async function createArtifact(root) {
       const compiled = compile(target);
       return `${raw.startsWith("https://elliottbarnes.ca/") ? "https://elliottbarnes.ca" : ""}/${compiled.path}${url.hash}`;
     }
-    if (/\.(?:html|css|js|svg|webmanifest|xml|txt)$/.test(source)) {
+    if (!TOOL_FILES.includes(source) && /\.(?:html|css|js|svg|webmanifest|xml|txt)$/.test(source)) {
       let text = bytes.toString("utf8");
       text = text.replace(/(["'`])([^"'`\r\n]*?)\1/g, (match, quote, raw) => `${quote}${rewrite(raw)}${quote}`);
       text = text.replace(/url\(\s*([^"'\s)][^\s)]*)\s*\)/g, (match, raw) => `url(${rewrite(raw)})`);

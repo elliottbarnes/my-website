@@ -1,9 +1,13 @@
 import { lstat, readdir } from "node:fs/promises";
 import { extname, join } from "node:path";
 
+import { TOOL_FILES } from "./tool-files.mjs";
+
 // This is the complete publication boundary. Source files outside this list
 // remain local even when they are tracked in the repository.
 export const PUBLIC_FILES = Object.freeze([
+  ...TOOL_FILES,
+  "assets/harbour.svg", "assets/first-look.js",
   "index.html", "studio.html", "404.html", "assets/portfolio-system.css", "assets/portfolio.css", "assets/pixel-cat.png", "assets/pixel-press.js", "styles.css", "script.js", "robots.txt",
   "sitemap.xml", "site.webmanifest", "assets/favicon.svg", "assets/social-card.svg", "assets/social-card.png",
   "assets/dragon-ball.png", "assets/dragon-ball-1.webp", "assets/dragon-ball-2.webp", "assets/dragon-ball-3.webp", "assets/dragon-ball-4.webp", "assets/dragon-ball-5.webp", "assets/dragon-ball-6.webp", "assets/dragon-ball-7.webp",
@@ -17,6 +21,8 @@ export const PUBLIC_FILES = Object.freeze([
 export const VERSIONED_FILES = Object.freeze(PUBLIC_FILES.filter((file) => /\.(?:css|js)$/.test(file)));
 
 export const CONTENT_TYPES = Object.freeze({
+  ".bin": "application/octet-stream",
+  ".json": "application/json; charset=utf-8",
   ".css": "text/css; charset=utf-8",
   ".html": "text/html; charset=utf-8",
   ".js": "text/javascript; charset=utf-8",

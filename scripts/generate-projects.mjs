@@ -1,7 +1,9 @@
 import { readFile, writeFile } from "node:fs/promises";
 import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { FEATURED_PROJECT_ID, PROJECTS } from "../data/projects.mjs";
+import { FEATURED_PROJECT_ID, PROJECTS, TOOLS } from "../data/projects.mjs";
+
+import { printFor } from "./tool-prints.mjs";
 
 const projectRoot = fileURLToPath(new URL("../", import.meta.url));
 const escape = value => String(value).replace(/[&<>"']/g, character => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[character]);
@@ -45,7 +47,16 @@ export function renderProjects(html, projects = PROJECTS, featuredId = FEATURED_
 export function renderIndex(html, projects = PROJECTS) {
   const featured = projects.find(project => project.id === FEATURED_PROJECT_ID);
   return replaceRegions(html, {
-    invitation: `<a href="${escape(projects.find(project => project.id === "ellmiott").demo.url)}">Train a tiny GPT</a> on a harbour verse or trace a keystroke through a Macintosh.`,
+    tools: TOOLS.map(tool => `<article class="tool" id="${escape(tool.id)}">
+            <a class="tool-demo" href="${escape(tool.demo.url)}">
+              ${printFor(tool.id)}
+              <span class="tool-kind">${escape(tool.label)}</span>
+              <h3>${escape(tool.displayName)} <span aria-hidden="true">↗</span></h3>
+            </a>
+            <p>${escape(tool.description)}</p>
+            <a class="source-link" href="${escape(tool.source)}" aria-label="${escape(tool.displayName)} source on GitHub">Source <span aria-hidden="true">↗</span></a>
+          </article>`).join("\n          "),
+    invitation: `<a class="play-lab" href="${escape(TOOLS[0].demo.url)}">Try the full lab <span aria-hidden="true">↗</span></a>`,
     cover: `<a class="bench-link" href="${escape(featured.demo.url)}">Inside ${escape(featured.displayName)} <span aria-hidden="true">↗</span></a>`,
     index: projects.map(project => `<li id="${project.id}" class="work-row">
             <div class="work-title"><img class="eb-stamp" src="/assets/stamps/${escape(project.id)}.png" width="48" height="48" alt="">

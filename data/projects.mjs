@@ -213,3 +213,23 @@ export const PROJECTS = Object.freeze([
     }
   }
 ].map(project => Object.freeze(project)));
+
+// Standalone utilities sit above the seven exhibits on the Studio radar.
+export const TOOLS = Object.freeze([
+  {
+    id: "emotion-detection-cnn", displayName: "Expression Lab", label: "Featured · Computer vision",
+    description: "Cover the face one square at a time. Which patch flips the score most? Inspect all four layers of filters from my university project, or try your own image privately.",
+  },
+  {
+    id: "daymark", displayName: "Daymark", label: "Daylight planner",
+    description: "Find a stretch of evening light on the Avalon Peninsula. Pick a spot and save the window to your calendar.",
+  },
+  {
+    id: "context-press", displayName: "Context Press", label: "Prompt builder",
+    description: "Fit project files into a smaller prompt. Compare the byte counts, review the text and export only what you need.",
+  },
+].map(tool => Object.freeze({
+  ...tool,
+  demo: { url: `https://elliottbarnes.ca/${tool.id}/` },
+  source: `https://github.com/elliottbarnes/${tool.id}`,
+})));

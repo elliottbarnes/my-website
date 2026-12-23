@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; object-src 'none'; frame-src 'none'; worker-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta name="referrer" content="no-referrer">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <meta name="description" content="Fit local code and notes into a review packet. Rank files by question, skip duplicates and inspect exact bytes before sharing.">
+  <link rel="canonical" href="https://elliottbarnes.ca/context-press/">
+  <title>Context Press · Elliott Barnes</title>
+  <link rel="icon" href="mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="site.css">
+  <script type="module" src="app.js"></script>
+  <script type="module" src="lab.js"></script>
+</head>
+<body>
+<a class="skip" href="#workbench">Skip to packet builder</a>
+<header>
+  <a class="home" href="https://elliottbarnes.ca/#context-press"><span>EB</span> Portfolio</a>
+  <nav aria-label="Project">
+    <a href="#lab">Lab</a>
+    <a href="#guide">Guide</a>
+    <a href="https://github.com/elliottbarnes/context-press">Source ↗</a>
+    <button id="theme" aria-label="Toggle light or dark appearance" title="Toggle appearance"><svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.7"/><path fill="currentColor" d="M12 3a9 9 0 0 1 0 18z"/></svg></button>
+  </nav>
+</header>
+<main>
+  <div class="intro">
+    <div>
+      <h1>Context Press<span>.</span></h1>
+      <p>Turn project files into a smaller prompt for Gemini or another model. Review every file locally before you share.</p>
+    </div>
+    <svg class="diagram" aria-hidden="true" viewBox="0 0 370 134" fill="none" stroke="currentColor" stroke-width="1.5">
+      <defs>
+        <pattern id="hatch" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(34)"><path d="M1 0v5" stroke-width="1.4"/></pattern>
+        <g id="roller"><circle r="26" fill="var(--ink)"/><circle r="18" stroke="var(--paper)"/><circle r="8" fill="var(--paper)"/><path d="M0-26v7M0 19v7M-26 0h7M19 0h7" stroke="var(--paper)"/></g>
+      </defs>
+      <path d="M3 12h12m-6-6v12M355 12h12m-6-6v12M3 122h12m-6-6v12M355 122h12m-6-6v12M4 67h362" stroke-dasharray="2 2" opacity=".6"/>
+      <path d="M20 29h40c50 0 55 35 131 35M20 43h38c49 0 57 22 133 22M20 57h38c50 0 71 9 133 9M20 105h40c50 0 55-35 131-35M20 91h38c49 0 57-22 133-22M20 77h38c50 0 71-9 133-9"/>
+      <path d="M30 120h95l37-42h24" stroke-dasharray="4 4"/>
+      <use href="#roller" x="188" y="35"/><use href="#roller" x="188" y="99"/>
+      <path d="M197 67h109" stroke="var(--spot)" stroke-width="5"/>
+      <path d="M269 46h63l17 17v36h-80z" fill="url(#hatch)"/>
+      <path d="M261 38h63l17 17v36h-80z" fill="var(--paper)"/>
+      <path d="M324 38v17h17M272 71h53M272 79h31"/><path stroke="var(--spot)" stroke-width="6" d="M272 53h32"/>
+      <g stroke="var(--spot)" stroke-width="4"><path d="M20 29h22M20 57h10M20 91h30M285 112h48"/></g>
+    </svg>
+  </div>
+  <noscript>JavaScript is required to process files in this tab. No files are sent to a server.</noscript>
+  <div class="bench" id="workbench">
+    <section class="source" aria-labelledby="source-title">
+      <div class="titlebar">
+        <h2 id="source-title">Source files</h2>
+        <button id="clear" class="minor">Clear all</button>
+      </div>
+      <div id="drop">
+        <div class="import-actions">
+          <button id="browse" class="primary">+ Add files</button>
+          <input type="file" multiple id="picker" hidden autocomplete="off">
+          <button id="open-paste" class="outline">Paste text</button>
+        </div>
+        <span>or drop text files here</span>
+      </div>
+      <div class="sample-line">
+        <span id="sample-note">Example project · Adding files replaces it.</span>
+        <button id="sample" class="minor" hidden>Load example</button>
+      </div>
+      <label class="question" for="task">Review question <span>Optional</span></label>
+      <textarea rows="2" id="task" placeholder="What should the model look for?" spellcheck="false" autocomplete="off" autocorrect="off" autocapitalize="off"></textarea>
+      <div class="listbar">
+        <span id="count"></span>
+        <div class="filter">
+          <label for="filter" class="sr">Filter source files</label>
+          <select id="filter">
+            <option value="all">All files</option>
+            <option value="in">Included</option>
+            <option value="out">Left out</option>
+          </select>
+        </div>
+      </div>
+      <ul id="list" aria-label="Files ranked by question relevance"></ul>
+      <p id="overflow" hidden></p>
+    </section>
+    <section class="reading" aria-labelledby="packet-title">
+      <div class="receipt">
+        <div class="titlebar">
+          <h2 id="packet-title">Review packet</h2>
+          <span class="mode" id="mode">Auto-fit</span>
+        </div>
+        <div class="size"><span id="estimate">0</span> <span>est. tokens</span></div>
+        <progress id="gauge" aria-label="Estimated token budget used" max="100" value="0"></progress>
+        <div class="budget">
+          <label for="limit">Token budget</label>
+          <input type="number" id="limit" value="300" min="64" max="1000000" inputmode="numeric" autocomplete="off">
+        </div>
+        <p class="hint">Rough estimate of one token per four UTF-8 bytes. Actual counts vary by model and language.</p>
+        <hr>
+        <div id="comparison">
+          <div><span>Source</span><span id="source-size"></span></div>
+          <progress id="before" aria-label="Source bytes" value="0" max="1"></progress>
+          <div><span>Packet</span><span id="packet-size"></span></div>
+          <progress id="after" aria-label="Packet bytes" value="0" max="1"></progress>
+        </div>
+        <div id="change" role="status"></div>
+        <p id="warning" hidden></p>
+        <div class="review-actions">
+          <button id="review" class="primary" disabled>Review &amp; export <span aria-hidden="true">→</span></button>
+          <button id="fit" class="outline" disabled>Auto-fit</button>
+        </div>
+      </div>
+      <p id="notice" role="status"></p>
+      <p class="tip"><span aria-hidden="true">✳</span> Auto-fit ranks whole files by your question, then size. Check a file yourself to switch to manual selection.</p>
+    </section>
+  </div>
+  <section id="lab" aria-labelledby="lab-title">
+    <div>
+      <p class="kicker">Newfoundland sample lab</p>
+      <h2 id="lab-title">How much context is enough?</h2>
+      <p>Try two fictional projects, a ferry board and a St. John’s night market. Choose a budget that keeps both the code and the test.</p>
+    </div>
+    <div class="lab-input">
+      <label for="preset">Sample budget</label>
+      <select id="preset">
+        <option value="160">160 tokens</option>
+        <option value="300" selected>300 tokens</option>
+        <option value="500">500 tokens</option>
+      </select>
+      <button class="primary" id="compare">Compare samples</button>
+    </div>
+    <p class="lab-note">Only the public sample names and this preset go to the host. Your files, question, counts and budget stay in the builder.</p>
+    <p role="status" id="lab-status"></p>
+    <div id="results"></div>
+  </section>
+  <details id="guide">
+    <summary>What stays out of the packet?</summary>
+    <p>Choose UTF-8 code or Markdown and text files. For a small section of a large file, paste just that snippet. Each tab accepts 100 entries, up to 256 KiB each and 3 MiB of readable input in total. Rejected entries still occupy a slot. Clear all to start fresh.</p>
+    <p>We skip common generated and sensitive filenames, unsupported formats, hidden characters, suspected credentials and exact duplicates. The app can only check names visible to the browser. Filters can miss private details. Use trusted files, remove sensitive data first and read the full packet before sharing it with any service.</p>
+    <p>Source bytes include readable duplicates and unselected text. Packet bytes include the question, a brief instruction and whole selected files with their labels. Paths above selected files are omitted. An edited question can change file order. Auto-fit takes the highest ranked files that fit, skipping larger ones as needed. The example starts at 300 estimated tokens. Your own files start at 4,000 unless you set a different budget.</p>
+  </details>
+</main>
+<footer><span>Context Press</span><span>Local builder · No model calls</span></footer>
+<dialog id="paste" aria-labelledby="paste-title">
+  <div class="titlebar"><h2 id="paste-title">Paste a snippet</h2><button class="minor" id="cancel">Cancel</button></div>
+  <label for="snippet">Use a short, redacted excerpt.</label>
+  <textarea id="snippet" rows="9" spellcheck="false" autocomplete="off" autocapitalize="off" autocorrect="off" autofocus></textarea>
+  <p id="paste-error" role="alert"></p>
+  <button class="primary" id="add">Add snippet</button>
+</dialog>
+<dialog id="proof" aria-labelledby="proof-title">
+  <div class="titlebar"><h2 id="proof-title">Review before sharing</h2><button id="back" class="minor" autofocus>Back</button></div>
+  <p id="proof-count"></p>
+  <p>Check for private details and unexpected instructions. Filters can miss both.</p>
+  <pre id="preview" tabindex="0" aria-label="Exact packet text"></pre>
+  <div class="review-actions"><button id="copy" class="primary">Copy packet</button><button id="download" class="outline">Save .txt</button></div>
+  <p id="result" role="status"></p>
+</dialog>
+</body>
+</html>

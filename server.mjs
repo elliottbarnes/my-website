@@ -1,5 +1,6 @@
 import { createServer } from "node:http";
 import { join, resolve } from "node:path";
+import { toolIndex } from "./scripts/tool-files.mjs";
 import { fileURLToPath } from "node:url";
 import { readFile } from "node:fs/promises";
 import { PUBLIC_FILES, assertRegularPublicFile, contentType } from "./scripts/public-files.mjs";
@@ -30,7 +31,7 @@ export function createPreviewServer({ root = projectRoot } = {}) {
     let file;
     try {
       const url = new URL(request.url || "/", "http://localhost");
-      file = decodeURIComponent(url.pathname).replace(/^\//, "") || "index.html";
+      file = toolIndex(decodeURIComponent(url.pathname).replace(/^\//, "") || "index.html");
     } catch {
       send(400, "Invalid URL", "text/plain; charset=utf-8");
       return;

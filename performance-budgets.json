@@ -3,5 +3,7 @@
   "eagerScriptCount": 6,
   "eagerCSSBytes": 70000,
   "htmlBytes": 43000,
-  "publicBytes": 2000000
+  "portfolioBytes": 2000000,
+  "toolBytes": 950000,
+  "publicBytes": 2950000
 }
