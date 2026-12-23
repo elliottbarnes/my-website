@@ -1,4 +1,4 @@
-// Deep Signal. All the art and collision geometry live on the same 160 × 120 grid.
+// Deep Signal. Nori and the whale calf share a 160 × 120, four-colour viewport.
 (() => {
   'use strict';
   const width = 496;
@@ -65,24 +65,40 @@
   }
 
   const sub = [
-    '.........0000..........',
-    '.........0330..........',
-    '.........020...........',
-    '.......0000000.........',
-    '......033333320000.....',
-    '..00000303030333330....',
-    '..033333333330000330...',
-    '...023322333000330330..',
-    '02.0031303320000330300.',
-    '00023313033200000003030',
-    '02022333333301000003030',
-    '01.0012222222011102200.',
-    '...02111222122000210...',
-    '..02200011111111100....',
-    '..000..0000000000......',
-    '........01....10.......',
-    '......000000000000.....'
+    '........00000..............',
+    '........03320..............',
+    '........020...000000.......',
+    '......0000000033333300.....',
+    '.....033223330000000330....',
+    '..0003333330011333110030...',
+    '..0233322201033333330100...',
+    '...023130201303333303010...',
+    '02.03313020133330333301000.',
+    '000233333201232333232010330',
+    '020223332201122000221010330',
+    '02.01222222001122211002000.',
+    '...02111012220000000210....',
+    '..02200011112222221100.....',
+    '..000..0000000000000.......',
+    '.........01.....10.........',
+    '.......0000000000000.......'
   ];
+  const calf = [
+    '................000................',
+    '00..............010.000000000......',
+    '0100.........0000100111111111000...',
+    '.01100000000011111111112221111100..',
+    '..01111111111111111111111111111100.',
+    '..00111111111111111111111101111110.',
+    '.011000002211111111111111301110000.',
+    '.010....0000022111111111111000220..',
+    '00..........00022111111222223330...',
+    '..............00221100233333300....',
+    '...............02110000000000......',
+    '..............02100................',
+    '.............0000..................'
+  ];
+  const note = ['...000..','...0330.','...03030','...03000','...030..','.00030..','033330..','03330...','.000....'];
   const jelly = [
     '....00000....','..003333300..','.03222222230.','0323222222230',
     '0322022022020','0222022022020','0102022020200','00.00.00.00.0'
@@ -101,8 +117,24 @@
     const jellies = [[142,72],[176,150],[250,110],[276,189],[352,151],[400,89],[408,207],[454,130]]
       .map(([x,home]) => ({x, y:home+12*sin(1.7*x), home, stun:0}));
     let x=45, y=65, vx=0, vy=0, facing=1, time=0, air=100, score=0, total=0;
-    let pulse, target, end=null, message='', immunity=0, refill=false, flash=0;
+    const pup = {x:107, y:27};
+    let pulse, echo, queued=false, target=logs[0], end=null, message='', immunity=0, refill=false, flash=0;
     const distance = obj => Math.hypot(x-obj.x,y-obj.y);
+
+    // The calf answers from a second location and holds the jellyfish still
+    // while the sub swims through. Echoes get stronger with each part of the song.
+    function scan(wave) {
+      if (!wave || time-wave.start > wave.range/130) return;
+      const r = (time-wave.start)*130;
+      const reached = obj => (wave.x-obj.x)**2 + (wave.y-obj.y)**2 <= r*r;
+      for (const box of logs) {
+        if (!box.seen && reached(box)) {
+          box.seen = true;
+          box.lit = time;
+        }
+      }
+      for (const j of jellies) if (reached(j)) j.stun = 1;
+    }
 
     function step(dt, held, pressed) {
       if (end) return;
@@ -118,20 +150,27 @@
       x = clamp(x + vx*dt, 12, width-13);
       y = clamp(y + vy*dt, 13, floor[round(x)]-10);
 
-      if (pressed.a && (!pulse || time-pulse.start > .8)) {
-        pulse = {x, y, start:time};
+      if (total) {
+        const px=clamp(x-32*facing,18,width-19);
+        pup.x += (px-pup.x)*dt*3;
+        pup.y += (clamp(y-22,18,floor[round(pup.x)]-9)-pup.y)*dt*4;
+      }
+      if (pressed.a) queued=true;
+      if (queued && (!pulse || time-pulse.start >= .8)) {
+        queued=false;
+        pulse = {x, y, start:time, range:96, answer:total};
         sound('ping');
+      }
+      if (pulse?.answer && time-pulse.start >= .45) {
+        echo = {x:pup.x, y:pup.y, start:time, range:55+12*pulse.answer};
+        pulse.answer = 0;
       }
       for (const j of jellies) {
         j.stun -= dt;
         j.y = j.home + 12*sin(1.7*j.x + time*1.5);
       }
-      if (pulse && time-pulse.start < .74) {
-        const radius = (time-pulse.start)*130;
-        const reached = obj => Math.hypot(pulse.x-obj.x,pulse.y-obj.y) <= radius;
-        for (const box of logs) if (reached(box)) box.seen = true;
-        for (const j of jellies) if (reached(j)) j.stun = 1;
-      }
+      scan(pulse);
+      scan(echo);
       for (const j of jellies) {
         if (immunity <= 0 && j.stun <= 0 && distance(j) < 13) {
           air -= 12;
@@ -155,44 +194,120 @@
           box.taken = true;
           total++;
           score += 250;
-          flash = .5;
+          flash = 1.25;
           sound('pick');
+          sound('call'+total);
           if (total === logs.length) {
             end = 'win';
             score += Math.max(0, 900 - round(time*10)) + round(air);
-            message = 'All four logs recovered in ' + time.toFixed(1) + 's with ' + Math.ceil(air) + '% air.';
+            message = 'The calf found her mum. The reef is clear. ' + time.toFixed(1) + 's · ' + Math.ceil(air) + '% air.';
           }
         } else if (!target || distance(box) < distance(target)) target = box;
       }
     }
 
     function stats() {
-      return {score, status:'Logs '+total+'/4 · Air '+Math.ceil(air)+'%', end, message};
+      return {score, beat:Math.min(total,3), status:'Logs '+total+'/4 · Air '+Math.ceil(air)+'%', end, message};
     }
 
-    // A distant humpback with a swept tail, ventral pleats and long flippers.
-    function whale(X,Y,t) {
-      if (Y < -25 || X < -76) return;
-      for (let i=0; i<68; i++) {
-        const center = Y + 5*sin(i*.06) - (i>44 ? (i-44)*.22*sin(t*1.8) : 0);
-        const thickness = round(10*Math.sqrt(1-((i-34)/34)**2) * (i<21 ? 1 : 1-(i-21)*.019));
-        const bottom = round(center)+thickness;
-        bar(X+i,round(center)-thickness,1,thickness*2+1,1);
-        if (i>1 && i<39) {
-          dot(X+i,bottom,1);
-          if (i%4) dot(X+i,bottom-1,2);
-          if (i>3 && i<19 && i%4!==1) dot(X+i,bottom-2,2);
-        }
-        if (i>46 && i<54) line(X+i,center-2,X+54,center-7,1);
-        if (i>57) {
-          line(X+i,center,X+74,center-7,1);
-          line(X+i,center,X+72,center+5,1);
+    // The last frame doubles as an ending print. Finch crosses above the
+    // reunion while the four recovered notes rise to the surface.
+    function reunion() {
+      water(0,-39,0);
+      bar(0,0,160,38,1);
+      for (let i=0;i<36;i++) dot((i*67)%160,(i*41)%27,i%4 ? 2 : 3);
+      for (let y=-9;y<=9;y++) {
+        const radius=round(Math.sqrt(81-y*y));
+        bar(129-radius,15+y,radius*2+1,1,3);
+      }
+      bar(110,19,24,1,2);
+      bar(116,21,13,1,2);
+      for (let i=0;i<160;i++) {
+        const hill=round(26+sin(i*.09)*4+sin(i*.26)*2);
+        bar(i,hill,1,39-hill,0);
+        if (i%3===0) dot(i,hill+3,2);
+        if (i<45) {
+          const bank=round(26+abs(i-18)*.45+sin(i*.7));
+          bar(i,bank,1,39-bank,0);
+          dot(i,bank,2);
         }
       }
-      for (let k=0;k<8;k++) line(X+19+k,Y+9,X+30,Y+22+sin(t)*2,1);
+      // Cape Spear light.
+      for (let j=0;j<12;j++) {
+        line(23,11,65,4+j,2);
+        bar(14-(j>>2),15+j,10+2*(j>>2),1,0);
+        bar(15-(j>>2),15+j,8+2*(j>>2),1,j>3 && j<8 ? 1 : 3);
+      }
+      line(23,11,65,10,3);
+      bar(13,13,12,2,0);
+      bar(15,8,8,5,0);
+      bar(17,9,4,4,3);
+      for (let i=0;i<5;i++) bar(19-i,4+i,1+2*i,1,0);
+      bar(18,23,2,4,0);
+      // Finch's mast, stack, wheelhouse, lit windows and tapered hull.
+      bar(94,7,1,16,0);
+      bar(95,8,6,3,2);
+      bar(73,12,7,12,0);
+      bar(73,14,7,2,2);
+      bar(87,16,18,7,3);
+      bar(85,15,22,2,0);
+      bar(68,22,40,8,3);
+      bar(65,21,46,1,0);
+      for (let i=71;i<107;i+=5) {
+        bar(i,23,3,4,0);
+        bar(i,24,2,2,2);
+        if (i>86) bar(i-2,18,3,2,0);
+      }
+      for (let j=0;j<9;j++) {
+        bar(55+j,29+j,66-j*2,1,j===0 ? 3 : j===1 || j===8 ? 0 : 1);
+      }
+      for (let i=68;i<110;i+=7) dot(i,33,3);
+      for (let i=0;i<13;i++) bar(28+i*2,36-i%3,5,1,3);
+      for (let y=51;y<=106;y++) {
+        for (let x=0;x<160;x++) {
+          if (y<91+round(7*sin(x*.08)) || (x+y)%2===0) {
+            const i=y*160+x;
+            if (pixels[i]===1) pixels[i]=2;
+          }
+        }
+      }
+      const X=76,Y=76;
+      for (let i=0; i<68; i++) {
+        const center = Y + 7*sin(i*.06) - (i>44 ? (i-44)*.2 : 0);
+        const thickness = round(14*Math.sqrt(1-((i-34)/34)**2) * (i<21 ? 1 : 1-(i-21)*.019));
+        const bottom = round(center)+thickness;
+        bar(X+i,round(center)-thickness-1,1,thickness*2+3,0);
+        bar(X+i,round(center)-thickness,1,thickness*2+1,1);
+        if (i>8 && i<33) dot(X+i,round(center)-thickness+1,2);
+        if (i>1 && i<39) {
+          bar(X+i,bottom-2,1,3,2);
+          if (i%4) dot(X+i,bottom-1,3);
+          if (i>3 && i<19 && i%4!==1) dot(X+i,bottom-3,2);
+        }
+        if (i>46 && i<54) line(X+i,center-2,X+54,center-10,1);
+        if (i>57) {
+          line(X+i,center,X+77,center-10,1);
+          line(X+i,center,X+74,center+7,1);
+        }
+      }
+      for (let k=0;k<11;k++) line(X+19+k,Y+9,X+32,Y+29,1);
+      line(X+19,Y+10,X+31,Y+29,0);
+      line(X+22,Y+14,X+30,Y+25,2);
       line(X+1,Y+1,X+13,Y+6,2);
-      dot(X+15,Y+5,0);
-      dot(X+14,Y+5,3);
+      bar(X+14,Y+4,3,3,0);
+      dot(X+14,Y+4,3);
+      sprite(calf,42,71);
+      sprite(sub,11,81);
+      for (let i=0;i<4;i++) sprite(note,49+i*13,53+round(4*cos(1.45*i)));
+      for (let i=0;i<7;i++) sprite(bubble,7+(i*13)%14,86-i*5);
+      for (let i=0;i<160;i++) {
+        const ridge=round(112+sin(i*.13)*2+sin(i*.47)*2);
+        bar(i,ridge,1,120-ridge,0);
+        dot(i,ridge,2);
+        if (i%22<4) {
+          for (let j=0;j<5+i%9;j++) dot(i+sin(j*.55),ridge-j,0);
+        }
+      }
     }
 
     function water(cx,cy,t) {
@@ -210,13 +325,12 @@
         bar(a,b,i%8+2,1,i%4 ? 2 : 1);
         bar(a+5,b+3,4,1,2);
       }
-      whale(82 - (cx>>1) - round((t*4)%390),25 - round(cy*.65) + round(2*sin(t)),t);
       for (let i=0; i<47; i++) {
         const a = (i*71 + 320 - (cx>>1) + t*2)%160;
         const b = (i*29 + 480 - (cy>>1) - (t*3)%120)%120;
         dot(a,b,b+cy>88 ? 2 : 3);
       }
-      for (let i=0; i<6; i++) {
+      for (let i=0; i<6 && cy>=0; i++) {
         const fx = (192 + 31 + 11*i - (cx>>1) - (t*8)%192 + 192)%192-16;
         sprite(fish,fx,38+round(5*sin(i*2+t))-(cy>>1));
       }
@@ -303,43 +417,77 @@
           }
         }
         sprite(jelly,a-6,b-6);
-        if (j.stun>0) bar(a-5,b-2,11,2,1);
+        if (j.stun>0) {
+          bar(a-5,b-2,11,2,1);
+          bar(a-4,b-2,2,1,0);
+          bar(a+2,b-2,2,1,0);
+          dot(a+4,b-8,3);
+          dot(a+6,b-10,2);
+        } else if (distance(j) < 33) {
+          bar(a-1,b-15,2,5,3);
+          bar(a-1,b-9,2,2,3);
+        }
       }
       for (const box of logs) {
         if (box.taken) continue;
         const a=box.x-cx, b=box.y-cy;
         if (box.seen) {
           sprite(log,a-5,b-5);
-          const lift=round(sin(5*t));
-          for (let i=0;i<4;i++) bar(a-3+i,b-12+i+lift,7-2*i,1,3);
+          sprite(note,a-4,b-17+round(sin(5*t)));
+          if (time-box.lit<1) {
+            const r=7+(reduced ? 1 : round(7*(1-time+box.lit)));
+            for (const dx of [-1,1]) for (const dy of [-1,1]) {
+              line(a+r*dx,b+r*dy,a+(r-3)*dx,b+r*dy,3);
+              line(a+r*dx,b+r*dy,a+r*dx,b+(r-3)*dy,3);
+            }
+          }
         } else {
-          const r=round(3+sin(4*t));
-          bar(a-r,b,2*r+1,1,3);
-          bar(a,b-r,1,2*r+1,3);
+          const r=round(4+sin(4*t));
+          for (let i=-r;i<=r;i++) {
+            const w=abs(i)>1 ? 0 : 1;
+            bar(a-w,b+i,w*2+1,1,3);
+            bar(a+i,b-w,1,w*2+1,3);
+          }
+          // Close enough to retrieve but still buried. Show the pulse symbol.
+          if (distance(box)<27) {
+            sprite(['..3.....3..','.3..3.3..3.','3..3...3..3','3..3.3.3..3','3..3...3..3','.3..3.3..3.','..3.....3..'],a-5,b-22);
+          }
         }
       }
     }
 
-    function sonar(cx,cy) {
-      if (!pulse) return;
-      const age = time-pulse.start;
-      if (age<.74) {
-        const r=age*130, n=Math.ceil(r*6.3);
+    function sonar(cx,cy,t) {
+      for (const wave of [pulse,echo]) {
+        if (!wave) continue;
+        const r=(time-wave.start)*130;
+        if (r>=wave.range) continue;
+        const n=Math.ceil(r*6.3);
         for (let i=0;i<n;i++) {
-          const angle = i*2*Math.PI/n;
-          if (r<70 || i%2) dot(pulse.x-cx + cos(angle)*r, pulse.y-cy + sin(angle)*r,3);
+          if (wave===echo && i%6>2) continue;
+          const angle=i*2*Math.PI/n, dx=cos(angle), dy=sin(angle);
+          if (r<wave.range*.75 || i%2) dot(wave.x-cx+dx*r,wave.y-cy+dy*r,3);
+          if (r>6 && i%4===0) dot(wave.x-cx+dx*(r-4),wave.y-cy+dy*(r-4),2);
         }
       }
-      if (target && age < 6 && distance(target)>24) {
-        // The needle follows the nearest remaining log, including offscreen ones.
+      if (target && distance(target)>26) {
+        // A persistent needle helps after a missed turn. A ping adds a trail
+        // that leads straight to the next recording, even if it's offscreen.
         const bearing = Math.atan2(target.y-y,target.x-x);
         const dx=cos(bearing), dy=sin(bearing);
-        const u=x-cx+dx*22, v=y-cy+dy*22;
-        for (let i=-10;i<=10;i++) {
-          for (let j=-10;j<=10;j++) {
+        const u=x-cx+dx*25, v=y-cy+dy*25;
+        if (pulse && time-pulse.start<4) {
+          for (let i=31+(t*15)%7;i<distance(target)-9;i+=7) {
+            const a=x-cx+dx*i, b=y-cy+dy*i;
+            bar(a,b+2,2,1,0);
+            bar(a,b,2,2,3);
+          }
+        }
+        for (let i=-14;i<=14;i++) {
+          for (let j=-14;j<=14;j++) {
             const along=i*dx+j*dy, across=abs(j*dx-i*dy);
-            if (along <= 8 && across <= .65*along) {
-              dot(u-i,v-j,along <= 6.5 && across <= .65*(along-2) ? 3 : 0);
+            if ((along<=9 && across<=.62*along) || (along>7 && along<=13 && across<=2.5)) {
+              const ink = (along<=7.5 && across<=.62*(along-2)) || (along>=6 && along<=11.5 && across<=1.5);
+              dot(u-i,v-j,ink ? 3 : 0);
             }
           }
         }
@@ -347,12 +495,23 @@
     }
 
     function draw(ctx) {
+      if (end==='win') {
+        reunion();
+        show(ctx);
+        return;
+      }
       const t=reduced ? 0 : time;
       const cx=clamp(round(x)-80,0,width-160), cy=clamp(round(y)-62,0,130);
       const u=round(x)-cx, v=round(y)-cy;
       water(cx,cy,t);
       wreck(cx,cy);
       reef(cx,cy,t);
+      const px=round(pup.x)-cx, py=round(pup.y)-cy+round(2*sin(3*t));
+      sprite(calf,px-17,py-6,pup.x>x);
+      if (flash>0) {
+        const lift=reduced ? 0 : round(7*(1.25-flash));
+        for (let i=0;i<total;i++) sprite(note,px-5*total+10*i,py-15-lift-i*2);
+      }
       // Cone of light. Only lift darker water one shade.
       for (let i=11;i<54;i++) {
         const a=u+i*facing;
@@ -369,12 +528,12 @@
         if (i%2) sprite(['.3.','323','.2.'],a,b);
         else dot(a,b,3);
       }
-      sprite(sub,u-11,v-9,facing<0);
+      sprite(sub,u-13,v-9,facing<0);
       const spin=round(3*sin(31*t));
-      bar(u-facing*11,v-abs(spin),1,2*abs(spin)+1,0);
-      if (flash>0) {
+      bar(u-facing*13,v-abs(spin),1,2*abs(spin)+1,0);
+      if (flash>.75 && !reduced) {
         for (let i=0;i<10;i++) {
-          const r=11+(.5-flash)*40;
+          const r=13+(1.25-flash)*40;
           dot(u+r*cos(i*.628),v+r*sin(i*.628),3);
         }
       }
@@ -383,7 +542,7 @@
         bar(u-12,v-15,24,5,0);
         bar(u-11,v-14,size,3,refill ? 3 : 2);
       }
-      sonar(cx,cy);
+      sonar(cx,cy,t);
       show(ctx);
     }
     return {step, draw, stats};

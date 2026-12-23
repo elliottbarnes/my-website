@@ -113,6 +113,11 @@ test('two simulated touch contacts jump for the first fish and a cancel clears b
     await runCallbacks(page,585);
     await expect(page.locator('#deck-pad .held')).toHaveCount(2);
     await expect(page.locator('#deck-points')).not.toHaveText('00000');
+    const left = await point('left',1);
+    await touch('touchMove',[left,jump]);
+    await expect(page.locator('[data-key=left]')).toHaveClass(/held/);
+    await expect(page.locator('[data-key=right]')).not.toHaveClass(/held/);
+    await expect(page.locator('[data-key=a]')).toHaveClass(/held/);
     await touch('touchCancel',[]);
     await expect(page.locator('#deck-pad .held')).toHaveCount(0);
   } finally { await context.close(); }
@@ -143,4 +148,49 @@ test('a Pixel Press drawing becomes the starting flag and survives returning to 
   expect(bytes).toEqual([3,7,15,27,63,126,20,40]);
   await page.locator('#arcade-close').click();
   expect(await page.locator('#ticket-print').evaluate(el=>el.toDataURL())).toBe(source);
+});
+
+test('the last chapter unlocks the illustrated ending only after a win, and persists', async ({page})=>{
+  const art = [], music = [];
+  page.on('request',r=>{
+    if (r.url().includes('/homecoming.')) art.push(r.url());
+    if (r.url().endsWith('.mp3')) music.push(r.url());
+  });
+  await openStudio(page);
+  await page.evaluate(()=>{
+    for (const id of ['puffin','wake','orbit']) localStorage.setItem('harbour.ferry.'+id,'1');
+  });
+  await page.locator('#arcade').click();
+  await expect(page.locator('#story-count')).toContainText('3/4');
+  await page.locator('#deck-story').click();
+  await expect(page.locator('#story-toggle')).toBeHidden();
+  await page.locator('#story-list [data-game=sonar]').click();
+  await page.locator('#deck-start').waitFor();
+  await controlledClock(page);
+  await page.keyboard.press('Enter');
+  await page.keyboard.down('ArrowRight');
+  // Dive below the wreck, surface over the reef and follow the final two signals.
+  let frame = 0, elapsed = 0;
+  for (const [frames, direction] of [[90],[135,'Down'],[140,'Down'],[110,'Up'],[95,'Up'],[48],[115,'Down'],[110,'Down'],[55]]) {
+    if (direction) await page.keyboard.down('Arrow'+direction);
+    await page.keyboard.press('Space');
+    frame += frames;
+    const ms = Math.round(frame * 1000/60);
+    await runCallbacks(page,ms-elapsed);
+    elapsed = ms;
+    if (direction) await page.keyboard.up('Arrow'+direction);
+    if (frame === 90) await expect(page.locator('#deck-hint')).toContainText('copying my pings');
+  }
+  await page.keyboard.up('ArrowRight');
+  await expect(page.locator('#deck-next')).toHaveText('Ending');
+  expect(art).toEqual([]);
+  await page.locator('#deck-next').click();
+  await expect(page.locator('#story-end')).toBeVisible();
+  await page.locator('#story-end img').evaluate(image=>image.decode());
+  expect(art.length).toBeGreaterThan(0);
+  expect(music).toEqual([]);
+  await page.reload();
+  await page.locator('#arcade').click();
+  await expect(page.locator('#story-count')).toContainText('4/4');
+  await expect(page.locator('.game-choice.won')).toHaveCount(4);
 });

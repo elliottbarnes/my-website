@@ -21,6 +21,12 @@ test('shelf art and cartridge logic load on demand, with readable controls and f
     expect(report.violations).toEqual([]);
   };
   await check();
+  await page.locator('#deck-story').click();
+  await expect(page.locator('#story-list button').first()).toBeFocused();
+  await check();
+  await page.keyboard.press('Escape');
+  await expect(page.locator('#deck-story')).toBeFocused();
+  await page.keyboard.press('ArrowRight');
   for (const [i,id] of games.entries()) {
     const button = page.locator('#game-pick-'+id);
     await expect(button).toBeFocused();
@@ -57,6 +63,9 @@ for (const [width,height] of [[320,568],[390,730],[653,320],[1024,768],[1280,720
       };
       await fits();
       await testInfo.attach('shelf',{body:await page.screenshot(),contentType:'image/png'});
+      await page.locator('#deck-story').tap();
+      await fits();
+      await page.locator('#arcade-back').tap();
       for (const id of games) {
         await page.locator('#game-pick-'+id).tap();
         await page.locator('#deck-start').waitFor();
@@ -70,6 +79,16 @@ for (const [width,height] of [[320,568],[390,730],[653,320],[1024,768],[1280,720
         await fits();
         await page.locator('#arcade-back').tap();
       }
+      await page.evaluate(games=>games.forEach(id=>localStorage.setItem('harbour.ferry.'+id,'1')),games);
+      await page.locator('#arcade-close').tap();
+      await page.locator('#arcade').click();
+      await expect(page.locator('#story-count')).toContainText('View ending');
+      await fits();
+      await page.locator('#deck-story').tap();
+      await expect(page.locator('#story-end')).toBeVisible();
+      await fits();
+      await page.locator('#story-toggle').tap();
+      await fits();
     } finally { await context.close(); }
   });
 }

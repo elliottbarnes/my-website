@@ -233,18 +233,41 @@ output color * (0.35 + 0.65 * glow);</code></pre></div>
       <h2 id="arcade-title">Harbour Arcade</h2>
       <section id="arcade-picker" aria-label="Choose a cartridge">
         <div class="deck-grid"></div>
-        <p class="deck-foot">Select a cartridge</p>
+        <button id="deck-story" type="button">
+          <span class="crew-strip" aria-hidden="true"><i data-game="wake"></i><i data-game="puffin"></i><i data-game="sonar"></i><i data-game="orbit"></i></span>
+          <span><strong>The Last Ferry</strong><small id="story-count"></small></span>
+          <span aria-hidden="true">→</span>
+        </button>
+      </section>
+      <section id="deck-book" hidden>
+        <div id="story-log">
+          <p>Fog swallowed the last ferry to St. John’s. Then a voice crackled over the radio. “This is Finch. Can anybody see our lights?”</p>
+          <p>Bring Finch home. Win all four games in any order.</p>
+          <div id="story-list"></div>
+        </div>
+        <div id="story-end" hidden>
+          <img alt="Finch sails into St. John’s beneath the northern lights, three pufflings overhead." width="650" height="366">
+          <div>
+            <p>One light blinked twice in the fog. Kit flashed the beacon twice in reply. Then every window on Finch lit up.</p>
+            <p>At the wharf, a little fox leapt off the ferry, still clutching a flashlight. “Told you I’d be home for breakfast.”</p>
+            <p>Kit hugged her sister. “You’re making the toast.”</p>
+          </div>
+        </div>
+        <div class="deck-row"><button type="button" id="story-toggle" hidden>See the ending</button></div>
       </section>
       <section id="arcade-console" hidden>
         <div class="deck-screen">
           <p class="deck-score"><span id="deck-status"></span><span id="deck-points"></span></p>
-          <canvas width="320" height="240" tabindex="-1" aria-describedby="deck-hint deck-status"></canvas>
+          <canvas width="320" height="240" tabindex="-1" aria-describedby="deck-hint deck-status deck-guide"></canvas>
         </div>
         <div class="deck-controls">
-          <p id="deck-result" role="status"></p>
-          <p id="deck-hint"></p>
+          <div class="deck-radio">
+            <i aria-hidden="true"></i>
+            <div><p id="deck-result" role="status"></p><p id="deck-hint" aria-live="polite"></p></div>
+          </div>
           <div class="deck-row">
             <button type="button" id="deck-start">Start</button>
+            <button type="button" id="deck-next" hidden>Next game</button>
             <button type="button" id="deck-restart" hidden>Restart</button>
           </div>
           <div id="deck-pad" hidden>
@@ -257,6 +280,7 @@ output color * (0.35 + 0.65 * glow);</code></pre></div>
             <button type="button" id="deck-pause">Pause</button>
             <button type="button" data-key="a"></button>
           </div>
+          <p id="deck-guide" hidden></p>
           <p id="deck-record"></p>
         </div>
       </section>

@@ -194,7 +194,7 @@ export async function verifySite(directory, { sourceRoot } = {}) {
       const url = new URL(raw, `${origin}/${paths[file]}`);
       const target = decodeURIComponent(url.pathname).slice(1);
       // Relative require calls are checked too. Non-resource strings are ignored.
-      if (!/\.(?:css|js|png|jpg|webp|svg|ttf|woff2|wasm|bin)$/.test(target)) continue;
+      if (!/\.(?:css|js|png|jpg|webp|mp3|svg|ttf|woff2|wasm|bin)$/.test(target)) continue;
       if (raw.includes("${")) throw new Error(`${file}: dynamic resource URL is not verifiable: ${raw}`);
       reference(raw, paths[file], { localOnly: true });
       if (incoming.has(target)) incoming.set(target, incoming.get(target) + 1);

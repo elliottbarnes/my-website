@@ -51,20 +51,81 @@
     return layer;
   }
 
-  function drone(g, d, t) {
-    g.save(); g.translate(round(d.x),round(d.y));
-    if (d.boss) g.scale(2,2);
-    const spread=sin(5*t+d.slot)*2;
+  // Each broken pair of panels exposes another ring of the transmitter.
+  function jammer(g,d,t) {
+    const banks = Math.ceil(d.hp/16);
+    const spread = sin(3*t)*2;
     for (const s of [-1,1]) {
-      poly(g,ink,s*5,-6,s*16,-11+spread,s*10,5,0,6);
-      poly(g,d.boss ? pink : '#f8683a',s*5,-4,s*14,-9+spread,s*9,2,0,5);
-      poly(g,gold,s*6,-3,s*14,-9+spread,s*7,0);
-      poly(g,ink,s*4,0,s*13,7+spread,s*6,6);
+      poly(g,ink,0,-14,24*s,-10,35*s,-21+spread,31*s,6,18*s,16,0,10);
+      poly(g,'#6956bb',12*s,-9,24*s,-7,32*s,-16+spread,29*s,4,19*s,13,10*s,6);
+      poly(g,pink,15*s,1,31*s,-12+spread,28*s,-3,17*s,9);
+      for(let i=0;i<banks;i++) {
+        const u=s*(30+i*8), y=spread+6-i*5;
+        poly(g,ink,u,y-10,u+10*s,y-19,u+7*s,y+6,u-s,y+11);
+        poly(g,'#da3e89',u+2*s,y-8,u+8*s,y-15,u+5*s,y+5,u+s,y+7);
+        poly(g,gold,u+2*s,y-8,u+8*s,y-15,u+3*s,y-2);
+      }
     }
-    disc(g,0,0,8,ink); disc(g,0,-1,6,d.flash>0 ? white : '#bc3566');
-    disc(g,0,0,5,'#68164e'); disc(g,0,1,3.5,d.warn ? white : gold);
-    disc(g,0,1,1.5,d.warn ? '#ed2841' : white);
+    disc(g,0,0,21,ink); disc(g,0,0,18,'#8d459f'); disc(g,0,0,15,ink);
+    for (let i=0;i<8;i++) {
+      const a=i*PI/4+t*(5-banks);
+      disc(g,cos(a)*17,sin(a)*17,2,d.warn ? white : pink);
+    }
+    const r=d.warn ? 12 : 9;
+    disc(g,0,0,r+2,'#b72963'); disc(g,0,0,r,d.flash>0?white:gold);
+    poly(g,'#c11d42',-r,0,0,-r,r,0,0,r);
+    disc(g,0,0,r*.4,white);
+  }
+  function drone(g,d,t,wave) {
+    g.save(); g.translate(round(d.x),round(d.y));
+    if (d.boss) jammer(g,d,t);
+    else {
+      const spread=sin(5*t+d.slot)*2;
+      for (const s of [-1,1]) {
+        if (wave===1) {
+          poly(g,ink,s*5,-6,s*16,-11+spread,s*10,5,0,6);
+          poly(g,'#f8683a',s*5,-4,s*14,-9+spread,s*9,2,0,5);
+          poly(g,gold,s*6,-3,s*14,-9+spread,s*7,0);
+          poly(g,ink,s*4,0,s*13,7+spread,s*6,6);
+        } else if(wave===2) {
+          poly(g,ink,0,-10,12*s,-6,18*s,3+spread,10*s,11+spread,8*s,2,0,6);
+          poly(g,gold,0,-8,11*s,-4,16*s,3+spread,12*s,7+spread,11*s,0,0,5);
+          disc(g,10*s,-4,3,ink); disc(g,10*s,-4,1.5,pink);
+        } else {
+          poly(g,ink,0,-13,16*s,-2,5*s,10+spread,0,14);
+          poly(g,'#bd89ff',0,-11,13*s,-2,4*s,7+spread,0,11);
+          poly(g,pink,0,-10,12*s,-2,4*s,-4,0,8);
+        }
+      }
+      disc(g,0,0,8,ink); disc(g,0,-1,6,d.flash>0 ? white : '#bc3566');
+      disc(g,0,0,5,'#68164e'); disc(g,0,1,3.5,d.warn ? white : gold);
+      disc(g,0,1,1.5,d.warn ? '#ed2841' : white);
+    }
+    if (d.warn) {
+      const y=d.boss?25:12;
+      poly(g,ink,-7,y,7,y,0,y+7);
+      poly(g,gold,-5,y+1,5,y+1,0,y+5);
+    }
     g.restore();
+  }
+
+  function transmission(g) {
+    // The two lights in the radio portrait belong to Kit's sister.
+    g.fillStyle=ink; g.fillRect(91,40,138,84);
+    g.strokeStyle=mint; g.lineWidth=2; g.strokeRect(93,42,134,80);
+    for(const s of [-1,1]) for(let i=0;i<3;i++) {
+      g.beginPath(); g.arc(160,82,82+i*13,s<0 ? PI-.27 : -.27,s<0 ? PI+.27 : .27);
+      g.strokeStyle=i===2?'#89c6da':mint; g.stroke();
+    }
+    poly(g,pink,111,83,208,83,195,97,122,97);
+    g.fillStyle=white; g.fillRect(123,70,69,13); g.fillRect(148,61,33,9);
+    g.fillStyle='#e55468'; g.fillRect(129,57,11,13);
+    for(let i=0;i<7;i++) {
+      g.fillStyle=ink; g.fillRect(126+i*9,73,6,6);
+      if(i===1 || i===5) {disc(g,129+i*9,76,7,'#ffcc5490');disc(g,129+i*9,76,3,white);}
+    }
+    g.fillStyle=mint; g.font='bold 11px monospace'; g.textAlign='center';
+    g.fillText('FINCH ONLINE',160,114);
   }
 
   function fighter(g, x, lean, shield, ready, t) {
@@ -90,7 +151,7 @@
 
   globalThis.HarbourOrbit = ({sound, reduced}) => {
     let bg, t=0, x=160, vx=0, life=4, invincible=0, shield=0, charge=0, fire=0;
-    let score=0, wave=0, clock=0, incoming=0, next=0, reflected=0, end=null;
+    let score=0, wave=0, clock=0, incoming=0, next=0, reflected=0, perfect=0, bonus=0, end=null;
     let enemies=[], shots=[], sparks=[];
     function spawn() {
       wave++; clock=0; incoming=1.4; next=0; shots=[];
@@ -121,7 +182,7 @@
     }
     function step(dt,held,pressed) {
       if(end) return;
-      t+=dt; clock+=dt; invincible-=dt; shield-=dt; charge-=dt; incoming-=dt; fire-=dt;
+      t+=dt; clock+=dt; bonus-=dt; invincible-=dt; shield-=dt; charge-=dt; incoming-=dt; fire-=dt;
       const dir=(held.right?1:0)-(held.left?1:0);
       vx+=(dir*198-vx)*.27;
       x=max(16,min(304,x+vx*dt));
@@ -143,6 +204,8 @@
           if(shield>0 && dist<26) {
             const target=enemies.reduce((a,d)=>abs(d.x-x)<abs(a.x-x)?d:a);
             b.enemy=false; b.returned=true; b.dy=-360; b.dx=(target.x-b.x)*360/(b.y-target.y);
+            // The first 150ms of a parry earns a precision bonus, even on a triple volley.
+            if(shield>.53) { perfect++; score+=125; bonus=.65; }
             score+=75; reflected++; sound('pick'); burst(b.x,b.y,mint);
           } else if(invincible<=0 && dist<11) {
             b.dead=true; invincible=1.3; life--; sound('hit'); burst(x,208,pink);
@@ -163,7 +226,7 @@
       sparks=sparks.filter(p=>p.life>0);
       enemies=enemies.filter(d=>d.hp>0);
       if(!enemies.length) {
-        if(wave===4) { end='win'; score+=life*250; sound('clear'); }
+        if(wave===4) { end='win'; shots=[]; sparks=[]; score+=life*250; sound('clear'); }
         else { spawn(); charge=0; sound('pick'); }
       }
     }
@@ -175,11 +238,17 @@
         g.fillRect(i*127%320,round((i*67+t*(19+i))%240),1,1+i%3);
       }
       for(const d of enemies) {
-        drone(g,d,reduced?0:t);
+        drone(g,d,reduced?0:t,wave);
         if(d.boss) {
           g.fillStyle=ink; g.fillRect(110,6,100,7);
           g.fillStyle=pink; g.fillRect(112,8,d.hp*2,3);
         }
+      }
+      if(end==='win') transmission(g);
+      else if(bonus>0) {
+        g.fillStyle=ink; g.fillRect(max(1,min(230,round(x)-44)),159,89,14);
+        g.fillStyle=mint; g.font='bold 11px monospace'; g.textAlign='center';
+        g.fillText('PERFECT +125',max(45,min(274,round(x))),170);
       }
       for(const b of shots) {
         if(b.enemy) {
@@ -199,8 +268,8 @@
     }
     spawn();
     return {step,draw,stats:()=>({
-      score,end,status:(wave===4?'Boss':'Wave '+wave+'/4')+' · Hull '+life+'/4',
-      message: reflected+' reflected. '+(end==='win'?'Airspace cleared!':'Reflect when the mint arc lights up.')
+      score,end,beat:wave-1,perfect,status:(wave===4?'Boss':'Wave '+wave+'/4')+' · Hull '+life+'/4',
+      message: reflected+' reflected. '+(end==='win'?'Finch is back on the radio!':'Reflect when the mint arc lights up.')
     })};
   };
 })();
