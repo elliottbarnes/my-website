@@ -153,6 +153,7 @@ export const PROJECTS = Object.freeze([
       "ariaLabel": "inspect the model ↗ — ellmiott"
     },
     "source": "https://github.com/elliottbarnes/ellmiott",
+    "experiment": { "kind": "attention", "label": "causal attention" },
     "preview": {
       "label": "text → tokens → attention → prediction",
       "html": ""
@@ -180,6 +181,7 @@ export const PROJECTS = Object.freeze([
       "ariaLabel": "shape the traffic ↗ — Batchline"
     },
     "source": "https://github.com/elliottbarnes/batchline",
+    "experiment": { "kind": "batch", "label": "bounded queue" },
     "preview": {
       "label": "arrivals → queue → batch → response",
       "html": ""
@@ -207,6 +209,7 @@ export const PROJECTS = Object.freeze([
       "ariaLabel": "inspect the checks ↗ — EvalDeck"
     },
     "source": "https://github.com/elliottbarnes/evaldeck",
+    "experiment": { "kind": "pointer", "label": "JSON pointer" },
     "preview": {
       "label": "fixtures → checks → baseline → regression",
       "html": ""

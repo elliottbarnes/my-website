@@ -20,11 +20,71 @@ test('the three home demos and Studio utility work as ordinary links with JavaSc
       .toHaveAttribute('href', repo + 'my-website/blob/main/assets/pixel-press.js');
     await expect(page.locator('a[href*="/context-press"]')).toHaveCount(0);
     await page.locator('[data-studio]').click();
+    await expect(page.locator('[data-sketch]')).toBeHidden();
     const utility = page.locator('a.context-link');
     await expect(utility).toBeVisible();
     await expect(utility).toHaveAttribute('href', 'https://elliottbarnes.ca/context-press/');
     await expect(page.locator('[data-demo]')).toHaveCount(7);
   } finally { await context.close(); }
+});
+
+test('Studio sketch picker opens the named project, announces it and returns to its source', async ({ page }) => {
+  const sketches = [
+    ['attention', 'Causal attention', 'ellmiott', 'ellmiott_gpt/model.py'],
+    ['batch', 'Bounded queue', 'batchline', 'src/inference_service/batching.py'],
+    ['pointer', 'JSON pointer', 'evaldeck', 'src/evaldeck/checks.py'],
+  ];
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await openStudio(page);
+  const picker = page.getByRole('combobox', { name: 'Replay a Studio sketch' });
+  const surface = page.getByRole('group', { name: 'interactive source code' });
+  const scene = page.locator('#scene'), feedback = scene.locator('#scene-feedback');
+  await expect(picker).toBeVisible();
+  await expect(surface).toHaveAccessibleDescription(/Escape to return to code/i);
+  await expect(feedback).toHaveRole('status');
+  await expect(feedback).toHaveAttribute('aria-live', 'polite');
+  for (const [width, height] of [[320, 568], [844, 375], [1280, 800]]) {
+    await page.setViewportSize({ width, height });
+    await picker.scrollIntoViewIfNeeded();
+    await picker.focus();
+    await expect(picker).toBeFocused();
+    expect(await picker.evaluate(node => {
+      const rect = node.getBoundingClientRect();
+      return rect.width >= 24 && rect.height >= 24 &&
+        document.elementFromPoint(rect.x + rect.width / 2, rect.y + rect.height / 2) === node;
+    }), `reachable picker at ${width}px`).toBe(true);
+    for (const [kind, label, repo, path] of sketches) {
+      await picker.selectOption({ label });
+      await expect(scene).toHaveAttribute('data-effect', kind);
+      await expect(picker).toHaveValue('');
+      await expect(surface).toBeFocused();
+      await expect(feedback).toContainText(label, { ignoreCase: true });
+      const name = repo + '/' + path;
+      await expect(scene.locator('[data-scene-file]')).toHaveText(name);
+      const source = scene.locator('[data-scene-source]');
+      await expect(source).toHaveAccessibleName('source ↗ — ' + name + ' on GitHub');
+      const link = new URL(await source.getAttribute('href'));
+      expect(link.origin).toBe('https://github.com');
+      const pinned = link.pathname.match(/^\/elliottbarnes\/([^/]+)\/blob\/[a-f0-9]{40}\/(.+)$/);
+      expect(pinned?.slice(1)).toEqual([repo, path]);
+      expect(link.hash).toMatch(/^#L\d+-L\d+$/);
+      await expect(scene.locator('[data-scene-demo]')).toHaveAttribute('href', await page.locator('#' + repo + ' [data-demo]').getAttribute('href'));
+      expect(await scene.evaluate(node => document.documentElement.scrollWidth <= innerWidth + 1 &&
+        node.scrollWidth <= node.clientWidth + 1), `${label} fits at ${width}px`).toBe(true);
+      if (kind === 'attention') {
+        // A reset picker must let a visitor replay the very same option.
+        await page.keyboard.press('Escape');
+        await expect(scene).toHaveAttribute('data-effect', '');
+        await expect(feedback).toContainText(/returned to source code/i);
+        await expect(surface).toBeFocused();
+        await expect(scene.locator('[data-scene-file]')).toHaveText(name);
+        await picker.selectOption({ label });
+        await expect(scene).toHaveAttribute('data-effect', kind);
+      }
+    }
+    await page.keyboard.press('Escape');
+    await expect(scene).toHaveAttribute('data-effect', '');
+  }
 });
 
 test('the university checkpoint reacts to light, scans patches and processes images without a network round trip', async ({ page, context, baseURL }) => {

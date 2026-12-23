@@ -161,7 +161,7 @@ test("source glyphs travel into effect text and return toward their original cel
   const settled = draw("history", { glyphs, history, amount: 1 });
   const returning = draw("history", { glyphs, history, amount: .001 });
   assert.equal(opening.calls.text[0].value, "=");
-  assert.equal(settled.calls.text[0].value, "g");
+  assert.equal(settled.calls.text[0].value, "git log --oneline");
   assert.equal(returning.calls.text[0].value, "=");
   assert.ok(Math.hypot(returning.calls.text[0].x - 45, returning.calls.text[0].y - 24) < .01);
   assert.ok(Math.hypot(settled.calls.text[0].x - 45, settled.calls.text[0].y - 24) > 20);
@@ -417,8 +417,85 @@ test('refined diagrams use substantial geometry with readable titles at the 330p
   }
 });
 
+const projectSketches = ['attention', 'batch', 'pointer'];
+
+test('causal attention masks future keys and normalizes each visible prefix before rounding', () => {
+  // Dot products for the six toy embeddings, restricted to earlier tokens and self.
+  const rows = [[1], [0,5], [0,1,1], [1,0,0,1], [0,4,2,0,5], [0,6,2,0,6,8]];
+  for (const [i, scores] of rows.entries()) {
+    const { calls } = draw('attention', { time: i * 900, muted: 'masked', highlight: 'query' });
+    const weights = scores.map(dot => Math.exp(dot / Math.sqrt(3)));
+    const total = weights.reduce((sum, weight) => sum + weight);
+    const labels = calls.text.filter(p => p.value.endsWith('%')).sort((a,b) => a.x - b.x);
+    assert.deepEqual(labels.map(p => p.value), weights.map(weight => Math.round(100 * weight / total) + '%'));
+    assert.equal(calls.fills.filter(p => p.color === 'query').length, i + 1);
+    assert.equal(calls.fills.filter(p => p.color === 'masked').length, 15);
+  }
+  const peak = pointerY => Math.max(...draw('attention', { time: 4950, pointerY }).calls.text
+    .filter(p => p.value.endsWith('%')).map(p => parseInt(p.value, 10)));
+  assert.ok(peak(-1) > peak(0) && peak(0) > peak(1), 'increasing temperature flattens the distribution');
+});
+
+test('bounded queue dispatches FIFO, rejects over-capacity work and drains before replay', () => {
+  const arrivals = [2, 1, 2, 3, 1, 3, 1, 1, 3, 2, 1];
+  for (const [pointerX, capacity] of [[-1, 4], [-.5, 5], [0, 6], [.5, 7], [1, 8]]) {
+    let submitted = 0, previous = 0, dispatched = 0;
+    for (let tick = 0; tick <= 18; tick++) {
+      // Sample after movement has settled, just before the next arrival.
+      const { calls, bounds } = draw('batch', { width: 740, time: (tick + 1) * 420 - 1, pointerX });
+      const label = calls.text.find(p => p.value.startsWith('queue '));
+      const [, depth, limit, sent, rejected] = label.value.match(/^queue (\d+)\/(\d+) · sent (\d+) · full (\d+)$/).map(Number);
+      submitted += arrivals[tick] ?? 0;
+      assert.equal(limit, capacity);
+      assert.equal(sent - dispatched, tick % 3 === 0 ? Math.min(3, previous) : 0);
+      assert.equal(depth, Math.min(capacity, previous - (sent - dispatched) + (arrivals[tick] ?? 0)));
+      assert.equal(depth + sent + rejected, submitted, 'each job must be accounted for exactly once');
+      if (capacity === 4 && tick === 3) {
+        const slots = calls.text.filter(p => /^\d\d$/.test(p.value) && p.x < bounds.left + bounds.w * .8);
+        assert.deepEqual(slots.sort((a,b) => b.x - a.x).map(p => p.value), ['04', '06', '07', '08'],
+          '01–03 were served first, 05 was refused while full and 04 remains at the head');
+      }
+      previous = depth;
+      dispatched = sent;
+    }
+    assert.equal(previous, 0);
+  }
+});
+
+test('JSON pointer follows decoded keys and array indices, then reports the matching value', () => {
+  for (const [pointerX, path, route, result] of [
+    [-1, '/sea~1sky/0/name', ['sea/sky', '0', 'name fog'], 'fog'],
+    [0, '/sea~1sky/1/code', ['sea/sky', '1', 'code 32'], '32'],
+    [1, '/air~0temp/low', ['air~temp', 'low'], '2'],
+  ]) {
+    const keys = path.slice(1).split('/');
+    for (let step = 0; step <= keys.length; step++) {
+      const { calls } = draw('pointer', {
+        time: step * 1200, pointerX, ink: 'selected', muted: 'inactive', accent: 'header', highlight: 'status',
+      });
+      assert.ok(calls.text.some(p => p.value === path));
+      assert.deepEqual(calls.text.filter(p => p.color === 'selected').map(p => p.value), route.slice(0, step + 1));
+      const message = step < keys.length ? 'read  →  ' + keys[step] : 'result  →  ' + result;
+      assert.ok(calls.text.some(p => p.value === message), message);
+    }
+  }
+});
+
+test('project labels fit the short fallback canvas at either pointer extreme', () => {
+  for (const kind of projectSketches) for (const height of [110, 166, 350]) {
+    for (const pointer of [-1, 1]) for (const time of [0, 2500, 4950]) {
+      const { calls, bounds } = draw(kind, { width: 280, height, time, pointerX: pointer, pointerY: pointer });
+      for (const p of calls.text) {
+        const label = `${kind} / ${p.value} at ${height}px`;
+        assert.ok(p.y - p.size / 2 >= bounds.top && p.y + p.size / 2 <= bounds.bottom, label);
+        assert.ok(p.x >= bounds.left && p.x + p.value.length * p.size * .6 <= bounds.right, label);
+      }
+    }
+  }
+});
+
 test('geometric scenes, short fallbacks and advertised drag bounds agree without escaping their panel', () => {
-  for(const kind of ['tokens','sort','graph','automaton','interference']) for(const width of [280,354,760]) for(const height of [166,350]) for(const time of [0,1500,4800]) {
+  for(const kind of ['tokens','sort','graph','automaton','interference',...projectSketches]) for(const width of [280,354,760]) for(const height of [166,350]) for(const time of [0,1500,4800]) {
     const args={width,height,time,amount:1,anchor:{x:.9,y:.1},pull:{x:40,y:-20}};
     const {calls,bounds}=draw(kind,args), advertised=effects.bounds(kind,args);
     for(const key of ['left','right','top','bottom']) assert.equal(bounds[key],advertised[key]);
@@ -434,7 +511,7 @@ test('geometric scenes, short fallbacks and advertised drag bounds agree without
 });
 
 test('solid geometry fades away before glyphs return to source cells', () => {
-  for(const kind of ['tokens','sort','graph','automaton','interference']) {
+  for(const kind of ['tokens','sort','graph','automaton','interference',...projectSketches]) {
     const source={glyph:'X',x:30,y:50,size:12};
     const closing=draw(kind,{amount:.001,glyphs:[source],width:354,height:350});
     assert.ok(closing.calls.text.some(p=>p.value==='X'&&Math.hypot(p.x-source.x,p.y-source.y)<.01));

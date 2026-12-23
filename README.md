@@ -4,7 +4,7 @@ Move the harbour seal’s smile slider one step left, or try the right edge to f
 
 ## Three things to try
 
-1. **Expression Lab** starts with the 2021 CNN and a hand-drawn harbour seal. The [live camera model](https://github.com/elliottbarnes/emotion-detection-cnn/blob/main/scripts/real/METHOD.md) uses a separate classifier trained on acted clips. It matched 247 of 452 face-only vote winners on 20 held-out actors. Camera frames stay on the device.
+1. **Expression Lab** starts with the 2021 CNN and a hand-drawn harbour seal. The [live camera model](https://github.com/elliottbarnes/emotion-detection-cnn/blob/main/scripts/ensemble/METHOD.md) combines two local classifiers. It matched 283 of 452 face-only vote winners across 20 actors held out of fitting. The comparison is exploratory. Open **Behind the broadcast → Test this device** to check worker speed without enabling the camera. Camera frames stay on the device.
 2. **Daymark** starts at Cape Spear. Move the date slider to shift the sunset along the horizon. The illustration reads time and bearing from the same [solar calculations](daymark/solar.js) as the seven-location tool.
 3. **Pixel Press** is an 8 × 8 bitmap editor. Flip a bit and the ticket at the bottom changes. Take the ticket into [Interactive Studio](https://elliottbarnes.ca/#studio) and tap **Decode**. The leftmost pixel in each row is worth 128, the rightmost just 1. A URL fragment carries the eight bytes and can be shared. It can appear in browser history. No drawing endpoint or account is required.
 
@@ -133,7 +133,19 @@ This is a computed educational example on `y² = x³ + 2x + 2 (mod 17)`, base po
 
 ## More source discoveries
 
-Source taps now interleave twelve experiments per project, with six new forms: Fourier synthesis, a Lorenz attractor, a golden-angle seed spiral, shortest-path search, quadtree subdivision, and image convolution. The source portrait appears once every 36 discoveries (previously every nine), and the last six experiments are excluded even when the displayed source changes. Git-history inspection does not consume the rotation. Focus the source and press **N** to discover the next experiment; Space still toggles the current graphic and Escape returns to code.
+Open **Sketches** above the editor to replay any of 15 studies grouped by project. The source link follows the selected file and its exact commit. The original tap and keyboard rotation remains available.
+
+| Project | What to look for |
+| --- | --- |
+| ellmiott | Raise or lower temperature to see causal attention redistribute over a six-word sentence. The future stays masked. |
+| Batchline | Move sideways to change queue capacity. Three jobs can leave every third tick. Watch the queue drain after a burst. |
+| Evaldeck | Follow an escaped JSON pointer from a key through an array index to its value. |
+| Architecture Lab | Watch the eight bytes of your Pixel Press ticket scan into the framebuffer, inspect a quadtree or slide a Laplacian kernel. |
+| Pixel Language | Change two-source interference, mix Fourier harmonics, follow two trajectories in the Lorenz system or perturb a golden-angle spiral. |
+| Glassbox | Follow a token into a target operation or compare adjacent bars in a bubble sort. |
+| Automata Lab | Watch a FIFO frontier, find a shortest route through a maze or grow a Rule 110 pattern. |
+
+The sketches run on bounded local examples. The attention example uses small illustrative vectors. It does no language model inference. The code pane never executes source text. The source portrait appears once every 36 discoveries (previously every nine), and the last six experiments are excluded even when the displayed source changes. Git-history inspection does not consume the rotation. Focus the source and press **N** to discover the next experiment; Space still toggles the current graphic and Escape returns to code.
 
 The settled diagrams use solid geometry: a corridor search wave and traced route, adaptive spatial partitions, a sliding image kernel, an oscilloscope with harmonic vectors, a depth-shaded Lorenz trajectory, seed spirals, connected graph nodes, moving sort bars, and a shaded interference surface. Architecture Lab opens with a packed-byte framebuffer scan that decodes each byte into eight pixels. Source characters still travel into and out of each instrument. Active scenes have a 350px drawing area, larger labels, and no competing decorative input display.
 

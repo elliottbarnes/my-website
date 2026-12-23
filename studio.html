@@ -40,7 +40,18 @@
             <p id="decode" role="status">Tap a line of code to see it run.</p>
           </div>
           <div class="scene" id="scene">
-            <div class="scene-heading"><span aria-hidden="true">~/projects</span><button type="button" data-scene-file aria-label="architecture-lab/src/framebuffer.js — Show this project’s Git history" title="git history">architecture-lab/src/framebuffer.js</button></div>
+            <div class="scene-heading"><span aria-hidden="true">~/projects</span><button type="button" data-scene-file aria-label="architecture-lab/src/framebuffer.js — Show this project’s Git history" title="git history">architecture-lab/src/framebuffer.js</button>
+              <select data-sketch hidden aria-label="Replay a Studio sketch">
+                <option value="">Sketches</option>
+                <optgroup label="pixel-language"><option value="interference">Wave interference</option><option value="phyllotaxis">Golden spiral</option><option value="attractor">Lorenz flow</option><option value="fourier">Fourier synthesis</option></optgroup>
+                <optgroup label="architecture-lab"><option value="object">Ticket scanout</option><option value="quadtree">Quadtree</option><option value="convolution">Convolution</option></optgroup>
+                <optgroup label="ellmiott"><option value="attention">Causal attention</option></optgroup>
+                <optgroup label="batchline"><option value="batch">Bounded queue</option></optgroup>
+                <optgroup label="evaldeck"><option value="pointer">JSON pointer</option></optgroup>
+                <optgroup label="glassbox"><option value="tokens">Token pipeline</option><option value="sort">Bubble sort</option></optgroup>
+                <optgroup label="automata-lab"><option value="graph">Breadth-first search</option><option value="pathfinding">Shortest path</option><option value="automaton">Rule 110</option></optgroup>
+              </select>
+            </div>
             <div class="scene-body" tabindex="0" role="group" aria-label="interactive source code" aria-describedby="scene-instructions">
               <pre class="code-wall" aria-hidden="true"><code id="code-wall">export function byteLocation(x, y) {
   requireInteger(x, 'x'); requireInteger(y, 'y');
@@ -182,17 +193,17 @@ output color * (0.35 + 0.65 * glow);</code></pre></div>
 <span class="syntax-comment">// step through a string</span>
 <span class="syntax-comment">// see exactly why it matches</span></code></pre></div>
             </article>
-            <article id="ellmiott" class="terminal-panel" data-panel="ellmiott" data-project-label="ellmiott" data-project-aliases="" data-project-search="attention gpt model tokens prediction transformer ai" tabindex="-1" aria-labelledby="ellmiott-title">
+            <article id="ellmiott" class="terminal-panel" data-panel="ellmiott" data-project-label="ellmiott" data-project-aliases="" data-project-search="attention gpt model tokens prediction transformer ai" data-experiment="attention" data-experiment-label="causal attention" tabindex="-1" aria-labelledby="ellmiott-title">
               <p class="prompt"><span>elliott@dev</span> ~/projects <span class="prompt-command">› open ellmiott</span></p><p class="project-kind">05 / Language model</p><h2 id="ellmiott-title">ellmiott</h2><p class="project-description">Train a tiny GPT on your own writing. See what it predicts, then step through an agent’s decisions.</p>
               <div class="project-actions"><a data-demo="ellmiott" href="https://elliottbarnes.github.io/ellmiott/" aria-label="inspect the model ↗ — ellmiott">inspect the model ↗</a><a data-source="ellmiott" href="https://github.com/elliottbarnes/ellmiott" aria-label="source ↗ — ellmiott on GitHub">source ↗</a></div>
               <img class="project-screenshot" src="/assets/projects/ellmiott.jpg" width="1280" height="720" alt="ellmiott interactive browser demo" loading="lazy" decoding="async"><div class="code-preview"><div>text → tokens → attention → prediction</div></div>
             </article>
-            <article id="batchline" class="terminal-panel" data-panel="batchline" data-project-label="batchline" data-project-aliases="" data-project-search="batch batching queue backpressure inference scheduling" tabindex="-1" aria-labelledby="batchline-title">
+            <article id="batchline" class="terminal-panel" data-panel="batchline" data-project-label="batchline" data-project-aliases="" data-project-search="batch batching queue backpressure inference scheduling" data-experiment="batch" data-experiment-label="bounded queue" tabindex="-1" aria-labelledby="batchline-title">
               <p class="prompt"><span>elliott@dev</span> ~/projects <span class="prompt-command">› open batchline</span></p><p class="project-kind">06 / Inference infrastructure</p><h2 id="batchline-title">batchline</h2><p class="project-description">Change incoming traffic and watch a bounded queue batch requests or reject work.</p>
               <div class="project-actions"><a data-demo="batchline" href="https://elliottbarnes.github.io/batchline/" aria-label="shape the traffic ↗ — Batchline">shape the traffic ↗</a><a data-source="batchline" href="https://github.com/elliottbarnes/batchline" aria-label="source ↗ — Batchline on GitHub">source ↗</a></div>
               <img class="project-screenshot" src="/assets/projects/batchline.jpg" width="1280" height="720" alt="batchline interactive browser demo" loading="lazy" decoding="async"><div class="code-preview"><div>arrivals → queue → batch → response</div></div>
             </article>
-            <article id="evaldeck" class="terminal-panel" data-panel="evaldeck" data-project-label="evaldeck" data-project-aliases="" data-project-search="evaluation eval contracts checks regressions baseline answers ai" tabindex="-1" aria-labelledby="evaldeck-title">
+            <article id="evaldeck" class="terminal-panel" data-panel="evaldeck" data-project-label="evaldeck" data-project-aliases="" data-project-search="evaluation eval contracts checks regressions baseline answers ai" data-experiment="pointer" data-experiment-label="JSON pointer" tabindex="-1" aria-labelledby="evaldeck-title">
               <p class="prompt"><span>elliott@dev</span> ~/projects <span class="prompt-command">› open evaldeck</span></p><p class="project-kind">07 / Output contracts</p><h2 id="evaldeck-title">evaldeck</h2><p class="project-description">Edit a saved AI answer and see which output checks pass, fail, or regress against a baseline.</p>
               <div class="project-actions"><a data-demo="evaldeck" href="https://elliottbarnes.github.io/evaldeck/" aria-label="inspect the checks ↗ — EvalDeck">inspect the checks ↗</a><a data-source="evaldeck" href="https://github.com/elliottbarnes/evaldeck" aria-label="source ↗ — EvalDeck on GitHub">source ↗</a></div>
               <img class="project-screenshot" src="/assets/projects/evaldeck.jpg" width="1280" height="720" alt="evaldeck interactive browser demo" loading="lazy" decoding="async"><div class="code-preview"><div>fixtures → checks → baseline → regression</div></div>

@@ -79,6 +79,57 @@
   const quiet = () => reduced.matches || root.dataset.motion === 'paused';
   function announce(text) { status.textContent = text; }
   function stop() { cancelAnimationFrame(frame); frame = 0; started = null; action.textContent = round >= 5 ? 'train again' : 'charge ki'; action.setAttribute('aria-pressed', 'false'); }
+  // One small printed backdrop, shared across all five rounds. Moving cues
+  // stay in front of it so a release never depends on the scenery's timing.
+  let shore;
+  function twilight() {
+    if (shore) return shore;
+    shore = document.createElement('canvas');
+    shore.width = 360; shore.height = 230;
+    const g = shore.getContext('2d');
+    if (!g) return shore;
+    function bar(color, x, y, w, h) {
+      g.fillStyle = color;
+      g.fillRect(x, y, w, h);
+    }
+    function ridge(color, heights) {
+      g.fillStyle = color;
+      g.beginPath(); g.moveTo(0, 146);
+      for (let i = 0; i < heights.length; i++) {
+        const x = i * 12;
+        g.lineTo(x, heights[i]); g.lineTo(x + 12, heights[i]);
+      }
+      g.lineTo(360, 146); g.fill();
+    }
+    // Bands of deep violet, last light on the headlands, a low sun at sea.
+    ['#231b46','#352452','#4d2e69','#763872','#b84970','#df5a68','#ff8360','#ffa65d']
+      .forEach((color, i) => bar(color, 0, 18*i, 360, 18));
+    for (let i = 0; i < 44; i++) bar('#ffdc99', i*109%360, i*61%88, 1+i%2, 1);
+    bar('#e67885', 0,77,52,3); bar('#e67885',12,80,63,2);
+    bar('#f7847c', 257,83,103,3); bar('#f7847c',234,86,74,2);
+    const sun = [10,17,22,26,29,31,33,34,35,36,36,36,35,34,33];
+    sun.forEach((r,i) => bar(i < 7 ? '#fff6af' : '#ffd36d',192-r,88+4*i,2*r,i < 7 ? 4 : 3));
+    ridge('#805077',[105,109,110,116,117,124,116,111,110,114,120,126,128,132,136,140,142,140,138,136,131,125,126,116,112,105,113,111,109,105]);
+    ridge('#35335b',[112,121,124,127,136,135,130,125,129,133,133,138,139,143,144,144,144,144,143,144,142,139,138,134,135,128,132,121,119,115]);
+    bar('#27647e',0,146,360,30);
+    for (let i=0; i<42; i++) bar(i%3 ? '#448c99' : '#78d8cb',i*131%360,147+i*13%29,4+i%9,1);
+    for (let i=0; i<8; i++) bar(i%2 ? '#ffbd6f' : '#ffe895',165+i*7%24,146+4*i,52-5*i,2);
+    for (const x of [4,20,43,106,320,342,352]) {
+      for (let i=0; i<5; i++) bar('#182443',x-i*2,117+x%23+5*i,4+i*4,5);
+      bar('#182443',x+1,142+x%23,2,27);
+    }
+    bar('#181732',0,175,360,55);
+    bar('#ffd7a4',0,175,360,3);
+    bar('#fb7a57',0,178,360,4);
+    for (let x=-36;x<410;x+=36) {
+      g.strokeStyle = '#63517a'; g.lineWidth = 1;
+      g.beginPath(); g.moveTo(x,182); g.lineTo(x+(x-180)*.34,230); g.stroke();
+      bar('#8c364e',x,178,2,4);
+    }
+    bar('#624568',0,194,360,1); bar('#624568',0,220,360,1);
+    for (let y=2;y<230;y+=4) bar('#140f3122',0,y,360,1);
+    return shore;
+  }
   function draw(now = performance.now()) {
     if (!ctx || !dialog.open || mode !== 'ki') return;
     const p = energy / 100, active = started !== null;
@@ -90,16 +141,9 @@
       ctx.beginPath(); ctx.arc(x, y, radius, 0, Math.PI * 2); ctx.fillStyle = fill; ctx.fill();
       if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = 2; ctx.stroke(); }
     };
-    ctx.fillStyle = '#80ddea'; ctx.fillRect(0, 0, 360, 230);
-    ctx.fillStyle = '#b7f0ed'; ctx.fillRect(0, 83, 360, 80);
-    for (let x = -20; x < 380; x += 75) {
-      circle(x, 156, 32, '#f8f4d9', null); circle(x + 28, 169, 38, '#f8f4d9', null);
-    }
-    ctx.fillStyle = '#46a895'; ctx.beginPath(); ctx.moveTo(0, 147); ctx.lineTo(30, 94); ctx.lineTo(63, 143); ctx.lineTo(110, 104); ctx.lineTo(155, 165); ctx.lineTo(0, 165); ctx.fill();
-    ctx.fillStyle = '#e8b761'; ctx.fillRect(0, 180, 360, 50);
-    ctx.fillStyle = '#fff1cf'; ctx.fillRect(0, 173, 360, 15);
-    ctx.strokeStyle = '#c49150'; ctx.lineWidth = 1;
-    for (let x = -60; x < 420; x += 60) { ctx.beginPath(); ctx.moveTo(180 + (x - 180) * .55, 188); ctx.lineTo(x, 230); ctx.stroke(); }
+    ctx.drawImage(twilight(),0,0);
+    ctx.fillStyle = '#201635';
+    ctx.beginPath(); ctx.ellipse(82,176,45,4,0,0,Math.PI*2); ctx.fill();
     // A readable training stance: orange gi, blue boots, dark hair and forward hands.
     ctx.strokeStyle = ink; ctx.lineWidth = 3; ctx.lineJoin = 'round';
     ctx.fillStyle = '#f78c3e'; ctx.beginPath(); ctx.moveTo(69, 115); ctx.lineTo(89, 116); ctx.lineTo(99, 147); ctx.lineTo(111, 170); ctx.lineTo(95, 173); ctx.lineTo(79, 151); ctx.lineTo(68, 174); ctx.lineTo(52, 170); ctx.lineTo(64, 143); ctx.closePath(); ctx.fill(); ctx.stroke();
@@ -110,8 +154,24 @@
     ctx.strokeStyle = '#ffd391'; ctx.lineWidth = 7; ctx.stroke(); circle(123, 121, 5, '#ffd391');
     // The destination seal stays visible behind the beam; a perfect hit earns gold rays.
     const won = hasResult && resultHit;
+    ctx.fillStyle = '#1b1a42';
+    ctx.beginPath(); ctx.ellipse(286,174,32,4,0,0,Math.PI*2); ctx.fill();
+    ctx.fillStyle = '#354865'; ctx.fillRect(280,145,12,28);
+    ctx.fillStyle = '#192c46'; ctx.fillRect(269,168,34,7);
+    ctx.fillStyle = '#66e3d9'; ctx.fillRect(282,145,2,21);
     circle(286, 120, 31 + burst * (resultPerfect ? 8 : 3), won ? '#fff3bd' : '#3e6e86');
-    circle(286, 120, 23, won ? gold : '#a1e8e2');
+    const aligned = active && energy >= low && energy <= high;
+    circle(286, 120, 23, won || aligned ? gold : '#a1e8e2');
+    for (let i=0; i<12; i++) {
+      const a = Math.PI*i/6;
+      ctx.beginPath(); ctx.arc(286,120,27,a-.16,a+.16);
+      ctx.strokeStyle = aligned || won ? '#ff9022' : i%3 ? '#90ddd6' : '#fff5b4';
+      ctx.lineWidth = 3; ctx.stroke();
+    }
+    if (active && centred) {
+      ctx.strokeStyle = gold;
+      ctx.beginPath(); ctx.arc(286,120,35,0,Math.PI*2); ctx.stroke();
+    }
     ctx.fillStyle = ink; ctx.font = 'bold 24px monospace'; ctx.textAlign = 'center'; ctx.fillText(won ? (resultPerfect ? '★' : '✓') : '◎', 286, 129);
     if (hasResult && resultPerfect) {
       ctx.strokeStyle = '#d77828'; ctx.lineWidth = 3;
@@ -130,10 +190,44 @@
         for (let i = 0; i < 6; i++) { const a = i * Math.PI / 3 + (now - started) / 450; ctx.beginPath(); ctx.moveTo(145 + Math.cos(a) * (radius + 10), 120 + Math.sin(a) * (radius + 10)); ctx.lineTo(145 + Math.cos(a) * (radius + 16), 120 + Math.sin(a) * (radius + 16)); ctx.stroke(); }
       }
     }
-    ctx.fillStyle = ink; ctx.fillRect(31, 14, 298, 32);
+    const inBand = energy >= low && energy <= high;
+    const tint = centred ? gold : inBand ? cyan : energy > high ? '#ff8a85' : '#bbe6ff';
+    // The marks and needle use the same scale as the native progress meter.
+    const panel = (color, x, y, w, h) => { ctx.fillStyle = color; ctx.fillRect(x,y,w,h); };
+    panel('#141631',29,9,302,47);
+    panel('#f08b5f',33,9,294,2);
+    for (let i=0; i<=20; i++) panel('#8499ad',49+13*i,41,2,i%5?3:6);
+    panel('#f49349',50+2.6*low,41,2.6*(high-low),10);
+    panel('#ffe57c',50+2.6*((low+high)/2-3),41,15.6,10);
+    panel('#fdf7dc',48+2.6*energy,38,4,16);
+    for (const x of [35,317]) panel(active || hasResult ? tint : cyan,x,23,8,9);
+    panel('#0a192f',112,196,136,28);
+    if (active && !quiet()) {
+      // Converging sparks count down towards the release window.
+      for (let i=0; i<14; i++) {
+        const a = i*2.4;
+        const t = (p*3+i/14)%1;
+        const r = 17 + 22*p + 30*(1-t);
+        panel(tint,Math.round(145+Math.cos(a)*r),Math.round(120+Math.sin(a)*r*.75),1+Math.round(3*t),2);
+      }
+    }
+    if (burst) {
+      const center = won ? 286 : 146;
+      ctx.save();
+      ctx.globalAlpha = burst;
+      for (let i=0; i<18; i++) {
+        const a = i*Math.PI/9;
+        const r = (won ? 34 : 12) + (1-burst)*(22+i%4*7);
+        const x = center + Math.cos(a)*r, y = 120 + Math.sin(a)*r*.7;
+        ctx.strokeStyle = won ? i%2 ? gold : '#fff4ce' : '#ffb2a4';
+        ctx.lineWidth = i%3 + 1;
+        ctx.beginPath(); ctx.moveTo(x,y); ctx.lineTo(x+12*burst*Math.cos(a),y+9*burst*Math.sin(a)); ctx.stroke();
+      }
+      ctx.restore();
+    }
     ctx.fillStyle = '#fff2cc'; ctx.font = 'bold 13px "Plex Mono",monospace'; ctx.textAlign = 'center';
     const message = hasResult ? resultPerfect ? 'PERFECT CONTROL!' : resultHit ? 'CLEAN RELEASE!' : energy < low ? 'TOO EARLY · HOLD LONGER' : 'TOO MUCH · RELEASE SOONER' : active ? energy > high ? 'TOO HIGH · RELEASE TO RETRY' : centred ? 'CENTRE! RELEASE!' : energy >= low ? 'RELEASE!' : 'BUILD YOUR ENERGY' : 'HOLD · AIM FOR GOLD';
-    ctx.fillText(message, 180, 35);
+    ctx.fillText(message, 180, 32);
     ctx.font = 'bold 13px monospace';
     for (let i = 0; i < 5; i++) {
       const outcome = outcomes[i], x = 128 + i * 26;
@@ -177,6 +271,25 @@
     announce(`${feedback} ${Math.round(energy)}% against ${low}–${high}%. ${round >= 5 ? `Training complete: ${hits} of 5 hits, ${perfects} perfect.${saveRecord()}` : 'Ready for the next round.'}`);
     action.textContent = round >= 5 ? 'train again' : 'charge ki'; setBand(round - 1); draw(now); schedule();
   }
+  // A single outward echo follows the same Manhattan distances as the hints.
+  let echoes = [];
+  function silence() {
+    for (const echo of echoes) echo.cancel();
+    echoes = [];
+  }
+  function echo(index, foundSignal) {
+    silence();
+    if (quiet() || !grid.animate || document.hidden) return;
+    [...grid.children].forEach((cell, i) => {
+      const steps = Math.abs(i%6-index%6) + Math.abs(Math.floor(i/6)-Math.floor(index/6));
+      if (steps > (foundSignal ? 5 : 2)) return;
+      echoes.push(cell.animate([
+        { boxShadow: 'inset 0 0 0 0 transparent' },
+        { boxShadow: 'inset 0 0 0 '+(steps ? 2 : 4)+'px '+(foundSignal ? '#ffe78c' : '#a0ffed') },
+        { boxShadow: 'inset 0 0 0 0 transparent' }
+      ], { duration: 210, delay: steps*45, easing:'ease-out' }));
+    });
+  }
   function renderGrid() {
     [...grid.children].forEach((button, index) => {
       const match = found.indexOf(index), signal = scanned.get(index);
@@ -195,6 +308,8 @@
   }
   for (let i = 0; i < 36; i++) {
     const button = document.createElement('button'); button.type = 'button';
+    button.style.backgroundImage = 'linear-gradient(#ffffff18, transparent 45%, #08132c15), repeating-linear-gradient(transparent 0 3px,#0c2b3e0c 3px 4px)';
+    button.style.boxShadow = 'inset 0 -3px #08243833, inset 0 1px #fff3';
     button.addEventListener('click', () => {
       if (found.includes(i) || found.length === 7) return;
       if (scanned.has(i)) {
@@ -207,6 +322,7 @@
         announce(found.length === 7 ? `All seven found in ${scans} scans. The dragon answers your call.${saveRecord()}` : `Ball ${found.length} of 7 found. Old readings cleared; empty squares keep a ring. Search for the next signal.`);
       } else { scanned.set(i, signal); announce(`${String.fromCharCode(65 + Math.floor(i / 6))}${i % 6 + 1}: ${signal.label}. Distance counts horizontal and vertical steps.`); }
       renderGrid();
+      echo(i, signal.found);
     });
     button.tabIndex = i === 0 ? 0 : -1;
     button.addEventListener('focus', () => {
@@ -221,6 +337,7 @@
     }); grid.append(button);
   }
   function reset() {
+    silence();
     // Keep any interrupted gesture's trailing click suppressed. A fresh
     // pointerdown establishes its own pressStarted value.
     round = 0; stop(); chargePointer = null; hits = 0; perfects = 0; outcomes.length = 0; energy = 0; resultAt = 0; hasResult = false; meter.value = 0; powerText.textContent = '0%';
@@ -236,7 +353,7 @@
     document.getElementById('arcade-reset').hidden = choosing;
     title.textContent = choosing ? 'capsule arcade' : mode === 'ki' ? 'ki control' : 'dragon radar hunt';
     dialog.dataset.mode = mode;
-    if (choosing) { stop(); chargePointer = null; announce('Choose a training game.'); } else reset();
+    if (choosing) { silence(); stop(); chargePointer = null; announce('Choose a training game.'); } else reset();
   }
   function open(next = 'ki', trigger = document.activeElement) {
     opener = trigger;
@@ -294,15 +411,16 @@
   document.getElementById('arcade-close').addEventListener('click', () => dialog.close());
   dialog.addEventListener('close', () => {
     if (dialog.open) return;
-    stop(); const trainingOpen = ['training-dialog', 'piccolo-dialog', 'platformer-dialog', 'goku-dialog', 'game-loading-dialog'].some(id => document.getElementById(id)?.open);
+    silence(); stop(); const trainingOpen = ['training-dialog', 'piccolo-dialog', 'platformer-dialog', 'goku-dialog', 'game-loading-dialog'].some(id => document.getElementById(id)?.open);
     if (!trainingOpen) delete root.dataset.training;
     window.dispatchEvent(new CustomEvent('portfolio:training', { detail: { open: trainingOpen } }));
     if (!trainingOpen && opener?.isConnected) opener.focus({ preventScroll: true });
   });
   dialog.addEventListener('cancel', event => { if (mode !== 'choose') { event.preventDefault(); select('choose'); focusGame(); } event.stopPropagation(); });
-  document.addEventListener('visibilitychange', () => { if (document.hidden) { cancelCharge('Charge cancelled while away. No round lost.'); cancelAnimationFrame(frame); frame = 0; } });
+  document.addEventListener('visibilitychange', () => { if (document.hidden) { silence(); cancelCharge('Charge cancelled while away. No round lost.'); cancelAnimationFrame(frame); frame = 0; } });
   window.addEventListener('blur', () => cancelCharge('Charge cancelled while away. No round lost.'));
-  reduced.addEventListener('change', () => draw());
-  new MutationObserver(() => draw()).observe(root, { attributes: true, attributeFilter: ['data-motion'] });
+  function redraw() { if (quiet()) silence(); draw(); }
+  reduced.addEventListener('change', redraw);
+  new MutationObserver(redraw).observe(root, { attributes: true, attributeFilter: ['data-motion'] });
   window.PortfolioArcade = Object.freeze({ open });
 })();

@@ -37,7 +37,7 @@
     }
     const path = [];
     for (let id = goal; id !== -1; id = parents[id]) path.unshift(id);
-    return { grid: maze, columns, rows, start, goal, distances, visitOrder, path, maxDistance: Math.max(...distances) };
+    return { grid: maze, columns, rows, start, goal, distances, parents, visitOrder, path, maxDistance: Math.max(...distances) };
   })();
 
   // The clustered points make adaptive subdivision visible; each point belongs
@@ -106,188 +106,309 @@
     fill(ctx, x, y, width * progress, 3, color, alpha * .75);
   }
 
+  // An oblique view keeps rows parallel, so the camera can move without
+  // changing cell membership. Leave the source characters in screen space
+  // until they gather. Minimal drawing contexts retain the flat projection.
+  function stage(args, box, ctx, helpers, width, height, cy, tilt = 1, reserve = 107) {
+    ctx.save();
+    if (!ctx.transform) return;
+    const { time, pointerX, pointerY } = args;
+    const t = time / 1900, reveal = helpers.smooth((args.amount - .67) / .33);
+    const skew = (.18 + .08 * Math.sin(t) + pointerX * .18) * tilt;
+    const roll = (-.065 + .04 * Math.cos(t * .8) + pointerY * .07) * tilt;
+    const scale = Math.min(1.35, (box.w - 20 - Math.abs(skew) * height) / width);
+    const pitch = Math.min(1.14, (box.h - reserve - Math.abs(roll) * width) / height);
+    const a = 1 + (scale - 1) * reveal, b = roll * reveal, c = skew * reveal;
+    const d = 1 + (pitch - 1) * reveal, x = box.w / 2;
+    const e = x * (1 - a) - cy * c, f = cy * (1 - d) - b * x + (box.h / 2 + 1 - cy) * reveal;
+    ctx.transform(a, b, c, d, e, f);
+    // Invert the camera for the host canvas pointer (centre-relative).
+    const u = ((.5 + pointerX) * args.width - box.left) / (box.scale || 1) - e;
+    const v = ((.5 + pointerY) * args.height - box.top) / (box.scale || 1) - f;
+    return { x: (d * u - c * v) / (a * d - b * c), y: (a * v - b * u) / (a * d - b * c) };
+  }
+  function ping(ctx, x, y, size, color, alpha, time) {
+    const t = cycle(time, 1350) / 1350;
+    if (!ctx.stroke) return;
+    ctx.beginPath(); ctx.arc(x, y, size * (.5 + t), 0, 2 * Math.PI);
+    ctx.lineWidth = 1; ctx.strokeStyle = color; ctx.globalAlpha = alpha * (1 - t) * .85; ctx.stroke();
+  }
+  function tag(args, box, ctx, helpers, value) {
+    const x = box.w - 6 - value.length * 6;
+    if (x > 230) helpers.text(ctx, value, x, 13, args.highlight, args.amount, 10);
+  }
+
   function drawPathfinding(args, box, ctx, helpers) {
     const { text, carry, segment, clamp, smooth } = helpers;
-    const { amount, time, ink, muted, accent, highlight } = args;
+    const { amount, time, ink, muted, accent, highlight, paper } = args;
     const model = data.pathfinding, solid = geometry(amount, smooth);
     const phase = cycle(time, 11000), search = clamp(phase / 2800);
-    const wave = search * model.maxDistance;
-    const route = clamp((phase - 3100) / 1600) * (model.path.length - 1);
+    const wave = search * model.maxDistance, length = model.path.length - 1;
+    const route = clamp((phase - 3100) / 1600) * length;
     const cell = Math.min((box.w - 24) / model.columns, (box.h - 100) / model.rows);
-    const left = (box.w - cell * model.columns) / 2, top = 54;
+    const width = cell * model.columns, height = cell * model.rows;
+    const left = (box.w - width) / 2, top = 54;
     const center = id => ({ x: left + (id % model.columns + .5) * cell, y: top + (Math.floor(id / model.columns) + .5) * cell });
-    text(ctx, 'pathfinding / breadth-first', 6, 13, accent, amount * .95, 11);
-    text(ctx, phase < 3100 ? 'a wave explores every corridor' : 'follow the shortest route', 6, 33, muted, amount * .8, 10);
-    fill(ctx, left, top, cell * model.columns, cell * model.rows, muted, solid * .055);
+    text(ctx, 'pathfinding / breadth-first', 6, 13, accent, amount, 12);
+    text(ctx, phase < 3100 ? 'each wave travels one more step' : 'follow the shortest route', 6, 33, ink, amount * .82, 10);
+    tag(args, box, ctx, helpers, phase < 3100 ? 'wave ' + Math.floor(wave) : 'step ' + Math.floor(route) + '/' + length);
+    stage(args, box, ctx, helpers, width, height, top + height / 2);
+    fill(ctx, left, top, width, height, paper, solid * .9);
+    const lift = cell * (.23 + .06 * args.pointerY) * solid;
 
-    // Contiguous runs form real corridor walls rather than a grid of glyphs.
+    // One block per wall run. Its lower face stays rooted to the maze.
     for (let y = 0; y < model.rows; y++) {
       for (let x = 0; x < model.columns;) {
         if (model.grid[y][x] !== '#') { x++; continue; }
         const start = x;
         while (x < model.columns && model.grid[y][x] === '#') x++;
-        fill(ctx, left + start * cell, top + y * cell, (x - start) * cell, cell, muted, solid * .34);
+        const u = left + start * cell, v = top + y * cell, w = (x - start) * cell;
+        fill(ctx, u, v, w, cell, muted, solid * .34);
+        fill(ctx, u, v - lift, w, cell, ink, solid * (.14 + .065 * Math.cos(time / 730 - y * .58)));
+        fill(ctx, u, v + cell - lift, w, lift, paper, solid * .46);
+        segment(ctx, u, v - lift, u + w, v - lift, ink, solid * .6);
+        segment(ctx, u, v - lift, u, v + cell - lift, accent, solid * .48);
+        if ((y + start) % 2) sourceMark(args, ctx, helpers, '▰', u + 4, v + cell / 2, muted);
       }
     }
-    for (let y = 0; y < model.rows; y++) for (let x = 0; x < model.columns; x++) {
-      const id = y * model.columns + x, wall = model.grid[y][x] === '#';
-      const cx = left + x * cell, cy = top + y * cell;
-      if (wall) {
-        // Light only exposed faces; neighboring wall tiles remain seamless.
-        if (y + 1 < model.rows && model.grid[y + 1][x] !== '#') segment(ctx, cx, cy + cell, cx + cell, cy + cell, ink, solid * .28);
-        if (x + 1 < model.columns && model.grid[y][x + 1] !== '#') segment(ctx, cx + cell, cy, cx + cell, cy + cell, ink, solid * .20);
-        if ((x + y) % 4 === 0) sourceMark(args, ctx, helpers, '▰', cx + cell * .2, cy + cell * .5, muted);
-        continue;
-      }
-      const distance = model.distances[id], reached = distance >= 0 && distance <= wave;
-      const frontier = reached && wave - distance < 1.6 && search < 1;
-      if (reached) fill(ctx, cx + .5, cy + .5, cell - 1, cell - 1, frontier ? highlight : accent,
-        solid * (frontier ? .58 : .14 + .12 * (1 - distance / model.maxDistance)));
-      if (frontier) circle(ctx, cx + cell / 2, cy + cell / 2, Math.max(2, cell * .12), highlight, solid * .95);
+    const visited = model.visitOrder.filter(id => model.distances[id] <= wave);
+    for (const id of visited) {
+      const { x, y } = center(id), distance = model.distances[id], age = wave - distance;
+      const frontier = age < 1.6 && search < 1;
+      fill(ctx, x - cell / 2 + .5, y - cell / 2 + .5, cell - 1, cell - 1, frontier ? highlight : accent,
+        solid * (frontier ? .58 : .12 + .19 * (1 - distance / model.maxDistance)));
+      if (id === model.start || id === model.goal) continue;
+      if (frontier) {
+        // Mark the newly reached cell and the actual predecessor edge.
+        const parent = center(model.parents[id]);
+        const t = smooth(age * 1.8);
+        segment(ctx, parent.x, parent.y, x, y, highlight, solid * .68);
+        circle(ctx, parent.x + (x - parent.x) * t, parent.y + (y - parent.y) * t, cell * .27, highlight, solid * .36);
+        ping(ctx, x, y, cell * .39, highlight, solid, age * 800);
+        circle(ctx, x, y, cell * .16, ink, solid);
+      } else if (cell >= 21 && (!route || !model.path.includes(id))) {
+        text(ctx, String(distance), x - (distance > 9 ? 6 : 3), y, accent, solid * .75, 10);
+      } else circle(ctx, x, y, cell * .055, accent, solid * .72);
     }
     if (route > 0) {
       const full = Math.floor(route), progress = smooth(route - full);
       ctx.lineCap = 'round'; ctx.lineJoin = 'round';
-      for (const [width, opacity] of [[cell * .48, .13], [Math.max(3, cell * .20), .95]]) {
+      for (const [width, opacity] of [[cell * .48, .16], [Math.max(3, cell * .20), .95]]) {
         ctx.lineWidth = width;
-        for (let i = 1; i < model.path.length && i <= full + 1; i++) {
+        for (let i = 1; i <= length && i <= full + 1; i++) {
           const a = center(model.path[i - 1]), b = center(model.path[i]), t = i > full ? progress : 1;
           segment(ctx, a.x, a.y, a.x + (b.x - a.x) * t, a.y + (b.y - a.y) * t, highlight, solid * opacity);
         }
       }
       ctx.lineWidth = 1;
-      const a = center(model.path[full]), b = center(model.path[Math.min(full + 1, model.path.length - 1)]);
-      const hx = a.x + (b.x - a.x) * progress, hy = a.y + (b.y - a.y) * progress;
-      circle(ctx, hx, hy, cell * .27, highlight, solid * .22);
-      circle(ctx, hx, hy, Math.max(2.5, cell * .14), ink, solid);
+      // Follow only completed edges once the last hop is known.
+      const head = full < length ? full + progress : cycle((phase - 4700) / 175, length);
+      for (let k = 0; k < 7; k++) {
+        const pos = Math.max(0, head - k * .19), i = Math.floor(pos);
+        const a = center(model.path[i]), b = center(model.path[Math.min(length, i + 1)]);
+        const x = a.x + (b.x - a.x) * (pos - i), y = a.y + (b.y - a.y) * (pos - i);
+        if (!k) circle(ctx, x, y, cell * .31, highlight, solid * .25);
+        circle(ctx, x, y, cell * (.14 - k * .012), ink, solid * (1 - k / 7));
+      }
     }
     for (const [id, label] of [[model.start, 'S'], [model.goal, 'G']]) {
-      const p = center(id);
-      fill(ctx, p.x - cell * .42, p.y - cell * .42, cell * .84, cell * .84, highlight, solid * .17);
-      carry(ctx, label, p.x - 3.3, p.y, highlight, amount, 11);
+      const { x, y } = center(id);
+      circle(ctx, x, y, cell * .44, paper, solid);
+      if (id === model.goal) ping(ctx, x, y, cell * .55, highlight, solid, time);
+      carry(ctx, label, x - 3.3, y, highlight, amount, 11);
     }
-    const visited = model.visitOrder.filter(id => model.distances[id] <= wave).length;
-    progressBar(ctx, 6, box.h - 42, box.w - 12, phase < 3100 ? visited / model.visitOrder.length : route / (model.path.length - 1), highlight, muted, solid);
-    text(ctx, route >= model.path.length - 1 ? `${model.path.length - 1} steps / shortest path` : `${visited}/${model.visitOrder.length} cells reached`, 6, box.h - 27, highlight, amount * .95, 10);
-    text(ctx, 'S → G · walls stop the search wave', 6, box.h - 10, muted, amount * .75, 10);
+    ctx.restore();
+    progressBar(ctx, 6, box.h - 42, box.w - 12, phase < 3100 ? visited.length / model.visitOrder.length : route / length, highlight, muted, solid);
+    text(ctx, route >= length ? length + ' steps / shortest path' : visited.length + '/' + model.visitOrder.length + ' cells reached', 6, box.h - 27, highlight, amount, 11);
+    text(ctx, 'S → G · move to tilt the maze', 6, box.h - 10, muted, amount * .96, 10);
   }
 
   function drawQuadtree(args, box, ctx, helpers) {
     const { text, segment, clamp, smooth } = helpers;
-    const { amount, time, muted, accent, highlight } = args;
+    const { amount, time, muted, accent, highlight, ink, paper } = args;
     const model = data.quadtree, phase = cycle(time + 2800, 12500), solid = geometry(amount, smooth);
     const refinement = clamp((phase - 600) / 1400, 0, model.maxDepth);
     const depth = Math.floor(refinement), partial = smooth(refinement - depth);
     const left = 14, top = 54, width = box.w - 28, height = box.h - 105;
-    const px = clamp(args.pointerX || 0, -1, 1), py = clamp(args.pointerY || 0, -1, 1);
+    const { pointerX: px, pointerY: py } = args;
     const pointed = Math.abs(px) + Math.abs(py) > .035;
     const query = pointed ? { x: .5 + px * .48, y: .5 + py * .48 }
       : { x: .5 + Math.sin(time / 2100) * .39, y: .5 + Math.cos(time / 2700 + .7) * .39 };
-    const contains = node => query.x >= node.x && query.x < node.x + node.size && query.y >= node.y && query.y < node.y + node.size;
-    let selected = model.root, visibleLeaves = 0;
-    const drawNode = node => {
-      const x = left + node.x * width, y = top + node.y * height, w = node.size * width, h = node.size * height;
-      if (contains(node) && node.depth <= depth) selected = node;
-      if (!node.children.length || node.depth >= depth) {
-        visibleLeaves++;
-        fill(ctx, x + .5, y + .5, w - 1, h - 1, node.depth % 2 ? accent : muted, solid * (.055 + node.depth * .035));
-      }
-      if (!node.children.length || node.depth > depth) return;
-      const reveal = node.depth === depth ? partial : 1;
-      if (node.depth === depth) node.children.forEach((child, i) => {
-        fill(ctx, left + child.x * width + .5, top + child.y * height + .5, child.size * width - 1, child.size * height - 1,
-          i % 2 ? accent : highlight, solid * reveal * .07);
-      });
-      const alpha = solid * reveal * (.55 - node.depth * .10);
-      ctx.lineWidth = Math.max(1, 2 - node.depth * .5);
-      segment(ctx, x + w / 2, y, x + w / 2, y + h, muted, alpha);
-      segment(ctx, x, y + h / 2, x + w, y + h / 2, muted, alpha);
-      ctx.lineWidth = 1;
-      sourceMark(args, ctx, helpers, '+', x + w / 2 - 3, y + h / 2, muted);
-      if (node.depth < depth) node.children.forEach(drawNode);
-    };
-    text(ctx, 'quadtree / adaptive partitions', 6, 13, accent, amount * .95, 11);
-    text(ctx, '32 points · split buckets above 3', 6, 33, muted, amount * .8, 10);
-    fill(ctx, left, top, width, height, muted, solid * .04);
-    drawNode(model.root);
-    const selectionX = left + selected.x * width, selectionY = top + selected.y * height;
-    fill(ctx, selectionX + 1, selectionY + 1, selected.size * width - 2, selected.size * height - 2, highlight, solid * .16);
-    outline(ctx, left, top, width, height, muted, solid * .45, segment);
-    outline(ctx, selectionX + 1, selectionY + 1, selected.size * width - 2, selected.size * height - 2, highlight, solid * .94, segment, 2);
-    const selectedIds = new Set(selected.ids);
-    for (const point of model.points) {
-      const active = selectedIds.has(point.id), x = left + point.x * width, y = top + point.y * height;
-      if (active) circle(ctx, x, y, 6, highlight, solid * .15);
-      circle(ctx, x, y, active ? 3.5 : 2.7, active ? highlight : accent, solid * (active ? 1 : .72));
-      sourceMark(args, ctx, helpers, active ? '+' : '·', x - 3, y, active ? highlight : accent);
+    text(ctx, 'quadtree / adaptive partitions', 6, 13, accent, amount, 12);
+    text(ctx, '32 points · split buckets above 3', 6, 33, ink, amount * .82, 10);
+    const pointer = stage(args, box, ctx, helpers, width, height, top + height / 2, .82);
+    const rise = Math.min(8, height * .038);
+    if (pointed && pointer) {
+      query.x = clamp((pointer.x - left) / width, .01, .99);
+      query.y = clamp((pointer.y - top + rise * 1.33) / height, .01, .99);
     }
     const qx = left + query.x * width, qy = top + query.y * height;
-    // Crosshair distinguishes the query from the stored point samples.
-    segment(ctx, Math.max(left, qx - 7), qy, Math.min(left + width, qx + 7), qy, highlight, solid);
-    segment(ctx, qx, Math.max(top, qy - 7), qx, Math.min(top + height, qy + 7), highlight, solid);
-    text(ctx, `depth ${depth} · ${visibleLeaves} leaves · ${selected.ids.length} found`, 6, box.h - 27, highlight, amount * .95, 10);
-    text(ctx, 'move to query · bright points match', 6, box.h - 10, muted, amount * .75, 10);
+    fill(ctx, left, top, width, height, paper, solid * .9);
+    outline(ctx, left, top, width, height, muted, solid * .47, segment);
+    // The probe descends through the visible tree. A split belongs to the
+    // next level only when both cut lines have crossed their entire bucket.
+    let selected;
+    const address = [], leaves = [];
+    function partition(node, match) {
+      const { size, depth: level, children } = node;
+      const x = left + node.x * width, y = top + node.y * height, w = size * width, h = size * height;
+      if (!children.length || level === depth) {
+        if (match) selected = node;
+        leaves.push({ node, x, y, w, h, match });
+        return;
+      }
+      const i = Number(query.x >= node.x + size / 2) + 2 * Number(query.y >= node.y + size / 2);
+      if (match) {
+        address.push(['NW', 'NE', 'SW', 'SE'][i]);
+        fill(ctx, x, y, w, h, highlight, solid * .045);
+      }
+      sourceMark(args, ctx, helpers, '+', x + w / 2 - 3, y + h / 2, muted);
+      children.forEach((child, k) => partition(child, match && i === k));
+    }
+    partition(model.root, true);
+    const lift = node => rise * (node === selected ? 1.33 : node.depth * .19);
+    for (const { node, x, y, w, h, match } of leaves) {
+      const dz = lift(node), v = y - dz, color = match ? highlight : node.depth === 3 ? accent : muted;
+      const density = Math.min(node.ids.length, 4);
+      if (match) {
+        // Riser edges anchor the highlighted tile to its parent.
+        outline(ctx, x + 1, y + 1, w - 2, h - 2, color, solid * .33, segment);
+        for (const a of [x + 1, x + w - 1]) for (const b of [y + 1, y + h - 1])
+          segment(ctx, a, b, a, b - dz, color, solid * .72);
+      }
+      fill(ctx, x + 1, v + h - 1, w - 2, dz, color, solid * .4);
+      fill(ctx, x + 1, v + 1, w - 2, h - 2, color, solid * (.045 + density * .035));
+      outline(ctx, x + 1, v + 1, w - 2, h - 2, color, solid * (match ? .96 : .45), segment, match ? 2 : 1);
+      if (node.children.length) {
+        const dx = w * partial / 2, dy = h * partial / 2, a = x + w / 2, b = v + h / 2;
+        segment(ctx, a - dx, b, a + dx, b, accent, solid * .9);
+        segment(ctx, a, b - dy, a, b + dy, accent, solid * .9);
+        for (const sign of [-1, 1]) {
+          circle(ctx, a + sign * dx, b, 2, highlight, solid * partial);
+          circle(ctx, a, b + sign * dy, 2, highlight, solid * partial);
+        }
+      }
+    }
+    // A selected bucket rises above the grid. Each spoke terminates at
+    // one of its stored samples. Other points never join the query.
+    const probeY = qy - lift(selected);
+    for (const { node, match } of leaves) for (const id of node.ids) {
+      const point = model.points[id], x = left + point.x * width, y = top + point.y * height - lift(node);
+      if (match) {
+        segment(ctx, qx, probeY, x, y, highlight, solid * .46);
+        const t = cycle(time + id * 83, 1020) / 1020;
+        circle(ctx, qx + t * (x - qx), probeY + t * (y - probeY), 1.25, highlight, solid);
+        circle(ctx, x, y, 6, highlight, solid * .19);
+      }
+      circle(ctx, x, y, match ? 3.5 : 2.7, match ? highlight : accent, solid * (match ? 1 : .9));
+      circle(ctx, x - .65, y - .8, 1, ink, solid * .84);
+      sourceMark(args, ctx, helpers, match ? '+' : '·', x - 3, y, match ? highlight : accent);
+    }
+    ping(ctx, qx, probeY, 10, ink, solid, time);
+    segment(ctx, qx - 7, probeY, qx + 7, probeY, ink, solid);
+    segment(ctx, qx, probeY - 7, qx, probeY + 7, ink, solid);
+    ctx.restore();
+    const label = address.join(' › ') || 'root';
+    tag(args, box, ctx, helpers, label);
+    text(ctx, 'depth ' + depth + ' · ' + leaves.length + ' leaves · ' + selected.ids.length + ' found', 6, box.h - 27, highlight, amount, 11);
+    text(ctx, 'move to query · ' + (box.w < 300 ? label : 'bright points match'), 6, box.h - 10, muted, amount * .96, 10);
     for (let i = 0; i <= model.maxDepth; i++) fill(ctx, 6 + i * (box.w - 12) / 4, box.h - 42,
       (box.w - 12) / 4 - 3, 3, i <= depth ? highlight : muted, solid * (i <= depth ? .75 : .15));
   }
 
   function drawConvolution(args, box, ctx, helpers) {
     const { text, segment, clamp, smooth } = helpers;
-    const { amount, time, muted, accent, highlight } = args;
+    const { amount, time, muted, accent, highlight, ink, paper, pointerX, pointerY } = args;
     const model = data.convolution, solid = geometry(amount, smooth);
     const phase = cycle(time, 10300), clock = Math.max(0, (phase - 600) / 160);
-    const index = Math.min(24, Math.floor(clock)), finished = clock >= 25;
-    const sx = index % 5, sy = Math.floor(index / 5);
-    const areaWidth = Math.min(box.w - 12, 474), left = (box.w - areaWidth) / 2;
-    const kernelCell = box.w < 300 ? 14 : 17, gap = 9;
-    const cell = Math.min(26, (areaWidth - kernelCell * 3 - gap * 2) / 12, (box.h - 116) / 7);
+    const finished = clock >= 25, inspect = finished && Math.abs(pointerX) + Math.abs(pointerY) > .035;
+    const sample = p => Math.min(4, Math.floor(clamp(p + .5) * 5));
+    const index = inspect ? sample(pointerY) * 5 + sample(pointerX) : Math.min(24, Math.floor(clock));
+    const sx = index % 5, sy = Math.floor(index / 5), response = model.output[sy][sx];
+    const areaWidth = Math.min(box.w - 12, 484);
+    const kernelCell = box.w < 300 ? 14 : box.w < 400 ? 18 : 22, gap = Math.min(24, box.w * .044);
+    const cell = Math.min(30, (areaWidth - kernelCell * 3 - gap * 2) / 12, (box.h - 150) / 7);
     const usedWidth = cell * 12 + kernelCell * 3 + gap * 2;
-    const inputX = left + (areaWidth - usedWidth) / 2;
+    const inputX = (box.w - usedWidth) / 2;
     const kernelX = inputX + cell * 7 + gap, outputX = kernelX + kernelCell * 3 + gap;
-    const top = 66, middleY = top + cell * 3.5, outputY = middleY - cell * 2.5, kernelY = middleY - kernelCell * 1.5;
-    text(ctx, 'convolution / pixels → edges', 6, 13, accent, amount * .95, 11);
-    text(ctx, 'a 3×3 window becomes one output', 6, 33, muted, amount * .8, 10);
-    text(ctx, 'input', inputX, 51, muted, amount * .85, 10);
-    text(ctx, 'kernel', kernelX, 51, muted, amount * .85, 10);
-    text(ctx, 'output', outputX, 51, accent, amount * .9, 10);
+    const middleY = box.h / 2, top = middleY - cell * 3.5;
+    const outputY = middleY - cell * 2.5, kernelY = middleY - kernelCell * 1.5;
+    text(ctx, 'convolution / pixels → edges', 6, 13, accent, amount, 12);
+    text(ctx, 'a 3×3 window becomes one output', 6, 33, ink, amount * .82, 10);
+    tag(args, box, ctx, helpers, '[' + sy + ',' + sx + ']');
+    const label = (word, x, color) => text(ctx, word, x - word.length * 3, 55, color, amount, 10);
+    label('input', inputX + cell * 3.5, accent);
+    label('kernel', kernelX + kernelCell * 1.5, ink);
+    label('output', outputX + cell * 2.5, highlight);
+    stage(args, box, ctx, helpers, usedWidth, cell * 7, middleY, .56, 151);
+
+    // Heights encode magnitude. The sign of the response selects its hue.
+    const tile = (x, y, size, color, value, alpha) => {
+      const lift = size * .29 * Math.abs(value) * solid;
+      fill(ctx, x + .6, y + size - lift - .6, size - 1.2, lift, color, solid * alpha * .48);
+      fill(ctx, x + .6, y - lift + .6, size - 1.2, size - 1.2, color, solid * alpha);
+      if (lift) segment(ctx, x + .6, y - lift + .6, x + size - .6, y - lift + .6, ink, solid * .67);
+    };
     for (let y = 0; y < 7; y++) for (let x = 0; x < 7; x++) {
-      const value = model.input[y][x], active = !finished && x >= sx && x < sx + 3 && y >= sy && y < sy + 3;
-      fill(ctx, inputX + x * cell + .65, top + y * cell + .65, cell - 1.3, cell - 1.3, value ? accent : muted, solid * (value ? .82 : .10));
-      if (active) fill(ctx, inputX + x * cell + .65, top + y * cell + .65, cell - 1.3, cell - 1.3, highlight, solid * (value ? .30 : .13));
-      if (value) sourceMark(args, ctx, helpers, '▪', inputX + (x + .3) * cell, top + (y + .5) * cell, accent);
+      const value = model.input[y][x], active = x >= sx && x < sx + 3 && y >= sy && y < sy + 3;
+      const u = inputX + x * cell, v = top + y * cell;
+      tile(u, v, cell, value ? accent : muted, value, value ? .84 : .16);
+      if (active) {
+        fill(ctx, u + .6, v + .6, cell - 1.2, cell - 1.2, highlight, solid * .15);
+        if (model.kernel[y - sy][x - sx]) circle(ctx, u + cell / 2, v + cell * .45, cell * .12, value ? paper : ink, solid);
+      }
+      if (value) sourceMark(args, ctx, helpers, '▪', u + .3 * cell, v + .5 * cell, accent);
     }
-    const progress = clamp(clock - Math.floor(clock));
-    if (!finished) {
-      // Each row glides between exact sampled windows; row changes return to x=0.
-      const previousX = sx ? sx - 1 : sx;
-      const windowX = previousX + (sx - previousX) * smooth(clamp(progress / .45));
-      outline(ctx, inputX + windowX * cell, top + sy * cell, cell * 3, cell * 3, highlight, solid, segment, 2);
-    }
+    const progress = clock - Math.floor(clock);
+    const u = inputX + sx * cell, v = top + sy * cell, tx = outputX + sx * cell;
+    const flash = finished || index === 0 ? 1 : smooth(progress);
+    const ty = outputY + sy * cell - cell * .29 * Math.abs(response) / 4 * flash * solid;
     for (let y = 0; y < 5; y++) for (let x = 0; x < 5; x++) {
-      const value = model.output[y][x], done = y * 5 + x < index || finished, active = y * 5 + x === index && !finished;
-      fill(ctx, outputX + x * cell + .65, outputY + y * cell + .65, cell - 1.3, cell - 1.3,
-        value < 0 ? highlight : accent, solid * (done || active ? .09 + Math.abs(value) / 4 * .80 : .045));
-      if (active) outline(ctx, outputX + x * cell, outputY + y * cell, cell, cell, highlight, solid, segment, 2);
+      const i = y * 5 + x, value = model.output[y][x], ready = i <= index || finished;
+      const z = ready ? Math.abs(value) / 4 * (i === index ? flash : 1) : 0;
+      const color = value < 0 ? highlight : accent;
+      const a = outputX + x * cell, b = outputY + y * cell;
+      tile(a, b, cell, ready ? color : muted, z, ready ? .13 + .76 * z : .075);
+      if (value && ready && cell > 16) {
+        // Signed responses remain distinguishable even with monochrome themes.
+        const sign = value > 0 ? '+' : '−';
+        text(ctx, sign + Math.abs(value), a + cell / 2 - 6, b + cell * (.5 - .29 * z),
+          z > .65 ? paper : ink, solid * .93, 10);
+      }
     }
+    // Two light cones join the exact receptive field, kernel and output pixel.
+    const exit = kernelX + 3 * kernelCell, bottom = kernelY + kernelCell * 3;
+    const transit = finished ? cycle(time, 1600) / 1600 : progress;
+    for (const [x1, y1, h1, x2, y2, h2, t] of [
+      [u + cell * 3, v, cell * 3, kernelX, kernelY, kernelCell * 3, transit * 2],
+      [exit, kernelY, bottom - kernelY, tx, ty, cell, transit * 2 - 1],
+    ]) {
+      for (const f of [0, .5, 1]) {
+        const a = y1 + h1 * f, b = y2 + h2 * f;
+        segment(ctx, x1, a, x2, b, highlight, solid * (f === .5 ? .27 : .56));
+        if (t >= 0 && t < 1) circle(ctx, x1 + (x2 - x1) * t, a + (b - a) * t, f === .5 ? 2.3 : 1.35, ink, solid);
+      }
+    }
+    outline(ctx, u, v, cell * 3, cell * 3, highlight, solid, segment, 2);
+    outline(ctx, tx, ty, cell, cell, ink, solid, segment, 2);
+    ping(ctx, tx + cell / 2, ty + cell / 2, cell * .6, highlight, solid, time);
     for (let y = 0; y < 3; y++) for (let x = 0; x < 3; x++) {
-      const value = model.kernel[y][x];
-      fill(ctx, kernelX + x * kernelCell + .5, kernelY + y * kernelCell + .5, kernelCell - 1, kernelCell - 1,
-        value === 4 ? highlight : muted, solid * (value === 4 ? .20 : .10));
-      text(ctx, String(value), kernelX + (x + .5) * kernelCell - (value < 0 ? 6 : 3), kernelY + (y + .5) * kernelCell,
-        value ? highlight : muted, amount * (value ? .95 : .62), 10);
+      const value = model.kernel[y][x], hit = value && model.input[sy + y][sx + x];
+      const color = value === 4 ? accent : highlight;
+      const a = kernelX + x * kernelCell, b = kernelY + y * kernelCell;
+      tile(a, b, kernelCell, value ? color : muted, hit ? .55 : 0, hit ? .58 : value ? .20 : .10);
+      text(ctx, String(value), a + kernelCell / 2 - (value < 0 ? 6 : 3), b + kernelCell * (hit ? .35 : .5),
+        value ? ink : muted, amount * (value ? 1 : .76), 10);
     }
-    outline(ctx, kernelX, kernelY, kernelCell * 3, kernelCell * 3, muted, solid * .25, segment);
-    // Two short arrows and a travelling sample tie the three matrices together.
-    for (const [from, to] of [[inputX + cell * 7 + 1, kernelX - 1], [kernelX + kernelCell * 3 + 1, outputX - 1]]) {
-      segment(ctx, from, middleY, to, middleY, accent, solid * .65);
-      segment(ctx, to - 3, middleY - 3, to, middleY, accent, solid * .65);
-      segment(ctx, to - 3, middleY + 3, to, middleY, accent, solid * .65);
-      if (!finished) circle(ctx, from + (to - from) * progress, middleY, 1.7, highlight, solid);
-    }
+    ctx.restore();
+    const row = model.input[sy + 1], center = row[sx + 1];
+    const sides = [model.input[sy][sx + 1], row[sx], row[sx + 2], model.input[sy + 2][sx + 1]];
+    const sum = '4 × ' + center + ' − (' + sides.join(' + ') + ') = ' + response;
+    text(ctx, sum, (box.w - sum.length * 6.6) / 2, box.h - 62, ink, amount, 11);
     progressBar(ctx, 6, box.h - 42, box.w - 12, finished ? 1 : (index + progress) / 25, highlight, muted, solid);
-    text(ctx, finished ? '25/25 outputs · edge map complete' : `scan ${String(index + 1).padStart(2, '0')}/25 · weighted sum = ${model.output[sy][sx]}`,
-      6, box.h - 27, highlight, amount * .95, 10);
-    text(ctx, 'Laplacian · brightness = |response|', 6, box.h - 10, muted, amount * .75, 10);
+    text(ctx, finished ? '25/25 outputs · edge map complete' : `scan ${String(index + 1).padStart(2, '0')}/25 · weighted sum = ${response}`,
+      6, box.h - 27, highlight, amount, 11);
+    text(ctx, finished ? 'move to inspect any 3×3 window' : 'Laplacian · brightness = |response|', 6, box.h - 10, muted, amount * .96, 10);
   }
 
   window.PortfolioStructureEffects = Object.freeze({
@@ -297,12 +418,24 @@
       if (!kinds.includes(kind) || !args?.context || !(args.width > 0) || !(args.height > 0) || !helpers?.layout) return null;
       const ink = args.ink || '#cbcbb6', accent = args.accent || ink;
       const values = { ...args, time: Number.isFinite(args.time) ? args.time : 0, amount: helpers.clamp(args.amount ?? 1),
-        ink, accent, muted: args.muted || ink, highlight: args.highlight || accent };
+        pointerX: helpers.clamp(Number.isFinite(args.pointerX) ? args.pointerX : 0, -1, 1),
+        pointerY: helpers.clamp(Number.isFinite(args.pointerY) ? args.pointerY : 0, -1, 1),
+        ink, accent, paper: args.paper || '#0c0c0c', muted: args.muted || ink, highlight: args.highlight || accent };
       const box = helpers.layout(values, 320), ctx = helpers.begin(values, box);
       try {
-        if (kind === 'pathfinding') drawPathfinding(values, box, ctx, helpers);
-        if (kind === 'quadtree') drawQuadtree(values, box, ctx, helpers);
-        if (kind === 'convolution') drawConvolution(values, box, ctx, helpers);
+        // A short embed can fit the same scene without producing negative
+        // cell sizes. Normal phone and desktop views keep their native type.
+        const fit = Math.min(1, box.h / 220, box.w / 230);
+        let frame = box;
+        if (fit < 1 && fit > .5 && ctx.scale) {
+          ctx.scale(fit, fit);
+          frame = { ...box, w: box.w / fit, h: box.h / fit, scale: (box.scale || 1) * fit };
+        }
+        if (frame.h < 219 || frame.w < 229) {
+          if (box.h > 24 && box.w > 92) helpers.text(ctx, kind, 6, 13, accent, values.amount, 11);
+        } else if (kind === 'pathfinding') drawPathfinding(values, frame, ctx, helpers);
+        else if (kind === 'quadtree') drawQuadtree(values, frame, ctx, helpers);
+        else if (kind === 'convolution') drawConvolution(values, frame, ctx, helpers);
       } finally { ctx.restore(); }
       return { left: box.left, top: box.top, right: box.right, bottom: box.bottom };
     },
