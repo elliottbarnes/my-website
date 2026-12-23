@@ -5,8 +5,7 @@
   const scripts = new Map(), styles = new Map();
   let request = 0, opener, lastMode;
   const paths = {
-    choose: [], wake: ['/assets/wake.js'], puffin: ['/assets/puffin.js'],
-    sonar: ['/assets/sonar.js'], orbit: ['/assets/orbit.js'],
+    choose: [], duel: ['/assets/duel.js'], rush: ['/assets/rush.js'], burst: ['/assets/burst.js'],
   };
   const loading = document.createElement('dialog');
   loading.id = 'game-loading-dialog'; loading.className = 'arcade-loading';

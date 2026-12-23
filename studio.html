@@ -218,70 +218,52 @@ output color * (0.35 + 0.65 * glow);</code></pre></div>
         </section>
       </main>
       <p class="visually-hidden" data-radar-feedback role="status" aria-live="polite" aria-atomic="true"></p>
-      <footer class="colophon"><button class="training-trigger" type="button" data-game-trigger data-arcade-open="choose" aria-label="Open Harbour Arcade" title="Harbour Arcade"><img src="/assets/dragon-ball-7.webp" width="128" height="128" alt="" loading="lazy" decoding="async"></button><p>© <span data-current-year>2026</span> elliott</p><p>Icon: <a href="https://www.iconarchive.com/show/dragon-ballz-icons-by-musett/Dragon-Ball-icon.html">Musett</a> / <a href="https://creativecommons.org/licenses/by-nc-nd/4.0/">CC BY-NC-ND</a></p></footer>
+      <footer class="colophon"><button class="training-trigger" type="button" data-game-trigger data-arcade-open="choose" aria-label="Open Capsule Arcade" title="Capsule Arcade"><img src="/assets/dragon-ball-7.webp" width="128" height="128" alt="" loading="lazy" decoding="async"></button><p>© <span data-current-year>2026</span> elliott</p><p>Icon: <a href="https://www.iconarchive.com/show/dragon-ballz-icons-by-musett/Dragon-Ball-icon.html">Musett</a> / <a href="https://creativecommons.org/licenses/by-nc-nd/4.0/">CC BY-NC-ND</a></p></footer>
     </div>
     <dialog id="command-dialog" aria-labelledby="command-title"><div class="dialog-heading"><h2 id="command-title">command</h2><button type="button" data-command-close aria-label="esc — Close command menu">esc</button></div><form id="command-form"><label for="command-input">find a project or run a command</label><div class="command-input-row"><span aria-hidden="true">:</span><input id="command-input" type="text" autocomplete="off" spellcheck="false" placeholder="compiler, regex, theme…"><button type="submit">run ↵</button></div></form><div class="command-options"><button type="button" data-command="about">whoami</button><!-- projects:commands -->
 <button type="button" data-command="architecture-lab">architecture lab</button><button type="button" data-command="glassbox">glassbox</button><button type="button" data-command="pixel-language">pixel language</button><button type="button" data-command="automata-lab">automata lab</button><button type="button" data-command="ellmiott">ellmiott</button><button type="button" data-command="batchline">batchline</button><button type="button" data-command="evaldeck">evaldeck</button>
-<!-- /projects:commands --><button type="button" data-command="connect">links</button><button type="button" data-command="theme">theme</button><button type="button" data-command="motion">motion</button><button type="button" data-command="ecdsa">ecdsa</button><button type="button" data-command="arcade">arcade</button><button type="button" data-command="wake">Wake 64</button><button type="button" data-command="puffin">Puffin Peak</button><button type="button" data-command="sonar">Deep Signal</button><button type="button" data-command="orbit">Aurora X</button><button type="button" data-command="help">help</button></div><p id="command-feedback" role="status">A small set of shortcuts. Try “help”.</p></dialog>
+<!-- /projects:commands --><button type="button" data-command="connect">links</button><button type="button" data-command="theme">theme</button><button type="button" data-command="motion">motion</button><button type="button" data-command="ecdsa">ecdsa</button><button type="button" data-command="arcade">arcade</button><button type="button" data-command="duel">Sky Breakers</button><button type="button" data-command="rush">Ki Rush 64</button><button type="button" data-command="burst">Burst Rally</button><button type="button" data-command="help">help</button></div><p id="command-feedback" role="status">A small set of shortcuts. Try “help”.</p></dialog>
     <dialog id="arcade-dialog" aria-labelledby="arcade-title">
       <header class="deck-head">
         <button id="arcade-back" type="button" hidden>← Games</button>
-        <span class="deck-brand">EB · St. John’s</span>
+        <span class="deck-brand">Capsule / Game shelf</span>
         <button id="deck-sound" type="button" aria-pressed="false">Sound off</button>
         <button id="arcade-close" type="button" aria-label="Close arcade">×</button>
       </header>
-      <h2 id="arcade-title">Harbour Arcade</h2>
-      <section id="arcade-picker" aria-label="Choose a cartridge">
+      <h2 id="arcade-title">Capsule Arcade</h2>
+      <section id="arcade-picker" aria-label="Choose a game">
+        <div class="deck-hero" aria-hidden="true"><div class="deck-mark"></div></div>
+        <div class="deck-select">Select game <span id="deck-wins"></span></div>
         <div class="deck-grid"></div>
-        <button id="deck-story" type="button">
-          <span class="crew-strip" aria-hidden="true"><i data-game="wake"></i><i data-game="puffin"></i><i data-game="sonar"></i><i data-game="orbit"></i></span>
-          <span><strong>The Last Ferry</strong><small id="story-count"></small></span>
-          <span aria-hidden="true">→</span>
-        </button>
-      </section>
-      <section id="deck-book" hidden>
-        <div id="story-log">
-          <p>Fog swallowed the last ferry to St. John’s. Then a voice crackled over the radio. “This is Finch. Can anybody see our lights?”</p>
-          <p>Bring Finch home. Win all four games in any order.</p>
-          <div id="story-list"></div>
-        </div>
-        <div id="story-end" hidden>
-          <img alt="Finch sails into St. John’s beneath the northern lights, three pufflings overhead." width="650" height="366">
-          <div>
-            <p>One light blinked twice in the fog. Kit flashed the beacon twice in reply. Then every window on Finch lit up.</p>
-            <p>At the wharf, a little fox leapt off the ferry, still clutching a flashlight. “Told you I’d be home for breakfast.”</p>
-            <p>Kit hugged her sister. “You’re making the toast.”</p>
-          </div>
-        </div>
-        <div class="deck-row"><button type="button" id="story-toggle" hidden>See the ending</button></div>
       </section>
       <section id="arcade-console" hidden>
         <div class="deck-screen">
-          <p class="deck-score"><span id="deck-status"></span><span id="deck-points"></span></p>
+          <div class="deck-score"><span id="deck-status"></span><span id="deck-points"></span></div>
           <canvas width="320" height="240" tabindex="-1" aria-describedby="deck-hint deck-status deck-guide"></canvas>
         </div>
         <div class="deck-controls">
           <div class="deck-radio">
-            <i aria-hidden="true"></i>
-            <div><p id="deck-result" role="status"></p><p id="deck-hint" aria-live="polite"></p></div>
+            <p id="deck-result" role="status"></p>
+            <p id="deck-hint"></p>
           </div>
-          <div class="deck-row">
-            <button type="button" id="deck-start">Start</button>
-            <button type="button" id="deck-next" hidden>Next game</button>
-            <button type="button" id="deck-restart" hidden>Restart</button>
-          </div>
-          <div id="deck-pad" hidden>
+          <div id="deck-pad">
             <div class="deck-arrows">
-              <button type="button" data-key="left" aria-label="Left">←</button>
-              <button type="button" data-key="up" aria-label="Up">↑</button>
-              <button type="button" data-key="down" aria-label="Down">↓</button>
-              <button type="button" data-key="right" aria-label="Right">→</button>
+              <button type="button" data-key="left" aria-label="Left">◀</button>
+              <button type="button" data-key="right" aria-label="Right">▶</button>
             </div>
-            <button type="button" id="deck-pause">Pause</button>
-            <button type="button" data-key="a"></button>
+            <button type="button" id="deck-start">Start</button>
+            <button type="button" id="deck-pause" aria-label="Pause" hidden>Ⅱ</button>
+            <div class="deck-actions">
+              <button type="button" data-key="b">Vanish</button>
+              <button type="button" data-key="a">Strike</button>
+            </div>
           </div>
-          <p id="deck-guide" hidden></p>
-          <p id="deck-record"></p>
+          <div id="deck-row" hidden>
+            <button type="button" id="deck-retry">Replay</button>
+            <button type="button" id="deck-next">Next game</button>
+          </div>
+          <p id="deck-guide"></p>
+          <div class="deck-base"><span id="deck-record"></span><button id="deck-rank" type="button" hidden></button><button id="deck-versus" type="button" hidden>2P · Keyboard</button></div>
         </div>
       </section>
     </dialog>

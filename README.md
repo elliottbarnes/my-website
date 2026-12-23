@@ -97,22 +97,23 @@ Visible source letters now carry into every effect and return to their live code
 
 The generated Dragon Balls and Memoji use lossless WebP display copies sized for their rendered dimensions at high pixel density. Together they are 237 KB, saving 95.3% against the previous full-resolution WebPs; original PNG masters remain in source. Recreate them with the optional `scripts/optimize-art.mjs` authoring tool described in ASSET_SOURCES.md. Hidden workspace images load lazily.
 
-## Harbour Arcade
+## Capsule Arcade
 
 Open **Play Arcade** on the [Studio ticket](https://elliottbarnes.ca/#studio), use the **Arcade** button inside Studio, or type `arcade` in the command menu. The seven-star footer button still works. Each game has a short command.
 
-**The Last Ferry** connects all four games. Fog has stranded Finch outside St. John’s. Pick any cartridge to start, or open the story strip to meet the crew. Each win stamps the cartridge and updates the story. Win all four to see the illustrated homecoming.
+Pick a game and move or attack to begin. Beat Onyx, break the comet and win a rally match to earn three stars. Each game saves your best score locally.
 
 | Game | Command | How to play |
 | --- | --- | --- |
-| Wake 64 | `wake` | Help Kit race a battery to the lighthouse. Aim for the centre of green gates to chain bonuses. Boost once in midair for free. |
-| Puffin Peak | `puffin` | Lead three lost pufflings home with Pip. Jump near the edge and hold to glide up the wind. Your Pixel Press drawing flies on the flags. |
-| Deep Signal | `sonar` | Find four fragments of a whale song with Nori. Follow the gold needle and ping to reveal each log. The calf echoes your pings. Surface or swim over a bubble vent for air. |
-| Aurora X | `orbit` | Help Vega clear three waves and silence the jammer. Steer to aim the automatic cannon. Tap Reflect just before impact for a precision bonus. |
+| Sky Breakers | `duel` | Hold Strike to chase Onyx and chain punches into a kick. Vanish when the warning ring fills gold to counter. Strike at full ki to unleash a beam. Win to unlock Ace and Master. |
+| Ki Rush 64 | `rush` | Steer Sora through the rings. Release to fly down the centre. Dash through meteors for extra orbs. Collect seven to shatter the comet. A chain of twelve unlocks Starfall. |
+| Burst Rally | `burst` | Move under the landing marker. Sora returns automatically. Smash on blue for a power shot or gold for a perfect hit. Onyx gains a warp save each time you score. First to three wins. |
 
-Use the on-screen buttons or arrows and Space. Slide a finger between arrows while holding the action button with another. P pauses and resumes. Escape returns to the shelf or closes it. A standard browser gamepad uses the left stick or D-pad, bottom face button for select and action, right face button for back, and Start to pause or resume. Sound is optional. The browser synthesizes short effects and plays two small local recordings.
+On a phone, slide between directions with one thumb and press an action or the game screen with the other. On a keyboard, use the arrows, Space to attack and X to vanish. P pauses and resumes. Escape returns to the shelf or closes it. A standard gamepad uses the stick or D-pad, A to attack, B to vanish in a duel, Start to pause and Select to go back.
 
-The shelf requests the [cartridge prints](docs/arcade-art.md) on demand and only loads the selected game’s code. One 320 × 240 Canvas 2D view runs at a fixed simulation step. Hiding the tab or leaving the window pauses play. No game engine, web service or WebGL is needed. Scores and story progress stay on the device, with an in-memory fallback if storage is denied. The race ghost uses a pair of short integers per sample at 10 Hz in tab memory.
+For a local duel, choose **2P · Keyboard** in Sky Breakers. Sora uses A and D to move, F to strike and G to vanish. Onyx uses the arrow keys, J and K. Simultaneous strikes clash. Vanish on the next rush to break the tie. Local duels leave solo scores and ranks intact.
+
+The [shelf illustrations and sound effects](docs/arcade-art.md) load on demand. The cabinet runs one game at a time on a 320 × 240 Canvas 2D surface with a fixed simulation step. Hiding the tab or leaving the window pauses play. Sound is optional. Scores and unlocked ranks stay in memory when persistent storage is unavailable. A Pixel Press drawing appears on Sora’s gi in Ki Rush 64 and on the hanging banners in Burst Rally.
 
 ## Follow the signals
 

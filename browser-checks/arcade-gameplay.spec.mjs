@@ -2,119 +2,121 @@ import { test, expect } from '@playwright/test';
 import { openStudio } from './helpers/studio.mjs';
 import { controlledClock, runCallbacks } from './helpers/clock.mjs';
 
-async function select(page, id) {
+async function select(page,id) {
   await page.locator('#game-pick-'+id).click();
-  await page.locator('#deck-start').waitFor();
-  await page.keyboard.press('Enter');
-  await expect(page.locator('#deck-pad')).toBeVisible();
+  await expect(page.locator('#deck-start')).toBeFocused();
 }
 
-test('boost, blur, restart, return and sonar all use the same controller', async ({page}) => {
+test('the first strike starts a duel, blur suspends it, and restart clears inputs', async ({page})=>{
   await openStudio(page,'#arcade');
-  await page.locator('#arcade-picker').waitFor();
+  await select(page,'duel');
   await controlledClock(page);
-  await select(page,'wake');
-  await page.keyboard.press('Space');
-  await runCallbacks(page,250);
-  const hud = page.locator('#deck-status');
-  await expect(hud).toContainText('Boost ×0');
+  await page.keyboard.down('Space');
+  await runCallbacks(page,640);
+  await expect(page.locator('#deck-pause')).toBeVisible();
+  const points = page.locator('#deck-points');
+  const score = await points.textContent();
+  expect(Number(score)).toBeGreaterThan(0);
   await page.keyboard.down('ArrowLeft');
-  await expect(page.locator('[data-key=left]')).toHaveClass(/held/);
+  await expect(page.locator('#deck-pad .held')).toHaveCount(2);
   await page.evaluate(()=>window.dispatchEvent(new Event('blur')));
   await expect(page.locator('#deck-result')).toHaveText('Paused');
-  const points = await page.locator('#deck-points').textContent();
-  await runCallbacks(page,500);
-  await expect(page.locator('#deck-points')).toHaveText(points);
+  await runCallbacks(page,700);
+  await expect(points).toHaveText(score);
   await page.keyboard.up('ArrowLeft');
-  await page.locator('#deck-restart').click();
-  await expect(hud).toContainText('2400m');
-  await expect(page.locator('[data-key=left]')).not.toHaveClass(/held/);
+  await page.keyboard.up('Space');
+  await page.keyboard.press('p');
+  await expect(page.locator('#deck-pad .held')).toHaveCount(0);
+  await expect(points).toHaveText(score);
+  await page.keyboard.press('p');
+  await expect(page.locator('#deck-next')).toHaveText('Restart');
+  await page.locator('#deck-next').click();
+  await expect(points).toHaveText('00000');
+  await expect(page.locator('#deck-pause')).toBeVisible();
   await page.keyboard.press('Escape');
-  await select(page,'sonar');
-  await page.keyboard.down('ArrowRight');
-  await page.keyboard.press('Space');
-  await runCallbacks(page,1550);
-  await page.keyboard.up('ArrowRight');
-  await expect(hud).toContainText('Logs 1/4');
-  await page.keyboard.press('p');
-  await expect(page.locator('#deck-start')).toHaveText('Resume');
-  await page.keyboard.press('p');
-  await expect(page.locator('#deck-pad')).toBeVisible();
+  await select(page,'rush');
+  await page.keyboard.press('Enter');
+  await runCallbacks(page,1640);
+  await expect(page.locator('#deck-status')).toContainText('1/7 orbs');
 });
 
-test('Aurora X ends, retries and keeps a personal best with no storage access', async ({page}) => {
-  await page.addInitScript(()=>Object.defineProperty(window,'localStorage',{ get(){throw new Error('unavailable');} }));
+test('a lost rally can be replayed immediately and keeps the record with storage denied', async ({page})=>{
+  await page.addInitScript(()=>Object.defineProperty(window,'localStorage',{get(){throw new Error('unavailable');}}));
   await openStudio(page,'#arcade');
-  await page.locator('#arcade-picker').waitFor();
+  await select(page,'burst');
   await controlledClock(page);
-  await select(page,'orbit');
-  await runCallbacks(page,8200);
-  await expect(page.locator('#deck-result')).toHaveText('Game over');
+  await page.locator('#deck-start').click();
+  await runCallbacks(page,7600);
+  await expect(page.locator('#deck-status')).toHaveText('Sora 0 · 3 Onyx');
+  await expect(page.locator('#deck-retry')).toHaveText('Rematch');
   const score = Number(await page.locator('#deck-points').textContent());
   expect(score).toBeGreaterThan(0);
-  await page.locator('#deck-start').click();
-  await expect(page.locator('#deck-status')).toContainText('Hull 4/4');
-  await expect(page.locator('#deck-record')).toContainText(String(score));
+  await page.locator('#deck-retry').click();
+  await expect(page.locator('#deck-pause')).toBeVisible();
+  await expect(page.locator('#deck-status')).toHaveText('Sora 0 · 0 Onyx');
+  await expect(page.locator('#deck-record')).toHaveText('Best · '+score);
   await expect(page.locator('#deck-points')).toHaveText('00000');
+  await page.keyboard.press('Escape');
+  await expect(page.locator('#game-pick-burst')).not.toHaveClass(/won/);
 });
 
-test('standard gamepad navigates, steers, boosts, pauses, and disconnects safely', async ({page}) => {
+test('a standard gamepad navigates, activates, steers, pauses and disconnects safely', async ({page})=>{
   await page.addInitScript(()=>{
     window.pad = {mapping:'standard',buttons:Array.from({length:16},()=>({pressed:false})),axes:[0,0]};
     Object.defineProperty(navigator,'getGamepads',{value:()=>[window.pad]});
   });
   await openStudio(page,'#arcade');
-  await page.locator('#arcade-picker').waitFor();
-  const tap = async index => {
+  await expect(page.locator('#game-pick-duel')).toBeFocused();
+  const tap = async index=>{
     await page.evaluate(async i=>{
       const advance = () => new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
       window.pad.buttons[i].pressed=true; await advance();
       window.pad.buttons[i].pressed=false; await advance();
     },index);
   };
-  await tap(15);
-  await expect(page.locator('#game-pick-puffin')).toBeFocused();
-  await tap(14); await tap(0);
+  await tap(13);
+  await expect(page.locator('#game-pick-rush')).toBeFocused();
+  await tap(0);
   await expect(page.locator('#deck-start')).toBeVisible();
-  await tap(9);
-  await expect(page.locator('#deck-pad')).toBeVisible();
+  await tap(0);
+  await expect(page.locator('#deck-pause')).toBeVisible();
   await page.evaluate(()=>window.pad.axes[0]=-.7);
   await expect(page.locator('[data-key=left]')).toHaveClass(/held/);
-  await tap(0);
-  await expect(page.locator('#deck-status')).toContainText('Boost ×0');
   await tap(9);
-  await expect(page.locator('#deck-start')).toHaveText('Resume');
+  await expect(page.locator('#deck-retry')).toHaveText('Resume');
   await tap(9);
-  await expect(page.locator('#deck-pad')).toBeVisible();
+  await expect(page.locator('#deck-pause')).toBeVisible();
   await expect(page.locator('[data-key=left]')).toHaveClass(/held/);
   await page.evaluate(()=>window.pad=null);
-  await expect(page.locator('#deck-start')).toBeVisible();
+  await expect(page.locator('#deck-retry')).toBeVisible();
+  await expect(page.locator('#deck-pad .held')).toHaveCount(0);
 });
 
-test('two simulated touch contacts jump for the first fish and a cancel clears both', async ({browser,browserName,baseURL})=>{
+test('a touch starts movement and can switch direction while another finger holds Strike', async ({browser,browserName,baseURL})=>{
   test.skip(browserName!=='chromium','Multi-contact touch protocol is Chromium only.');
   const context = await browser.newContext({hasTouch:true,viewport:{width:390,height:730},reducedMotion:'reduce'});
   try {
     const page = await context.newPage();
     await openStudio(page,'#arcade',baseURL);
-    await page.locator('#arcade-picker').waitFor();
+    await select(page,'duel');
     await controlledClock(page);
-    await select(page,'puffin');
     const client = await context.newCDPSession(page);
     const point = async (key,id)=>{
       const box = await page.locator('[data-key='+key+']').boundingBox();
       return {id,x:box.x+box.width/2,y:box.y+box.height/2};
     };
-    const right = await point('right',1), jump = await point('a',2);
+    const right = await point('right',1);
     const touch = (type,touchPoints)=>client.send('Input.dispatchTouchEvent',{type,touchPoints});
     await touch('touchStart',[right]);
-    await runCallbacks(page,617);
-    await touch('touchStart',[right,jump]);
+    await runCallbacks(page,100);
+    await expect(page.locator('#deck-pause')).toBeVisible();
+    const strike = await point('a',2);
+    await touch('touchStart',[right,strike]);
     await runCallbacks(page,585);
     await expect(page.locator('#deck-pad .held')).toHaveCount(2);
     await expect(page.locator('#deck-points')).not.toHaveText('00000');
     const left = await point('left',1);
-    await touch('touchMove',[left,jump]);
+    await touch('touchMove',[left,strike]);
     await expect(page.locator('[data-key=left]')).toHaveClass(/held/);
     await expect(page.locator('[data-key=right]')).not.toHaveClass(/held/);
     await expect(page.locator('[data-key=a]')).toHaveClass(/held/);
@@ -123,22 +125,19 @@ test('two simulated touch contacts jump for the first fish and a cancel clears b
   } finally { await context.close(); }
 });
 
-test('a Pixel Press drawing becomes the starting flag and survives returning to Studio', async ({page})=>{
+test('the Pixel Press rocket appears on the left Burst Rally banner and survives leaving', async ({page})=>{
   await page.goto('/');
   await page.locator('.press-controls button').filter({hasText:'Rocket'}).click();
   const source = await page.locator('#ticket-print').evaluate(el=>el.toDataURL());
   await page.locator('.ticket-arcade').click();
-  await page.locator('#game-pick-puffin').click();
-  const flag = page.locator('#arcade-console canvas');
-  await flag.waitFor();
-  // Decode the flag drawn on the first island by sampling its printed pixels.
-  const bytes = await flag.evaluate(c=>{
+  await select(page,'burst');
+  const bytes = await page.locator('#arcade-console canvas').evaluate(c=>{
     const g = c.getContext('2d');
     const rows = [];
     for (let y=0;y<8;y++) {
       let b = 0;
       for (let x=0;x<8;x++) {
-        const [r,green] = g.getImageData(22+x*2,114+y*2,1,1).data;
+        const [r,green] = g.getImageData(3+x*2,68+y*2,1,1).data;
         if (green>190 && r>220) b |= 128>>x;
       }
       rows.push(b);
@@ -150,47 +149,48 @@ test('a Pixel Press drawing becomes the starting flag and survives returning to 
   expect(await page.locator('#ticket-print').evaluate(el=>el.toDataURL())).toBe(source);
 });
 
-test('the last chapter unlocks the illustrated ending only after a win, and persists', async ({page})=>{
-  const art = [], music = [];
-  page.on('request',r=>{
-    if (r.url().includes('/homecoming.')) art.push(r.url());
-    if (r.url().endsWith('.mp3')) music.push(r.url());
-  });
+test('a rally win earns a star, rematch starts fresh, and reloading preserves the best', async ({page})=>{
+  const audio = [];
+  page.on('request',r=>{ if (r.url().endsWith('.mp3')) audio.push(r.url()); });
   await openStudio(page);
-  await page.evaluate(()=>{
-    for (const id of ['puffin','wake','orbit']) localStorage.setItem('harbour.ferry.'+id,'1');
-  });
   await page.locator('#arcade').click();
-  await expect(page.locator('#story-count')).toContainText('3/4');
-  await page.locator('#deck-story').click();
-  await expect(page.locator('#story-toggle')).toBeHidden();
-  await page.locator('#story-list [data-game=sonar]').click();
-  await page.locator('#deck-start').waitFor();
+  await select(page,'burst');
   await controlledClock(page);
   await page.keyboard.press('Enter');
-  await page.keyboard.down('ArrowRight');
-  // Dive below the wreck, surface over the reef and follow the final two signals.
-  let frame = 0, elapsed = 0;
-  for (const [frames, direction] of [[90],[135,'Down'],[140,'Down'],[110,'Up'],[95,'Up'],[48],[115,'Down'],[110,'Down'],[55]]) {
-    if (direction) await page.keyboard.down('Arrow'+direction);
-    await page.keyboard.press('Space');
-    frame += frames;
-    const ms = Math.round(frame * 1000/60);
+  // Six smashes beat Onyx and all three warp saves. Record each change
+  // against the same game clock so rounding never accumulates across turns.
+  let elapsed=0;
+  async function until(frame) {
+    const ms = Math.round(frame*1000/60);
     await runCallbacks(page,ms-elapsed);
-    elapsed = ms;
-    if (direction) await page.keyboard.up('Arrow'+direction);
-    if (frame === 90) await expect(page.locator('#deck-hint')).toContainText('copying my pings');
+    elapsed=ms;
   }
-  await page.keyboard.up('ArrowRight');
-  await expect(page.locator('#deck-next')).toHaveText('Ending');
-  expect(art).toEqual([]);
-  await page.locator('#deck-next').click();
-  await expect(page.locator('#story-end')).toBeVisible();
-  await page.locator('#story-end img').evaluate(image=>image.decode());
-  expect(art.length).toBeGreaterThan(0);
-  expect(music).toEqual([]);
+  await until(50);
+  await page.keyboard.press('Space');
+  for (const [start,stop,dir,smash] of [
+    [166,182,'Right',207],[270,299,'Left',307],[421,445,'Right',459],
+    [518,556,'Left',553],[607,631,'Right',644],
+  ]) {
+    await until(start);
+    await page.keyboard.down('Arrow'+dir);
+    if (smash<stop) { await until(smash); await page.keyboard.press('Space'); }
+    await until(stop);
+    await page.keyboard.up('Arrow'+dir);
+    if (smash>=stop) { await until(smash); await page.keyboard.press('Space'); }
+  }
+  await until(710);
+  await expect(page.locator('#deck-result')).toHaveText('You win!');
+  await expect(page.locator('#deck-status')).toHaveText('Sora 3 · 0 Onyx');
+  const score = Number(await page.locator('#deck-points').textContent());
+  expect(score).toBeGreaterThan(0);
+  await page.locator('#deck-retry').click();
+  await expect(page.locator('#deck-pause')).toBeVisible();
+  await expect(page.locator('#deck-points')).toHaveText('00000');
+  await expect(page.locator('#deck-status')).toHaveText('Sora 0 · 0 Onyx');
+  expect(audio).toEqual([]);
   await page.reload();
   await page.locator('#arcade').click();
-  await expect(page.locator('#story-count')).toContainText('4/4');
-  await expect(page.locator('.game-choice.won')).toHaveCount(4);
+  await expect(page.locator('#deck-wins')).toContainText('1 / 3');
+  await expect(page.locator('#game-pick-burst')).toHaveClass(/won/);
+  await expect(page.locator('#game-pick-burst')).toContainText('Best '+score);
 });

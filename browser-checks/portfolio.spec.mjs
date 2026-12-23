@@ -373,7 +373,7 @@ test.describe('touch input', () => {
     await expect(page.locator('#theme-dialog')).not.toBeVisible();
     await page.locator('[data-game-trigger]').tap();
     await expect(page.locator('#arcade-picker')).toBeVisible();
-    await page.locator('#game-pick-wake').tap();
+    await page.locator('#game-pick-duel').tap();
     await expect(page.locator('#arcade-console')).toBeVisible();
     await page.locator('#arcade-close').tap();
     await expect(page.locator('#arcade-console')).not.toBeVisible();
@@ -422,7 +422,7 @@ test('candidate security headers allow themes, source effects, and every game', 
   await page.keyboard.press('Escape');
   await discoverAll(page);
   await page.keyboard.press('Escape');
-  for (const command of ['arcade', 'wake', 'puffin', 'orbit', 'sonar']) {
+  for (const command of ['arcade', 'duel', 'rush', 'burst']) {
     await runCommand(page, command);
     if (command !== 'arcade') {
       await expect(page.locator('#arcade-console')).toBeVisible();

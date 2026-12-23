@@ -1,191 +1,171 @@
-/* The arcade takes its shell, lettering and raised keys from the homepage instruments. */
+/* Capsule Arcade is a self-contained, optional part of Studio. */
 #arcade-dialog {
-  --case:#ffba84; --ink:#241632; --paper:#fff1cf; --rim:#c45556; --key:#baffac;
-  color-scheme:light; color:var(--ink); background:var(--case);
-  width:min(608px,calc(100% - 22px),max(300px,calc(100dvh - 254px))); max-width:100%;
-  max-height:calc(100svh - 26px); max-height:calc(100dvh - 26px);
-  margin:auto; padding:clamp(13px,3vw,25px); padding-top:12px;
-  border:3px solid var(--ink); border-radius:30px 30px 44px 30px;
-  box-shadow:0 7px var(--rim),0 10px var(--ink),0 25px 70px #09041790,inset 0 3px #ffe4ab,inset 0 -4px #e57d61;
-  overscroll-behavior:contain; overflow:auto; font:13px/1.4 var(--mono);
+  --navy:#081634; --aqua:#6ee9db; --gold:#ffe075; --paper:#fff8dc; --ink:#102246;
+  --teal:#137373; --case:#142d51;
+  color-scheme:dark; color:var(--paper);
+  margin:auto; padding:10px clamp(13px,3.3vw,22px) 21px;
+  background:linear-gradient(135deg,#204773,transparent 55%),var(--case);
+  width:min(600px,calc(100% - 22px),max(300px,calc(100dvh - 180px)));
+  max-width:100%; max-height:calc(100svh - 26px); max-height:calc(100dvh - 26px);
+  overflow:auto; overscroll-behavior:contain;
+  border:2px solid var(--aqua); border-radius:24px;
+  box-shadow:inset 0 4px #fff2,inset 0 -4px #0c1d39,0 5px #195267,0 8px var(--navy),0 22px 60px #020522b0;
+  font:13px/1.35 var(--mono);
 }
-#arcade-dialog::backdrop { background:#110a23e8 }
-#arcade-dialog button { color:var(--ink); font:inherit; font-weight:700; min-height:44px; min-width:44px; touch-action:manipulation }
-#arcade-dialog button:focus-visible { outline:3px solid var(--ink); outline-offset:2px }
-.deck-head {display:flex;align-items:center;gap:10px}
-.deck-brand,#deck-record,.game-choice small {
-  font:700 11px/1.35 var(--mono); letter-spacing:.085em; text-transform:uppercase;
+#arcade-dialog::backdrop {background:#060e24ee;backdrop-filter:none}
+#arcade-dialog button {
+  font:700 13px/1.2 var(--mono);color:var(--paper);
+  min-height:44px;min-width:44px;padding:0;touch-action:manipulation;
 }
-.deck-brand {display:flex;gap:8px;align-items:center}
-.deck-brand::before {content:'';width:9px;height:9px;background:var(--key);border-radius:50%;border:2px solid var(--ink)}
-#arcade-dialog #deck-sound {margin-left:auto;font-size:12px;text-decoration:underline;text-underline-offset:4px}
-#arcade-dialog #arcade-close {font:500 27px/1 Arial;border:2px solid var(--ink);border-radius:50%;background:var(--paper);box-shadow:0 3px var(--ink);padding-bottom:4px}
-#arcade-dialog #arcade-back {padding-inline:0}
-#arcade-dialog h2 {text-transform:none;font:bold italic clamp(30px,9vw,60px)/1 Georgia,serif;letter-spacing:-.058em;margin:8px 0 19px;text-shadow:.035em .04em #ff746d}
-.deck-grid {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(12px,2.6vw,20px);padding:clamp(13px,3vw,24px);padding-bottom:clamp(18px,3vw,29px);background:var(--ink);border-radius:18px;box-shadow:inset 0 5px #130a1c,0 2px #ffdfae}
-[data-game=wake] {--cart:#ff9a7d;--edge:#bf4f54}
-[data-game=puffin] {--cart:#86dbed;--edge:#4381b2}
-[data-game=sonar] {--cart:#c0ed77;--edge:#579156}
-[data-game=orbit] {--cart:#ceb2ff;--edge:#8054ab}
+#arcade-dialog button:focus-visible {outline:3px solid var(--gold);outline-offset:3px}
+.deck-head,.deck-select,.deck-base,.deck-score {display:flex;align-items:center;justify-content:space-between}
+.deck-head {gap:13px;margin-bottom:10px}
+.deck-brand,.deck-select,#deck-record {font-size:12px;font-weight:bold;letter-spacing:.08em;text-transform:uppercase}
+.deck-brand {display:flex;gap:10px;align-items:center;color:#acf7ef}
+.deck-brand::before {
+  content:'';width:24px;height:11px;transform:rotate(-42deg);border-radius:12px;
+  border:2px solid var(--navy);background:linear-gradient(90deg,#f86453 45%,var(--navy) 45% 54%,#fff4d1 54%);
+  box-shadow:inset 0 3px #fff5,inset 0 -3px #17245644;
+}
+#arcade-dialog #deck-sound {margin-left:auto;text-decoration:underline;text-underline-offset:4px;font-size:12px}
+#arcade-dialog #arcade-close {font:500 26px/1 Arial;border-radius:50%;border:2px solid #82b1cc;background:#23496a;box-shadow:0 3px var(--navy);padding-bottom:2px}
+#arcade-dialog #arcade-back {color:var(--aqua)}
+#arcade-dialog[data-state=shelf] #arcade-title {position:absolute;clip-path:inset(50%);height:1px;width:1px;overflow:hidden}
+.deck-hero {
+  aspect-ratio:2.65; border:2px solid var(--navy); border-radius:15px;position:relative;
+  background:#26b9e6 url('/assets/arcade-lookout.webp') center 43%/cover;
+  box-shadow:0 2px #5384a2,inset 0 0 0 1px #fff9;
+}
+.deck-mark {position:absolute;width:57%;height:95%;right:2%;top:2%;transform:rotate(-6deg);background:url('/assets/capsule.svg') center/contain no-repeat}
+.deck-select {gap:12px;margin:17px 2px 12px;color:var(--aqua)}
+.deck-select::after {content:'';height:1px;background:#689cb284;flex:1}
+#deck-wins {order:2;letter-spacing:.02em;color:var(--gold);text-transform:none}
+.deck-grid {display:grid;gap:15px}
+.game-choice[data-game=duel] {--edge:#fa7b42;--tag:#973311;--base:#fff1d0}
+.game-choice[data-game=rush] {--edge:#51d6e9;--tag:#105c7c;--base:#e0faf8}
+.game-choice[data-game=burst] {--edge:#c299ff;--tag:#69348c;--base:#f4ebff}
 #arcade-dialog .game-choice {
-  display:flex;flex-direction:column;position:relative;padding:5px;
-  text-align:left;background:var(--cart);border-radius:11px;
-  box-shadow:0 5px var(--edge),0 8px #0f0b20,inset 0 2px #ffffff99;
-  transition:transform .13s;
+  display:flex;align-items:center;text-align:left;overflow:hidden;position:relative;
+  width:100%;height:clamp(84px,min(27vw,17dvh),140px);
+  color:var(--ink);background:var(--base);border:2px solid var(--navy);border-radius:13px;
+  box-shadow:0 4px var(--edge),0 7px var(--navy),inset 0 3px #fff9;
+  transition:transform .12s;
 }
-#arcade-dialog .game-choice:focus-visible {outline-color:var(--paper);outline-offset:4px}
-.game-choice img {display:block;object-fit:cover;border:2px solid var(--ink);border-radius:7px;width:100%;height:auto;aspect-ratio:3/2;background:var(--cart)}
-.game-choice span {display:block;padding:7px 4px 5px;width:100%}
-.game-choice strong {display:block;font:900 italic clamp(17px,4.85vw,31px)/1.08 Georgia,serif;letter-spacing:-.045em}
-.game-choice small {display:flex;align-items:center;justify-content:space-between;font-size:clamp(9px,2.4vw,11px);margin-top:5px;letter-spacing:.045em}
-.game-choice small::after {content:'';height:9px;width:24px;background:repeating-linear-gradient(90deg,var(--ink) 0 2px,transparent 2px 5px);opacity:.65}
+#arcade-dialog .game-choice:focus-visible {outline-offset:4px}
+.game-choice img {height:100%;width:46%;object-fit:cover;clip-path:polygon(0 0,100% 0,87% 100%,0 100%);background:var(--edge)}
+.game-choice::before {content:'';position:absolute;inset:0 auto 0 0;width:47%;background:var(--edge);clip-path:polygon(0 0,100% 0,87% 100%,0 100%)}
+.game-choice span {flex:1;margin-left:2%;position:relative;z-index:1}
+.game-choice small,.game-choice em {display:block;color:var(--tag);font:700 11px/1.2 var(--mono);text-transform:uppercase;letter-spacing:.05em}
+.game-choice strong {display:block;font:1000 italic clamp(17px,5.3vw,29px)/1.1 system-ui,sans-serif;letter-spacing:-.055em;margin:3px 0;white-space:nowrap}
+.game-choice i {display:grid;place-items:center;width:31px;height:31px;padding-left:2px;border:2px solid var(--ink);border-radius:50%;box-shadow:0 2px var(--ink);background:var(--edge);font:900 13px/1 system-ui;color:var(--ink);margin:0 12px 0 3px}
+.game-choice.won i {background:#ffcf52}
 @media(hover:hover) {
-  #arcade-dialog .game-choice:hover {transform:translateY(-4px)}
-  #arcade-dialog .deck-row button:hover,#arcade-dialog #arcade-close:hover {background:white}
+  #arcade-dialog .game-choice:hover {transform:translateY(-3px);outline:2px solid var(--gold);outline-offset:4px}
+  #arcade-dialog #arcade-close:hover {background:#2c6585}
 }
-#arcade-dialog .game-choice:active,#arcade-dialog button.held {transform:translateY(3px);box-shadow:0 2px var(--ink)}
-/* A short, wide viewport can have a much narrower cabinet than the page.
-   Size type to that cabinet, leaving room for wide fallback serif faces. */
-@supports (font-size:1cqi) {
+#arcade-dialog .game-choice:active {transform:translateY(3px)}
+@supports (font-size:1cqi){
   #arcade-dialog[data-state=shelf] {container-type:inline-size}
-  #arcade-dialog h2 {font-size:clamp(28px,11cqi,60px)}
-  .game-choice strong {font-size:clamp(15px,5.5cqi,31px)}
+  .game-choice strong {font-size:clamp(16px,5.3cqi,30px)}
+  #arcade-dialog .game-choice {height:clamp(80px,min(27cqi,14.7dvh),140px)}
 }
-/* The playfield is always 4:3. The physical controls stay outside the artwork. */
-#arcade-dialog:not([data-state=shelf]) {width:min(684px,calc(100% - 20px),max(328px,calc((100dvh - 389px) * 1.333 + 72px)))}
-#arcade-dialog:not([data-state=shelf]) h2 {font-size:clamp(29px,7vw,43px);margin:5px 0 13px}
-.deck-screen {color:var(--paper);background:var(--ink);border-radius:15px;padding:0 9px 9px;box-shadow:0 2px #ffdb9e}
-.deck-screen canvas {display:block;width:100%;height:auto;aspect-ratio:4/3;border-radius:6px;image-rendering:pixelated;outline:0;touch-action:none}
-.deck-score {display:flex;align-items:center;justify-content:space-between;min-height:32px;gap:3px;font:12px/1.3 var(--mono);padding:4px 3px}
-#deck-points {color:var(--key);font-weight:bold;font-size:15px}
-.deck-controls {text-align:center;padding:13px 0 0}
-#deck-result {font:700 17px/1.25 system-ui,sans-serif;letter-spacing:-.02em}
-#deck-hint {margin:3px 0 0;font:14px/1.3 system-ui,sans-serif}
-#deck-record {margin-top:14px}
-.deck-row,#deck-pad,.deck-arrows {display:flex;justify-content:center;align-items:center;gap:10px}
-#arcade-dialog .deck-row button,#arcade-dialog #deck-pad button {
-  background:var(--paper);border:2px solid var(--ink);border-radius:13px;box-shadow:0 4px var(--ink);font-size:15px;min-height:50px;padding:0 16px;
+/* The controls have fixed positions from the first input through the round. */
+#arcade-dialog:not([data-state=shelf]) {
+  width:min(702px,calc(100% - 18px),max(314px,calc((100dvh - 477px)*1.333 + 68px)));
 }
-#arcade-dialog #deck-start {background:var(--key);min-width:44%;border-radius:30px}
-#arcade-dialog .deck-row button:active,#arcade-dialog #arcade-close:active,#arcade-dialog #deck-pad button:is(.held,:active) {transform:translateY(3px);box-shadow:0 1px var(--ink)}
-#deck-pad {justify-content:space-between;gap:4px;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
-#arcade-dialog #deck-pad button {padding:0 5px;touch-action:none;min-width:clamp(49px,12vw,70px);min-height:clamp(54px,12vw,70px);font:700 24px/1 system-ui,sans-serif}
-#arcade-dialog #deck-pad [data-key=a] {font-size:15px;min-width:76px;min-height:76px;border-radius:50%;background:var(--key)}
-#arcade-dialog #deck-pad #deck-pause {font:700 12px var(--mono);min-width:48px;min-height:44px;background:none;border:0;box-shadow:none;text-decoration:underline;text-underline-offset:4px}
-#arcade-dialog[data-game=sonar] .deck-arrows {display:grid;grid-template-columns:repeat(3,1fr);gap:5px}
-#arcade-dialog[data-game=sonar] #deck-pad .deck-arrows button {min-width:44px;min-height:44px;padding:0}
-.deck-arrows [data-key=left],.deck-arrows [data-key=right] {grid-row:1/3}
-.deck-arrows [data-key=right] {grid-column:3}
-
-/* Allow a second line of instructions with wider system fonts. */
-@media(min-height:601px) and (max-height:820px) {
-  #arcade-dialog:not([data-state=shelf]) {padding-bottom:14px}
-  #arcade-dialog:not([data-state=shelf]) h2 {font-size:clamp(28px,7vw,36px);margin:2px 0 9px}
-  .deck-controls {padding-top:10px}
-  #deck-record {margin-top:11px}
+#arcade-title {font:1000 italic clamp(28px,7vw,41px)/1.08 system-ui,sans-serif;letter-spacing:-.055em;color:var(--gold);text-transform:uppercase;margin:2px 0 13px;text-shadow:0 3px #b34124,0 5px var(--navy)}
+.deck-screen {background:#050f28;padding:0 8px 8px;border-radius:13px;box-shadow:0 2px #5692b0}
+.deck-screen canvas {display:block;width:100%;height:auto;aspect-ratio:4/3;border-radius:7px;image-rendering:pixelated;outline:none;touch-action:none}
+.deck-score {height:34px;font:bold 13px/1 var(--mono);padding-inline:4px}
+#deck-points {color:var(--gold);font-size:16px}
+.deck-controls {text-align:center}
+.deck-radio {height:75px;display:flex;flex-direction:column;justify-content:center;gap:3px}
+#deck-hint {font:500 15px/1.3 system-ui,sans-serif;max-width:406px;margin-inline:auto;text-wrap:balance}
+#deck-result {font:900 italic 17px/1.15 system-ui,sans-serif;color:var(--gold)}
+#deck-result:empty {display:none}
+#deck-pad,#deck-row,.deck-actions,.deck-arrows {display:flex;justify-content:center;align-items:center;gap:9px}
+#deck-pad {justify-content:space-between;gap:3px;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:none}
+#arcade-dialog #deck-pad button,#arcade-dialog #deck-row button,#arcade-dialog :is(#deck-versus,#deck-rank) {
+  border:2px solid var(--navy);color:var(--navy);border-radius:13px;background:var(--paper);
+  box-shadow:inset 0 3px #fff8,inset 0 -4px #08163426,0 4px var(--navy);padding:0 17px;
 }
-@media(max-width:375px),(max-height:660px) {
-  #arcade-dialog {padding:10px 12px 16px}
-  .deck-brand,#deck-record {font-size:10px}
-  #arcade-dialog .game-choice {padding:3px}
-  .game-choice span {padding:6px 2px 4px}
-  .game-choice small::after {width:14px}
-  #arcade-dialog #deck-pad [data-key=a] {font-size:13px;min-width:63px;min-height:63px}
-  #arcade-dialog .deck-arrows {gap:6px}
-  #arcade-dialog[data-game=sonar] .deck-arrows {gap:2px}
-  #deck-pad {gap:0}
-  .deck-controls {padding-top:8px}
-  #deck-result {font-size:15px}
+#arcade-dialog #deck-pad button {padding:0;touch-action:none;min-height:56px;min-width:53px;font:900 19px/1 system-ui,sans-serif}
+#arcade-dialog #deck-pad .deck-actions button {height:64px;width:64px;border-radius:50%;font:800 14px/1 system-ui,sans-serif}
+#arcade-dialog #deck-pad [data-key=a] {background:var(--aqua);margin-bottom:12px}
+#arcade-dialog #deck-pad [data-key=b] {background:#ff9585;margin-top:12px}
+#arcade-dialog #deck-pad :is(#deck-start,#deck-pause) {font:800 13px/1 system-ui,sans-serif;width:49px;min-width:44px;min-height:44px;color:var(--gold);background:#234366;box-shadow:0 2px #091630}
+#arcade-dialog #deck-row button {min-height:50px;font-size:15px}
+#arcade-dialog :is(#deck-row,#deck-pad) button:is(.held,:active) {transform:translateY(3px);box-shadow:0 1px var(--navy)}
+#deck-guide {margin:13px 0 0;color:#c5e4ed;font-size:12px;white-space:pre-wrap}
+.deck-base {margin-top:11px;gap:10px;justify-content:center}
+#deck-record {font-size:11px;color:var(--aqua)}
+#arcade-dialog :is(#deck-versus,#deck-rank) {font-size:11px;background:#234969;color:var(--paper);border-color:#6591ac;box-shadow:0 2px var(--navy);padding-inline:11px}
+@media(max-width:540px),(max-height:740px) {
+  #arcade-dialog {padding:8px 13px 17px}
+  .deck-brand,.deck-select,.game-choice small,.game-choice em {font-size:10px;letter-spacing:.03em}
+  .deck-head {gap:9px}
+  .deck-select {margin:14px 2px 10px}
+  .game-choice i {width:25px;height:25px;font-size:11px;margin-right:8px}
+  #arcade-dialog:not([data-state=shelf]) {width:min(100% - 18px,max(300px,calc((100dvh - 453px)*1.333 + 50px)))}
+  .deck-radio {height:65px}
+  #deck-hint {font-size:14px}
+  .deck-score {font-size:12px;height:30px}
+  #deck-guide {font-size:11px}
+  .deck-base {margin-top:8px}
+}
+@media(max-width:374px),(max-height:665px) {
+  #arcade-dialog {padding:6px 10px 14px}
+  .deck-head {gap:6px;margin-bottom:6px}
+  .deck-brand {font-size:9px;gap:6px}
+  #arcade-dialog #deck-sound {font-size:11px}
+  .deck-grid {gap:13px}
+  #arcade-title {font-size:25px;margin-bottom:9px}
+  #arcade-dialog #deck-pad .deck-actions button {width:55px;height:55px;font-size:12px}
+  #arcade-dialog #deck-pad button {min-width:44px;min-height:46px;font-size:16px}
+  #arcade-dialog #deck-pad :is(#deck-start,#deck-pause) {width:44px;font-size:12px}
+  .deck-actions,.deck-arrows {gap:4px}
+  .deck-score {font-size:11px;height:27px}
+  #deck-points {font-size:13px}
+  .deck-radio {height:56px}
   #deck-hint {font-size:13px}
-  #deck-record {margin-top:10px}
-  .deck-score {font-size:10px;min-height:27px}
+  #deck-guide {font-size:10px;margin-top:8px}
+  .deck-base {margin-top:4px}
+  #deck-record {font-size:10px}
+  #arcade-dialog #deck-row button {font-size:13px;padding:0 12px}
 }
 @media(max-height:600px) and (min-width:480px) {
-  #arcade-dialog,#arcade-dialog:not([data-state=shelf]) {width:min(890px,calc(100% - 24px));padding:6px 14px 13px;border-radius:20px}
-  #arcade-dialog h2,#arcade-dialog:not([data-state=shelf]) h2 {font-size:clamp(21px,4vw,32px);position:absolute;top:13px;left:22px;margin:0}
-  #arcade-dialog:not([data-state=shelf]) h2 {left:22%}
-  .deck-brand {display:none}
-  .deck-head {margin:0 0 10px}
-  .deck-grid {grid-template-columns:repeat(4,minmax(0,1fr));padding:12px 12px 18px;gap:12px}
-  .game-choice strong {font-size:clamp(15px,2.7vw,23px)}
-  .game-choice small {font-size:9px}
-  #arcade-console {display:grid;grid-template-columns:minmax(0,1fr) minmax(245px,40%);gap:14px;align-items:center}
-  .deck-controls {padding:0}
-  .deck-screen {width:min(100%,calc((100dvh - 147px)*1.333 + 18px));margin:auto}
-  #deck-pad {flex-wrap:wrap;justify-content:space-around}
-  #deck-pause {order:3}
-  #arcade-dialog #deck-pad button {min-width:48px;min-height:48px}
-  #arcade-dialog #deck-start {min-width:40%}
+  #arcade-dialog,#arcade-dialog:not([data-state=shelf]) {width:min(880px,calc(100% - 22px));padding:5px 12px 13px;border-radius:18px}
+  .deck-head {margin:0 0 7px}
+  #arcade-picker {display:grid;grid-template-columns:38% 1fr;grid-template-rows:auto 1fr;align-items:center;gap:8px 15px}
+  .deck-hero {grid-column:1;grid-row:2;aspect-ratio:auto;align-self:stretch;background-position:27% center}
+  .deck-mark {width:83%;top:19%;height:62%;right:9%}
+  .deck-select {margin:0}
+  .deck-grid {grid-column:2;grid-row:1/3;gap:9px}
+  #arcade-dialog .game-choice {height:clamp(55px,calc((100dvh - 127px)/3),96px)}
+  .game-choice strong {font-size:clamp(15px,2.4vw,22px);margin:1px 0}
+  .game-choice small,.game-choice em {font-size:9px}
+  #arcade-title {position:absolute;top:14px;left:21%;margin:0;font-size:clamp(18px,3.7vw,29px)}
+  #arcade-console {display:grid;grid-template-columns:1fr max(45%,260px);gap:10px;align-items:center}
+  .deck-screen {width:min(100%,calc((100dvh - 143px)*1.333 + 16px));margin:auto}
+  .deck-controls {min-width:0}
+  .deck-head {margin-bottom:5px}
+  .deck-radio {height:58px}
+  #deck-guide {margin-top:6px}
+  .deck-base {margin-top:7px}
 }
-/* One portrait sheet serves the cartridge shelf, chapter log and radio. */
-#deck-story i,#story-list i,.deck-radio i {
-  display:block;flex:none;width:52px;aspect-ratio:1;border-radius:12px;border:2px solid var(--ink);
-  background:var(--cart) url('/assets/crew.webp') var(--face,0 0)/200% 200%;
+
+#arcade-dialog[data-game=duel] .deck-base {min-height:44px}
+#arcade-dialog #deck-row #deck-retry {background:var(--aqua)}
+#arcade-dialog #deck-row #deck-next {background:var(--gold)}
+
+@media(max-height:600px) and (max-width:479px) {
+  #arcade-dialog:not([data-state=shelf]) {width:min(300px,100% - 16px);padding-top:3px;padding-bottom:10px}
+  .deck-head {margin-bottom:3px}
+  #arcade-title {margin:0 0 6px}
+  #deck-guide {font-size:9px}
+  #deck-result {font-size:14px}
 }
-[data-game=wake] {--face:0 0}
-[data-game=puffin] {--face:100% 0}
-[data-game=sonar] {--face:0 100%}
-[data-game=orbit] {--face:100% 100%}
-#arcade-dialog #deck-story,#arcade-dialog #story-list button {
-  display:flex;align-items:center;gap:13px;text-align:left;padding:7px 12px;
-  border-radius:15px;border:2px solid var(--ink);box-shadow:0 3px var(--ink);background:var(--paper);width:100%;
-}
-#arcade-dialog #deck-story {margin:16px 0 3px}
-#arcade-dialog #deck-story:hover,#arcade-dialog #story-list button:hover {background:#fffaf0}
-#deck-story strong {display:block;font:bold italic clamp(18px,5vw,25px)/1 Georgia,serif;letter-spacing:-.04em}
-#deck-story small {display:block;text-transform:uppercase;font-size:11px;letter-spacing:.06em;margin-top:4px}
-#deck-story span:last-child {margin-left:auto;font-size:22px}
-.crew-strip {display:flex;padding-left:11px}
-#deck-story i {width:clamp(29px,8vw,42px);margin-left:-11px;border-radius:50%}
-.game-choice.won::after {
-  content:'✓';position:absolute;right:10px;top:10px;display:grid;place-items:center;
-  width:27px;height:27px;border-radius:50%;font:bold 18px/1 system-ui;background:var(--key);border:2px solid var(--ink);
-}
-#arcade-dialog[data-state=story] {width:min(524px,calc(100% - 20px))}
-#deck-book p {margin:0 0 11px;font:15px/1.4 system-ui,sans-serif}
-#story-log p:nth-child(2) {font-weight:700}
-#story-list {display:grid;gap:10px}
-#arcade-dialog #story-list button {padding:6px;gap:10px}
-#story-list strong {display:block;font:700 16px/1.2 system-ui,sans-serif}
-#story-list small {display:block;margin-top:2px;font:14px/1.25 system-ui,sans-serif}
-#story-end img {width:100%;height:auto;border:3px solid var(--ink);border-radius:12px;margin-bottom:12px}
-#story-toggle {margin-top:12px}
-.deck-radio {display:flex;text-align:left;align-items:center;gap:11px;margin:0 auto 14px;max-width:410px}
-#arcade-dialog[data-state=playing] .deck-radio {height:54px}
-#deck-guide {font:12px/1.25 var(--mono);margin:14px auto 0}
-#deck-guide:not([hidden]) + #deck-record {display:none}
-#arcade-dialog[data-state=win] #deck-next {background:var(--key)}
-#arcade-dialog[data-state=win] #deck-start {background:var(--paper);min-width:0}
-@media(max-width:375px),(max-height:660px) {
-  .deck-radio {gap:8px;margin-bottom:9px}
-  .deck-radio i,#story-list i {width:44px}
-  #arcade-dialog[data-state=playing] .deck-radio {height:51px}
-  #deck-guide {font-size:10px}
-  #arcade-dialog #deck-story {margin-top:12px;gap:9px;padding:6px}
-  #deck-story small {font-size:10px}
-  #deck-story i {width:28px}
-  #arcade-dialog .deck-row button {min-height:44px;padding:0 10px;font-size:13px}
-  #deck-book p {font-size:13px;line-height:1.3;margin-bottom:7px}
-  #story-list {gap:7px}
-  #story-list strong {font-size:14px}
-  #story-list small {font-size:12px}
-  #arcade-dialog #story-list button {padding:4px;gap:6px}
-  #arcade-dialog:not([data-state=shelf]) h2 {margin:3px 0 8px}
-}
-@media(max-height:600px) and (min-width:480px) {
-  #arcade-dialog[data-state=story] {width:min(890px,calc(100% - 24px))}
-  #arcade-dialog:not([data-state=shelf]) h2 {margin:0}
-  #arcade-dialog #deck-story {padding:3px 12px;margin:10px auto 0;max-width:340px}
-  #deck-story strong,#deck-story small {display:inline-block;margin:0 0 0 6px}
-  #deck-story strong {font-size:16px}
-  #story-end {display:grid;grid-template-columns:38% 1fr;gap:12px;align-items:center}
-  #story-end img {margin:0}
-  #story-list {grid-template-columns:repeat(2,1fr)}
-  #story-list i {width:36px}
-  #arcade-dialog #story-toggle {margin-top:8px}
-  #arcade-dialog[data-state=playing] .deck-radio {margin-bottom:6px}
-  #deck-guide,#deck-record {margin-top:8px}
-  .deck-grid {gap:10px;padding:10px 10px 16px}
-  .game-choice img {max-height:calc(100dvh - 238px)}
-  .game-choice span {padding:4px 2px}
+
+@media(max-width:540px) and (min-height:601px) {
+  #arcade-dialog:not([data-state=shelf]) {width:min(100% - 18px,max(300px,calc((100dvh - 425px)*1.333 + 50px)))}
 }

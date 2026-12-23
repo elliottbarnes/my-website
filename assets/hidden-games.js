@@ -1,78 +1,41 @@
-/* Harbour Arcade. The shelf and a single controller are shared by all four games. */
+// Capsule Arcade. A single cabinet runs one 320 × 240 cartridge at a time.
 (() => {
   'use strict';
   const carts = {
-    wake: {
-      title: 'Wake 64', genre: 'Racing', art: '/assets/wake.webp', engine: 'HarbourWake',
-      action: 'Boost', name: 'Kit', goal: 'Win the race.',
-      tip: 'Green gates refill Boost. Hit a ramp and boost in the air for free.',
-      mission: 'Get a new battery to the lighthouse.', done: 'The beacon flashes twice for Kit’s sister.',
-      radio: ['My sister’s on Finch. That battery has to get through.',
-        'The Narrows! Take the ramps. Boost in midair for free.',
-        'Ice ahead. Line up green gates for a streak.',
-        'Two flashes. That’s our signal. Come on, sis.'],
+    duel: {
+      title:'Sky Breakers', genre:'1P / 2P · Duel', art:'/assets/duel.webp', engine:'CapsuleDuel',
+      action:'Strike', tip:'Hold Strike to combo. Vanish when the ring fills gold.',
     },
-    puffin: {
-      title: 'Puffin Peak', genre: 'Platformer', art: '/assets/puffin.webp', engine: 'HarbourPuffin',
-      action: 'Jump', name: 'Pip', goal: 'Lead three chicks home.',
-      tip: 'Run right. Hold Jump to glide up the wind. Flags save your place.',
-      mission: 'Find three pufflings lost in the wind.', done: 'Three tiny shadows circle the light.',
-      radio: ['Three chicks blown off course. Follow the fish!',
-        'Yellow hat! One found. Hold Jump in the rising wind.',
-        'Mint bow, hang on to my scarf. One more to find.',
-        'Everybody flap! Let’s show Finch the way in.'],
+    rush: {
+      title:'Ki Rush 64', genre:'Sky race', art:'/assets/rush.webp', engine:'CapsuleRush',
+      action:'Dash', tip:'Hold a direction to fly. Release to centre. Dash through rocks for orbs.',
     },
-    sonar: {
-      title: 'Deep Signal', genre: 'Exploration', art: '/assets/sonar.webp', engine: 'HarbourSonar',
-      action: 'Ping', name: 'Nori', goal: 'Collect four logs.',
-      tip: 'Follow the gold needle. Ping to reveal logs. Bubbles refill air.',
-      mission: 'Piece together a lost whale song.', done: 'Two whales lead Finch past the reef.',
-      radio: ['A calf is calling. The wreck recorded her mum’s song.',
-        'She’s copying my pings! Our echoes stun jellyfish.',
-        'Half a song. Fill up on bubbles before we dive.',
-        'I hear her mum beyond the reef. One note left!'],
-    },
-    orbit: {
-      title: 'Aurora X', genre: 'Shooter', art: '/assets/orbit.webp', engine: 'HarbourOrbit',
-      action: 'Reflect', name: 'Vega', goal: 'Silence the jammer.',
-      tip: 'Steer to aim. Guns fire automatically. Tap Reflect before impact.',
-      mission: 'Break the radio blackout above Finch.', done: 'The radio crackles. “We see you!”',
-      radio: ['Finch went quiet. Clear three waves to find the jammer.',
-        'I hear two clicks. Tap Reflect as a shot nears the arc.',
-        'That’s a voice! Sweep across the whole formation.',
-        'There’s the jammer. Send those volleys right back!'],
+    burst: {
+      title:'Burst Rally', genre:'Power tennis', art:'/assets/burst.webp', engine:'CapsuleBurst',
+      action:'Smash', tip:'Follow the marker. Smash on blue or gold. First to three!',
     },
   };
+  const ids = Object.keys(carts);
   const dialog = document.getElementById('arcade-dialog');
   const find = selector => dialog.querySelector(selector);
   const shelf = find('#arcade-picker'), grid = find('.deck-grid'), heading = find('#arcade-title');
   const screen = find('#arcade-console'), canvas = find('canvas'), ctx = canvas.getContext('2d', {alpha:false});
-  const start = find('#deck-start'), restart = find('#deck-restart'), pause = find('#deck-pause');
+  const start = find('#deck-start'), retry = find('#deck-retry'), pause = find('#deck-pause');
   const hint = find('#deck-hint'), result = find('#deck-result'), record = find('#deck-record');
   const points = find('#deck-points'), status = find('#deck-status'), back = find('#arcade-back');
-  const pad = find('#deck-pad'), speaker = find('#deck-sound');
-  const book = find('#deck-book'), story = find('#deck-story'), list = find('#story-list');
-  const toggle = find('#story-toggle'), finale = find('#story-end'), next = find('#deck-next');
-  const guide = find('#deck-guide'), ids = Object.keys(carts);
+  const pad = find('#deck-pad'), speaker = find('#deck-sound'), next = find('#deck-next');
+  const guide = find('#deck-guide'), versusButton = find('#deck-versus');
+  const difficulty=find('#deck-rank');
+  const tiers=['Novice','Ace','Master'];
+  const topRank=()=>Math.min(2,best('duel','win'));
   const keys = [...pad.querySelectorAll('[data-key]')];
   const held = {}, inputs = new Map();
   let pressed = {}, mode, cart, game, state, frame, previous, elapsed;
-  let beat, audio, enabled = false;
+  let last = {}, padFrame, rank, versus, stage;
+  let audio, enabled = false;
   const clips = {};
-  function playClip(id) {
-    if (!enabled || !window.Audio) return;
-    const call = id.startsWith('call');
-    const key = call ? 'calf' : 'finch';
-    const player = clips[key] ||= new Audio(call ? '/assets/calf.mp3' : '/assets/finch.mp3');
-    if (player.currentTime > 0) player.currentTime = 0;
-    if (call) {
-      player.preservesPitch = false;
-      player.playbackRate = .82 + Number(id.slice(-1)) * .1;
-    }
-    player.play().catch(() => {}); // The browser may require another gesture.
-  }
   function quiet() {
-    for (const player of Object.values(clips)) player.pause();
+    for (const clip of Object.values(clips)) clip.pause();
   }
   const voices = {
     pick:[740,1110,.1], hit:[160,44,.2], jump:[290,680,.13], shot:[330,65,.09],
@@ -80,7 +43,13 @@
   };
   function sound(name) {
     if (!enabled) return;
-    if (name.startsWith('call')) return playClip(name);
+    if (clips[name]) {
+      const player = clips[name];
+      if (player.currentTime > 0) player.currentTime = 0;
+      player.play().catch(() => {});
+      return;
+    }
+    if (name === 'vanish') name = 'jump';
     if (!voices[name]) return;
     const [from,to,duration] = voices[name], t = audio.currentTime;
     const tone = audio.createOscillator(), gain = audio.createGain();
@@ -99,372 +68,353 @@
     try {
       audio ||= new AudioContext();
       enabled = !enabled;
-      if (enabled) { audio.resume().catch(() => {}); playClip('finch'); }
-      else { quiet(); audio.suspend().catch(() => {}); }
+      if (enabled) {
+        audio.resume().catch(() => {});
+        sound('pick');
+        clips.punch ||= new Audio('/assets/punch.mp3');
+        clips.beam ||= new Audio('/assets/beam.mp3');
+      } else {
+        quiet();
+        audio.suspend().catch(() => {});
+      }
       speaker.textContent = enabled ? 'Sound on' : 'Sound off';
       speaker.setAttribute('aria-pressed', String(enabled));
     } catch { enabled = false; speaker.hidden = true; }
   });
 
-  const session = {};
-  function best(score = 0) {
-    const id = 'harbour.v1.' + mode;
-    let old = session[id] || 0;
+  // Keep individual records even if the browser disables persistent storage.
+  const memory = new Map();
+  function best(id, field, value=0) {
+    const key = 'capsule.v2.'+id+'.'+field;
+    let n = Math.max(memory.get(key)||0,value);
     try {
-      const value = Number(localStorage.getItem(id));
-      if (Number.isSafeInteger(value) && value > old) old = value;
-      if (score > old) localStorage.setItem(id, String(score));
-    } catch { /* Private browsing still gets a session record. */ }
-    session[id] = Math.max(old, score);
-    record.textContent = score > old ? 'New best · ' + score : 'Best · ' + session[id];
+      const old = Number(localStorage.getItem(key));
+      if (Number.isSafeInteger(old) && old>n) n=old;
+      if (n>old) localStorage.setItem(key,String(n));
+    } catch { /* This tab still keeps its records. */ }
+    memory.set(key,n);
+    return n;
   }
 
-  // A separate flag per game keeps wins in different tabs from overwriting each other.
-  const earned = new Set();
-  const flag = id => 'harbour.ferry.' + id;
-  function readWins() {
-    try {
-      for (const id of ids) if (localStorage.getItem(flag(id)) === '1') earned.add(id);
-    } catch { /* Keep victories in this tab. */ }
-  }
-  const complete = () => earned.size === ids.length;
-  function win() {
-    readWins();
-    earned.add(mode);
-    try { localStorage.setItem(flag(mode),'1'); } catch { /* Session only. */ }
-    if (mode !== 'sonar') playClip('finch');
-  }
-  function showStory(ending = false) {
-    stop();
-    game = cart = null;
-    state = dialog.dataset.state = 'story';
-    shelf.hidden = screen.hidden = find('.deck-brand').hidden = true;
-    book.hidden = back.hidden = false;
-    readWins();
-    heading.textContent = ending ? 'Homecoming' : 'The Last Ferry';
-    find('#story-log').hidden = ending;
-    find('#story-log p:nth-child(2)').hidden = complete();
-    finale.hidden = !ending;
-    toggle.hidden = !complete();
-    toggle.textContent = ending ? 'Meet the crew' : 'See the ending';
-    if (ending) {
-      finale.querySelector('img').src = '/assets/homecoming.webp';
-      playClip('finch');
-    } else {
-      list.replaceChildren();
-      for (const id of ids) {
-        const info = carts[id], won = earned.has(id);
-        const b = document.createElement('button');
-        b.type = 'button'; b.dataset.game = id;
-        b.innerHTML = '<i aria-hidden="true"></i><span><strong></strong><small></small></span>';
-        b.querySelector('strong').textContent = (won ? '✓ ' : '') + info.name + ' · ' + info.title;
-        b.querySelector('small').textContent = won ? info.done : info.mission;
-        b.addEventListener('click', () => window.PortfolioGames.run(id,b));
-        list.append(b);
-      }
-    }
-    (ending ? toggle : list.firstElementChild).focus({preventScroll:true});
-    dialog.scrollTop = 0;
-  }
-  story.addEventListener('click', () => showStory(complete()));
-  toggle.addEventListener('click', () => showStory(finale.hidden));
-  next.addEventListener('click', () => {
-    if (complete()) showStory(true);
-    else window.PortfolioGames.run(ids.find(id => !earned.has(id)),next);
-  });
-
-  // Track each finger and physical key separately. Releasing one must not
-  // cancel an action still held by another finger or the keyboard.
-  function input(source, key) {
-    if (key && !held[key]) pressed[key] = true;
-    if (key) inputs.set(source,key); else inputs.delete(source);
-    const active = [...inputs.values()];
-    for (const button of keys) {
-      const k = button.dataset.key;
-      const down = active.includes(k);
-      if (down !== held[k]) {
-        held[k] = down;
-        button.classList.toggle('held',down);
-      }
-    }
+  // A touch, keyboard key and gamepad can hold the same action independently.
+  function input(source,key) {
+    if (key && state==='ready') play();
+    if (state!=='playing') return;
+    const old=inputs.get(source);
+    if (old===key) return;
+    if (key) {
+      if (!held[key]) pressed[key]=true;
+      inputs.set(source,key);
+      held[key]=true;
+    } else inputs.delete(source);
+    if (old) held[old]=[...inputs.values()].includes(old);
+    for (const b of keys) b.classList.toggle('held',!!held[b.dataset.key]);
   }
   function stop() {
     cancelAnimationFrame(frame);
-    inputs.clear(); input(null,null); pressed = {};
+    inputs.clear();
+    for (const key in held) held[key]=false;
+    for (const b of keys) b.classList.remove('held');
+    pressed={};
   }
-  function draw() {
+  function paint() {
     ctx.save(); game.draw(ctx); ctx.restore();
-    const stats = game.stats();
-    if (stats.ghost && !stats.end) {
-      const label = 'Ghost · ' + stats.ghost;
-      if (record.textContent !== label) record.textContent = label;
+  }
+  function update() {
+    paint();
+    const stats=game.stats();
+    const score=versus?'P1 × P2':String(stats.score).padStart(5,'0');
+    if (points.textContent!==score) points.textContent=score;
+    if (status.textContent!==stats.status) status.textContent=stats.status;
+    if (state==='playing' && stats.hint && stats.hint!==hint.textContent) hint.textContent=stats.hint;
+    if (!stats.end) return;
+    if (!versus) {
+      if (stats.end==='win') best(mode,'win',rank+1);
+      const personal=stats.score>best(mode,'points');
+      record.textContent=(personal?'New best · ':'Best · ')+best(mode,'points',stats.score);
     }
-    const score = String(stats.score).padStart(5,'0');
-    if (points.textContent !== score) points.textContent = score;
-    if (status.textContent !== stats.status) status.textContent = stats.status;
-    if (beat !== stats.beat) {
-      beat = stats.beat;
-      if (state === 'playing') hint.textContent = cart.radio[beat];
-    }
-    if (stats.end) {
-      if (stats.end === 'win') win();
-      best(stats.score);
-      setState(stats.end);
-      result.textContent = stats.end === 'win' ? cart.name + ' · You win!' : 'Game over';
-      hint.textContent = stats.message;
-    }
+    phase(stats.end);
+    result.textContent=versus ? (stats.end==='win'?'Player 1 wins':'Player 2 wins') :
+      stats.end==='loss'?'Try again!' : mode==='duel' ? (rank===2?'Champion!':'K.O. · You win!') : 'You win!';
+    hint.textContent=stats.message;
   }
   function tick(time) {
-    if (state !== 'playing' || !dialog.open) return;
-    // Preserve physics across refresh rates and bound catch-up on slow CPUs.
-    elapsed += Math.min((time-previous)/1000,.1);
-    previous = time;
-    if (elapsed >= 1/60) {
-      while (elapsed >= 1/60) {
+    if (state!=='playing' || !dialog.open) return;
+    // Bound catch-up, step at 60 Hz and draw once per display frame at most.
+    elapsed+=Math.min((time-previous)/1000,.1);
+    previous=time;
+    if (elapsed>=1/60) {
+      while (elapsed>=1/60) {
         game.step(1/60,held,pressed);
-        pressed = {};
-        elapsed -= 1/60;
+        pressed={};
+        elapsed-=1/60;
       }
-      draw();
+      update();
     }
-    if (state === 'playing') frame = requestAnimationFrame(tick);
+    if (state==='playing') frame=requestAnimationFrame(tick);
   }
-  function setState(phase) {
+  function controls() {
+    if (versus) return 'P1  A D · F G  /  P2  ← → · J K';
+    if (last.connected) return 'Stick · A '+cart.action+(mode==='duel'?' · B Vanish':'')+' · Start pauses';
+    if (matchMedia('(pointer: coarse)').matches) return state==='ready'?'Touch any play button to start':'Slide to steer · Tap screen to '+cart.action.toLowerCase();
+    return '← → · Space '+cart.action+(mode==='duel'?' · X Vanish':'')+' · P pause';
+  }
+  const advance = () => mode==='duel' && !versus && state==='win' && rank<2;
+  function phase(to) {
     stop();
-    state = dialog.dataset.state = phase;
-    const running = phase === 'playing';
-    start.parentElement.hidden = running;
-    pad.hidden = !running;
-    restart.hidden = phase !== 'paused';
-    next.hidden = phase !== 'win';
-    next.textContent = complete() ? 'Ending' : 'Next game';
-    start.textContent = phase === 'ready' ? 'Start' : phase === 'paused' ? 'Resume' : 'Play again';
-    result.textContent = phase === 'ready' ? cart.name + ' · ' + cart.goal : phase === 'paused' ? 'Paused' : '';
-    hint.textContent = running ? cart.radio[beat] : cart.tip;
-    guide.hidden = !running || !!game?.stats().ghost || (!last.connected && matchMedia('(pointer: coarse)').matches);
-    guide.textContent = last.connected ? 'Stick · A ' + cart.action + ' · Start pause'
-      : (mode === 'sonar' ? 'Arrows' : '← →') + ' · Space ' + cart.action + ' · P pause';
+    state=dialog.dataset.state=to;
+    const ready=to==='ready', running=to==='playing', paused=to==='paused';
+    pad.hidden=!running && !ready;
+    start.hidden=!ready;
+    pause.hidden=!running;
+    retry.parentElement.hidden=!pad.hidden;
+    retry.textContent=paused?'Resume':'Rematch';
+    next.textContent=paused?'Restart':advance()?'Rank up':versus?'Solo':'Next game';
+    result.textContent=paused?'Paused':ready && versus?'Keyboard duel':'';
+    hint.textContent=versus?'P1 is Sora. P2 is Onyx. Move · Strike · Vanish.':cart.tip;
+    guide.textContent=controls();
+    guide.hidden=pad.hidden;
+    difficulty.hidden=mode!=='duel' || versus || !ready || !topRank();
+    difficulty.textContent=tiers[rank]+' ↻';
+    difficulty.setAttribute('aria-label',tiers[rank]+' · Change rank');
+    record.hidden=!difficulty.hidden;
+    versusButton.hidden=mode!=='duel' || !ready;
+    versusButton.textContent=versus?'Solo':'2P · Keyboard';
     if (running) {
-      elapsed = 0; previous = performance.now();
+      elapsed=0;
+      previous=performance.now();
       canvas.focus({preventScroll:true});
-      frame = requestAnimationFrame(tick);
-    } else start.focus({preventScroll:true});
+      frame=requestAnimationFrame(tick);
+    } else (ready?start:retry).focus({preventScroll:true});
   }
   function reset() {
-    const print = document.getElementById('ticket-print')?.dataset.print;
-    game = window[cart.engine]({
-      stamp: print?.match(/../g).map(byte => parseInt(byte,16)),
-      sound, reduced: document.documentElement.dataset.motion === 'paused' || matchMedia('(prefers-reduced-motion: reduce)').matches,
+    if (!ctx) {
+      phase('ready');
+      start.disabled=true;
+      pad.hidden=true;
+      hint.textContent='Enable Canvas in your browser to play.';
+      return;
+    }
+    const print=document.getElementById('ticket-print')?.dataset.print;
+    game=window[cart.engine]({
+      stamp:print?.match(/../g).map(byte=>parseInt(byte,16)),
+      sound, stage, rank, versus,
+      reduced:document.documentElement.dataset.motion==='paused'||matchMedia('(prefers-reduced-motion: reduce)').matches,
     });
-    best();
-    draw();
+    record.textContent=versus?'Local VS':'Best · '+best(mode,'points');
+    phase('ready');
+    update();
   }
-  function play(fresh = false) {
-    if (!dialog.open || !cart || !ctx) return;
-    if (fresh || state === 'loss' || state === 'win') reset();
-    sound('pick');
-    setState('playing');
+  function play() {
+    if (!dialog.open || !game) return;
+    if (state==='loss'||state==='win') reset();
+    phase('playing');
   }
   function suspend() {
     quiet();
-    if (state === 'playing' && dialog.open) setState('paused');
+    if (state==='playing' && dialog.open) phase('paused');
   }
   function showShelf() {
-    const fromBook = state === 'story';
-    stop(); game = cart = null;
-    book.hidden = true;
-    readWins();
-    state = dialog.dataset.state = 'shelf';
-    screen.hidden = back.hidden = true;
-    shelf.hidden = find('.deck-brand').hidden = false;
-    heading.textContent = 'Harbour Arcade';
+    stop(); quiet();
+    game=cart=null;
+    state=dialog.dataset.state='shelf';
+    screen.hidden=back.hidden=true;
+    shelf.hidden=find('.deck-brand').hidden=false;
+    heading.textContent='Capsule Arcade';
     if (!grid.children.length) {
       for (const [id,info] of Object.entries(carts)) {
-        const button = document.createElement('button');
-        button.type = 'button'; button.className = 'game-choice'; button.id = 'game-pick-'+id;
-        button.dataset.game = id;
-        button.innerHTML = '<img width="432" height="288" alt=""><span><strong></strong><small></small></span>';
-        button.querySelector('img').src = info.art;
-        button.querySelector('strong').textContent = info.title;
-        button.querySelector('small').textContent = info.genre;
-        button.addEventListener('click', () => {
-          sound('pick');
-          window.PortfolioGames.run(id, button);
-        });
+        const button=document.createElement('button');
+        button.type='button'; button.className='game-choice'; button.id='game-pick-'+id;
+        button.dataset.game=id;
+        button.innerHTML='<img width="448" height="224" alt=""><span><small></small><strong></strong><em></em></span><i aria-hidden="true">▶</i>';
+        button.querySelector('img').src=info.art;
+        button.querySelector('strong').textContent=info.title;
+        button.querySelector('small').textContent=info.genre;
+        button.addEventListener('click',()=>{sound('pick');window.PortfolioGames.run(id,button);});
         grid.append(button);
       }
     }
-    for (const button of grid.children) {
-      const id = button.dataset.game, won = earned.has(id);
-      button.classList.toggle('won',won);
-      if (won) button.setAttribute('aria-description','Completed');
+    let wins=0;
+    for (const b of grid.children) {
+      const id=b.dataset.game, won=best(id,'win'), high=best(id,'points');
+      if (won) wins++;
+      b.classList.toggle('won',!!won);
+      const tag=b.querySelector('em');
+      tag.textContent=(won?'★ ':'')+(high?'Best '+high:'');
+      tag.hidden=!won && !high;
     }
-    find('#story-count').textContent = complete() ? 'View ending · 4/4' : 'Story · ' + earned.size + '/4';
-    (fromBook ? story : find('#game-pick-'+mode) || grid.firstElementChild).focus({preventScroll:true});
-    dialog.scrollTop = 0;
+    find('#deck-wins').textContent=wins===ids.length?'★ Champion':wins+' / '+ids.length+' cleared';
+    (find('#game-pick-'+mode)||grid.firstElementChild).focus({preventScroll:true});
+    dialog.scrollTop=0;
   }
   function open(id) {
     stop();
-    if (id === 'choose') {
-      if (!dialog.open) dialog.showModal();
-      showShelf();
-      connect();
-      return;
-    }
-    book.hidden = true;
-    mode = dialog.dataset.game = id;
-    cart = carts[id];
-    screen.hidden = back.hidden = false;
-    shelf.hidden = find('.deck-brand').hidden = true;
-    heading.textContent = cart.title;
-    canvas.setAttribute('aria-label', cart.title+' game');
-    find('[data-key=a]').textContent = cart.action;
-    find('[data-key=up]').hidden = find('[data-key=down]').hidden = id !== 'sonar';
-    if (ctx) reset();
     if (!dialog.open) dialog.showModal();
-    setState('ready');
+    if (id==='choose') showShelf();
+    else {
+      mode=dialog.dataset.game=id;
+      cart=carts[id];
+      rank=mode==='duel'?topRank():0; versus=false;
+      screen.hidden=back.hidden=false;
+      shelf.hidden=find('.deck-brand').hidden=true;
+      heading.textContent=cart.title;
+      canvas.setAttribute('aria-label',cart.title+' game');
+      find('[data-key=a]').textContent=cart.action;
+      find('[data-key=b]').hidden=id!=='duel';
+      if (id==='duel' && !stage) {
+        stage=new Image();
+        stage.onload=()=>{if (game && mode==='duel' && state==='ready') paint();};
+        stage.src='/assets/sky-ring.webp';
+      }
+      reset();
+      dialog.scrollTop=0;
+    }
     connect();
-    start.disabled = !ctx;
-    if (!ctx) hint.textContent = 'This browser cannot draw the game. Try a browser with Canvas enabled.';
-    dialog.scrollTop = 0;
   }
   function leave() {
-    stop();
+    stop(); quiet();
     window.PortfolioGames.close();
   }
-  start.addEventListener('click', () => play());
-  restart.addEventListener('click', () => play(true));
-  pause.addEventListener('click', suspend);
-  back.addEventListener('click', showShelf);
-  find('#arcade-close').addEventListener('click', leave);
-  dialog.addEventListener('cancel', event => {
-    event.preventDefault(); event.stopPropagation();
-    if (state === 'shelf') leave(); else showShelf();
-  });
-  dialog.addEventListener('close', () => {
-    if (!dialog.open) { stop(); quiet(); state = null; cart = game = null; }
-  });
-  document.addEventListener('visibilitychange', () => { if (document.hidden) suspend(); });
-  window.addEventListener('blur', suspend);
-  window.addEventListener('pagehide', suspend);
-
-  // Poll only when a standard gamepad is present and the arcade is visible.
-  let padFrame, last = {};
-  function controller() {
-    padFrame = 0;
-    if (!dialog.open || document.hidden || !document.hasFocus()) return;
-    let device;
-    try { device = Array.from(navigator.getGamepads()).find(p => p?.mapping === 'standard'); }
-    catch { return; }
-    if (!device) {
-      if (last.connected) suspend();
-      last = {};
-      return;
-    }
-    const [x,y] = device.axes, button = n => device.buttons[n]?.pressed;
-    const now = {connected:true, left:button(14) || x<-.45, right:button(15) || x>.45,
-      up:button(12) || y<-.45, down:button(13) || y>.45,
-      a:button(0), back:button(1), start:button(9)};
-    const tap = key => now[key] && !last[key];
-    if (tap('back')) {
-      if (state === 'shelf') leave(); else showShelf();
-    } else if (state !== 'playing') {
-      const step = tap('left') ? -1 : tap('right') ? 1 : tap('up') ? -2 : tap('down') ? 2 : 0;
-      if (step) navigate(menu(),step);
-      if (tap('a') || tap('start')) {
-        const choices = menu();
-        const focused = choices.includes(document.activeElement) ? document.activeElement : choices[0];
-        (tap('start') && state === 'paused' ? start : focused).click();
-      }
-    } else {
-      if (tap('start')) suspend();
-      else for (const key of ['left','right','up','down','a']) {
-        const down = key === 'a' ? last.a : inputs.has('pad-'+key);
-        if (now[key] !== down) input('pad-'+key,now[key] ? key : null);
-      }
-    }
-    last = now;
-    if (dialog.open) padFrame = requestAnimationFrame(controller);
+  function backOrClose() {
+    if (state==='shelf') leave(); else showShelf();
   }
-  function connect() {
-    if (navigator.getGamepads && dialog.open && !padFrame) padFrame = requestAnimationFrame(controller);
-  }
-  window.addEventListener('gamepadconnected', connect);
-  window.addEventListener('focus', connect);
-  document.addEventListener('visibilitychange', connect);
+  start.addEventListener('click',play);
+  retry.addEventListener('click',play);
+  pause.addEventListener('click',suspend);
+  difficulty.addEventListener('click',()=>{
+    rank=(rank+1)%(topRank()+1);
+    reset();
+  });
+  versusButton.addEventListener('click',()=>{
+    versus=!versus; reset();
+  });
+  next.addEventListener('click',()=>{
+    if (state==='paused') { reset(); play(); }
+    else if (advance()) { rank++; reset(); }
+    else if (versus) { versus=false; reset(); }
+    else window.PortfolioGames.run(ids[(ids.indexOf(mode)+1)%ids.length],next);
+  });
+  back.addEventListener('click',showShelf);
+  find('#arcade-close').addEventListener('click',leave);
+  dialog.addEventListener('cancel',event=>{
+    event.preventDefault(); event.stopPropagation(); backOrClose();
+  });
+  dialog.addEventListener('close',()=>{
+    if (!dialog.open) { stop(); quiet(); state=null; cart=game=null; }
+  });
+  document.addEventListener('visibilitychange',()=>{if (document.hidden) suspend();});
+  window.addEventListener('blur',suspend);
+  window.addEventListener('pagehide',suspend);
 
   function menu() {
-    if (state === 'shelf') return [...grid.children,story];
-    if (state === 'story') return [...(finale.hidden ? list.children : []),...(!toggle.hidden ? [toggle] : [])];
-    return [start,restart,next].filter(b => !b.hidden);
+    if (state==='shelf') return [...grid.children];
+    if (state==='ready') return [start];
+    return [retry,next];
   }
-  function navigate(choices,step) {
-    const i = choices.indexOf(document.activeElement);
-    if (i < 0) return choices[0].focus();
-    let target = i + Math.sign(step);
-    if (Math.abs(step) === 2 && (state === 'shelf' || state === 'story')) {
-      // A landscape shelf has four columns. The portrait log has one.
-      const rows = state === 'shelf' ? grid : list;
-      const columns = getComputedStyle(rows).gridTemplateColumns.split(' ').length;
-      if (i < rows.children.length) {
-        target = i + Math.sign(step)*columns;
-        if (target >= rows.children.length) target = rows.children.length;
-        if (target < 0 && choices.length > rows.children.length) target = choices.length-1;
-      } else target = step > 0 ? 0 : rows.children.length-columns;
-    }
-    choices[(target+choices.length)%choices.length].focus();
+  function navigate(step) {
+    const list=menu(), index=list.indexOf(document.activeElement);
+    list[index<0?0:(index+step+list.length)%list.length].focus();
   }
-  const bindings = { ArrowLeft:'left', ArrowRight:'right', ArrowUp:'up', ArrowDown:'down',
-    a:'left', d:'right', w:'up', s:'down', ' ':'a', z:'a' };
-  dialog.addEventListener('keydown', e => {
-    if (e.altKey || e.metaKey || e.ctrlKey || e.isComposing) return;
-    if (state !== 'playing') {
-      const offset = {ArrowLeft:-1,ArrowRight:1,ArrowUp:-2,ArrowDown:2}[e.key];
-      if (offset && menu().includes(e.target)) {
-        e.preventDefault();
-        navigate(menu(),offset);
-        return;
-      }
-    }
-    const key = e.key.length === 1 ? e.key.toLowerCase() : e.key;
-    if (key === 'p' && !e.repeat && ['paused','playing'].includes(state)) {
-      e.preventDefault();
-      if (state === 'playing') suspend(); else play();
+  // No polling loop until a standard controller is actually present.
+  function controller() {
+    padFrame=0;
+    if (!dialog.open || document.hidden || !document.hasFocus()) return;
+    let device;
+    try {device=Array.from(navigator.getGamepads()).find(p=>p?.mapping==='standard');}
+    catch {return;}
+    if (!device) {
+      if (last.connected) suspend();
+      last={};
       return;
     }
-    if (state !== 'playing' || !Object.hasOwn(bindings,key)) return;
-    if (key === ' ' && e.target.matches('button:not([data-key])')) return;
+    const [x,y]=device.axes, button=n=>device.buttons[n]?.pressed;
+    const now={connected:true,left:button(14)||x<-.45,right:button(15)||x>.45,
+      up:button(12)||y<-.45,down:button(13)||y>.45,
+      a:button(0),b:button(1),back:button(8),start:button(9)};
+    const tap=k=>now[k]&&!last[k];
+    if (tap('back') || (tap('b') && (mode!=='duel'||!['playing','ready'].includes(state)))) backOrClose();
+    else if (state==='playing') {
+      if (tap('start')) suspend();
+      else for (const k of ['left','right','a','b']) {
+        const down=k==='a'||k==='b'?last[k]:inputs.has('pad-'+k);
+        if (now[k]!==down) input('pad-'+k,now[k]?k:null);
+      }
+    } else if (state==='ready') {
+      if (tap('start')) play();
+      else if (tap('a')) input('pad-a','a');
+      else if (tap('b')) input('pad-b','b');
+      else if (tap('up') && !difficulty.hidden) difficulty.click();
+      else if (tap('left')) input('pad-left','left');
+      else if (tap('right')) input('pad-right','right');
+    } else {
+      if (tap('left')||tap('up')) navigate(-1);
+      if (tap('right')||tap('down')) navigate(1);
+      if (tap('a')||tap('start')) {
+        const list=menu();
+        (list.includes(document.activeElement)?document.activeElement:list[0]).click();
+      }
+    }
+    last=now;
+    if (dialog.open) padFrame=requestAnimationFrame(controller);
+  }
+  function connect() {
+    if (navigator.getGamepads && dialog.open && !padFrame) padFrame=requestAnimationFrame(controller);
+  }
+  window.addEventListener('gamepadconnected',connect);
+  window.addEventListener('focus',connect);
+  document.addEventListener('visibilitychange',connect);
+
+  const bindings={ArrowLeft:'left',ArrowRight:'right',a:'left',d:'right',' ':'a',z:'a',x:'b'};
+  const twoPlayers={a:'left',d:'right',f:'a',g:'b',ArrowLeft:'p2left',ArrowRight:'p2right',j:'p2a',k:'p2b'};
+  dialog.addEventListener('keydown',e=>{
+    if (e.altKey||e.metaKey||e.ctrlKey||e.isComposing) return;
+    if (state!=='playing' && state!=='ready') {
+      const dir={ArrowLeft:-1,ArrowRight:1,ArrowUp:-1,ArrowDown:1}[e.key];
+      if (dir && menu().includes(e.target)) { e.preventDefault(); navigate(dir); return; }
+    }
+    const key=e.key.length===1?e.key.toLowerCase():e.key;
+    if (key==='p' && !e.repeat && ['paused','playing'].includes(state)) {
+      e.preventDefault();
+      if (state==='playing') suspend(); else play();
+      return;
+    }
+    if (state!=='playing' && state!=='ready') {
+      if (e.repeat && (key===' ' || key==='Enter')) e.preventDefault();
+      return;
+    }
+    const mapping=versus?twoPlayers:bindings;
+    if (!Object.hasOwn(mapping,key) || (key==='x' && mode!=='duel')) return;
+    if (key===' ' && e.target.matches('button:not(#deck-start)')) return;
     e.preventDefault();
-    if (!e.repeat) input(e.code || key,bindings[key]);
+    if (!e.repeat) input(e.code||key,mapping[key]);
   });
-  window.addEventListener('keyup', e => {
-    const source = e.code || e.key;
+  window.addEventListener('keyup',e=>{
+    const source=e.code||e.key;
     if (inputs.has(source)) input(source,null);
   });
-  for (const button of keys) {
-    button.addEventListener('pointerdown', e => {
-      if (state !== 'playing' || e.button !== 0) return;
+  for (const button of [...keys,canvas]) {
+    const key=button.dataset.key||'a';
+    button.addEventListener('pointerdown',e=>{
+      if (!['ready','playing'].includes(state)||e.button!==0) return;
       e.preventDefault();
       button.setPointerCapture(e.pointerId);
-      input(e.pointerId,button.dataset.key);
+      input(e.pointerId,key);
     });
-    button.addEventListener('pointermove', e => {
-      if (state !== 'playing' || button.dataset.key === 'a' || !button.hasPointerCapture(e.pointerId)) return;
-      const target = document.elementFromPoint(e.clientX,e.clientY);
-      const key = target?.closest('.deck-arrows [data-key]')?.dataset.key;
-      if (inputs.get(e.pointerId) !== key) input(e.pointerId,key);
+    if (key==='left'||key==='right') button.addEventListener('pointermove',e=>{
+      if (state!=='playing'||!button.hasPointerCapture(e.pointerId)) return;
+      const target=document.elementFromPoint(e.clientX,e.clientY);
+      input(e.pointerId,target?.closest('.deck-arrows [data-key]')?.dataset.key);
     });
     for (const type of ['pointerup','pointercancel','lostpointercapture']) {
-      button.addEventListener(type, e => input(e.pointerId,null));
+      button.addEventListener(type,e=>input(e.pointerId,null));
     }
-    button.addEventListener('contextmenu', e => e.preventDefault());
-    button.addEventListener('click', e => {
-      if (e.detail === 0 && state === 'playing') {
-        const token = Symbol();
-        input(token,button.dataset.key);
-        setTimeout(() => input(token,null),150);
-      }
+    button.addEventListener('contextmenu',e=>e.preventDefault());
+    button.addEventListener('click',e=>{
+      if (e.detail!==0 || !['ready','playing'].includes(state)) return;
+      const token=Symbol();
+      input(token,key);
+      setTimeout(()=>input(token,null),135);
     });
   }
-  window.PortfolioArcade = Object.freeze({open});
+  window.PortfolioArcade=Object.freeze({open});
 })();

@@ -31,9 +31,9 @@ The browser suite starts the existing allowlisted preview server for `dist/` on 
 - Local navigation/resource timings and layout-shift observations saved as diagnostics, with explicit support flags and null values when a browser lacks the relevant observer.
 - A bounded Chromium CDP diagnostic compares task/script execution and heap samples during normal animation and after pausing. WebKit intentionally skips this test because it does not expose Chromium CDP counters. Noisy CPU, heap, and timing samples are recorded without numeric pass/fail budgets or claims of memory-leak detection.
 - Radar display-callback cadence, offscreen/pause suspension, native project-link discovery, completed-summon suspension and reduced-motion navigation.
-- Harbour Arcade artwork and selected game requests, axe checks of the shelf and all four consoles, focus return, touch target size and fit down to 320 × 568 and 653 × 320. A Pixel Press preset is checked against the pixels of a Puffin Peak flag.
-- Controlled browser clocks exercise boost, sonar, pause, restart, retries and personal bests when storage is denied. A simulated standard gamepad exercises navigation, steering and disconnect. Chromium also uses protocol multitouch and cancellation. WebKit skips this protocol-only test.
-- The Node suite runs deterministic winning and losing input sequences for all four games. It covers the race ghost, ramps, checkpoint recovery, gliding, echo and air rules, the reflection cooldown and the final boss.
+- Capsule Arcade artwork and selected game requests, axe checks of the shelf and all three consoles, focus return, touch target size and fit down to 320 × 568 and 653 × 320. A Pixel Press preset is checked against the pixels of the left banner in Burst Rally.
+- Controlled browser clocks exercise the first strike, pause, restart, rematches, both local keyboard players, rank selection, a complete rally match and personal bests when storage is denied. A simulated standard gamepad exercises navigation, steering and disconnect. Chromium also uses protocol multitouch and cancellation. WebKit skips this protocol-only test.
+- The Node suite runs deterministic winning and losing inputs for all three games. It covers counters, beam attacks, simultaneous hits, short steering taps, meteor timing, the Starfall finish, automatic returns and perfect smashes.
 
 Timing observations are unthrottled loopback measurements, not real-user Web Vitals or a claim about slower devices. The artifact budget separately caps initial code, HTML, CSS, and total public bytes.
 
