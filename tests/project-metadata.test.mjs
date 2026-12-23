@@ -61,3 +61,20 @@ test("the static portfolio uses current project copy and destinations", async ()
     assert.ok(index.includes(`data-source="${project.id}" href="${project.source}"`));
   }
 });
+
+test("each featured tool has a canonical HTTPS address, an explicit build and a way back", async () => {
+  const { TOOLS } = await import("../data/projects.mjs");
+  const { TOOL_FILES } = await import("../scripts/tool-files.mjs");
+  const index = await readFile(new URL("../index.html", import.meta.url), "utf8");
+  assert.equal(new Set(TOOL_FILES).size, TOOL_FILES.length);
+  for (const {id, demo, source} of TOOLS) {
+    assert.equal(demo.url, "https://elliottbarnes.ca/" + id + "/");
+    assert.ok(index.includes('id="' + id + '"'));
+    assert.ok(index.includes('href="' + demo.url + '"'));
+    assert.ok(TOOL_FILES.includes(id + "/index.html"));
+    const page = await readFile(new URL("../" + id + "/index.html", import.meta.url), "utf8");
+    for (const href of [demo.url, source, "https://elliottbarnes.ca/#" + id]) {
+      assert.ok(page.includes('href="' + href + '"'), href);
+    }
+  }
+});

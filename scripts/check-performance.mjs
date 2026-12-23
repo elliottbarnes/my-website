@@ -2,6 +2,7 @@ import { readFile } from "node:fs/promises";
 import { resolve, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { gzipSync } from "node:zlib";
+import { TOOL_FILES } from "./tool-files.mjs";
 import { readArtifactManifest } from "./artifact.mjs";
 
 // These are reproducible artifact measurements, not a browser waterfall or
@@ -42,6 +43,7 @@ export async function measureArtifact(directory, entryPoint = "index.html") {
   };
   return { htmlBytes: html.rawBytes, eagerJavaScript: summarize(scripts), eagerCSS: summarize(styles),
     publicFiles: entries.length, publicBytes: entries.reduce((sum, entry) => sum + entry.rawBytes, 0),
+    toolBytes: entries.filter(entry => TOOL_FILES.includes(entry.source)).reduce((sum,entry) => sum + entry.rawBytes, 0),
     note: "Raw artifact bytes and local gzip estimates; excludes fonts/images from entry totals and is not a browser performance measurement." };
 }
 
@@ -53,6 +55,10 @@ export function checkBudgets(measurement, budget) {
     ["entry HTML bytes", measurement.htmlBytes, budget.htmlBytes],
     ["complete artifact bytes", measurement.publicBytes, budget.publicBytes],
   ];
+  if (measurement.toolBytes !== undefined) {
+    checks.push(["original portfolio bytes", measurement.publicBytes - measurement.toolBytes, budget.portfolioBytes],
+      ["standalone application bytes", measurement.toolBytes, budget.toolBytes]);
+  }
   for (const [name, actual, limit] of checks) {
     if (!Number.isSafeInteger(limit) || limit < 1) throw new Error(`Missing or invalid budget: ${name}`);
     if (actual > limit) throw new Error(`${name}: ${actual} exceeds budget ${limit}`);

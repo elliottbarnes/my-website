@@ -9,11 +9,22 @@ grid.setAttribute('aria-label', 'Pixel drawing. Use arrow keys to move and Space
 const rows = new Uint8Array(8);
 const pixels = [];
 let current = 0;
+let generation = 0;
+const binary = press.querySelector('[data-binary]');
+const byteKey = document.createElement('button');
+byteKey.type = 'button';
+byteKey.className = 'life-key';
+byteKey.title = 'Conway’s Life';
+byteKey.setAttribute('aria-controls', 'life-panel');
+byteKey.setAttribute('aria-expanded', 'false');
+binary.replaceWith(byteKey);
+byteKey.append(binary);
 
 function showByte(index) {
   const row = Math.floor(index / 8);
   press.querySelector('[data-row]').textContent = 'Row ' + (row + 1);
-  press.querySelector('[data-binary]').textContent = rows[row].toString(2).padStart(8, '0');
+  binary.textContent = rows[row].toString(2).padStart(8, '0');
+  byteKey.setAttribute('aria-label', binary.textContent + ' · Conway’s Life');
   press.querySelector('[data-hex]').textContent = '0x' + rows[row].toString(16).toUpperCase().padStart(2, '0');
 }
 
@@ -78,11 +89,13 @@ const drawings = presets.map(preset => preset.dataset.bytes.split(' ').map(hex =
 let stroke;
 
 function remember() {
-  historyStack.push({ bytes: rows.slice(), index: current });
+  historyStack.push({ bytes: rows.slice(), index: current, generation });
   if (historyStack.length > 64) historyStack.shift();
 }
 
-function render(index) {
+function render(index, turn = 0) {
+  generation = turn;
+  counter.textContent = 'Generation ' + generation;
   pixels.forEach((_, i) => paintPixel(i));
   presets.forEach((preset, i) => {
     preset.setAttribute('aria-pressed', String(rows.every((byte, y) => byte === drawings[i][y])));
@@ -92,18 +105,18 @@ function render(index) {
   clear.disabled = !rows.some(Boolean);
 }
 
-function replaceDrawing(bytes) {
+function replaceDrawing(bytes, turn = 0) {
   if (stroke || rows.every((byte, y) => byte === bytes[y])) return;
   remember();
   rows.set(bytes);
-  render(0);
+  render(0, turn);
 }
 
 function undoDrawing() {
   if (stroke || !historyStack.length) return;
-  const { bytes, index } = historyStack.pop();
-  rows.set(bytes);
-  render(index);
+  const previous = historyStack.pop();
+  rows.set(previous.bytes);
+  render(previous.index, previous.generation);
 }
 
 function draw(x, y) {
@@ -158,6 +171,48 @@ for (const type of ['pointerup', 'pointercancel', 'lostpointercapture']) {
 undo.addEventListener('click', undoDrawing);
 clear.addEventListener('click', () => replaceDrawing(new Uint8Array(8)));
 presets.forEach((preset, i) => preset.addEventListener('click', () => replaceDrawing(drawings[i])));
+// The binary byte reveals a hand-stepped, wrapping Game of Life.
+const life = document.createElement('div');
+life.id = 'life-panel';
+life.hidden = true;
+life.setAttribute('role', 'group');
+life.setAttribute('aria-label', 'Conway’s Life');
+const counter = document.createElement('span');
+counter.setAttribute('role', 'status');
+const rules = document.createElement('p');
+rules.textContent = 'In Conway’s Life, three neighbours light a cell. Two or three keep it lit. Edges wrap.';
+const glider = document.createElement('button');
+const step = document.createElement('button');
+glider.type = step.type = 'button';
+glider.textContent = 'Glider';
+step.textContent = 'Step';
+life.append(counter, glider, step, rules);
+press.querySelector('.press-screen').append(life);
+byteKey.addEventListener('click', () => {
+  life.hidden = !life.hidden;
+  byteKey.setAttribute('aria-expanded', String(!life.hidden));
+});
+glider.addEventListener('click', () => replaceDrawing([0, 32, 16, 112, 0, 0, 0, 0]));
+step.addEventListener('click', () => {
+  if (stroke) return;
+  const next = new Uint8Array(8);
+  const alive = (x, y) => (rows[(y + 8) % 8] >> (7 - (x + 8) % 8)) & 1;
+  for (let y = 0; y < 8; y++) {
+    for (let x = 0; x < 8; x++) {
+      let count = 0;
+      for (let dy = -1; dy <= 1; dy++) {
+        for (let dx = -1; dx <= 1; dx++) {
+          if (dx || dy) count += alive(x + dx, y + dy);
+        }
+      }
+      if (count === 3 || (count === 2 && alive(x, y))) next[y] |= 0x80 >> x;
+    }
+  }
+  if (next.every((byte, y) => byte === rows[y])) {
+    counter.textContent = rows.some(Boolean) ? 'Still life' : 'Try a glider';
+  } else replaceDrawing(next, generation + 1);
+});
+
 rows.set(drawings[0]);
 render(0);
 display.replaceChildren(grid);
