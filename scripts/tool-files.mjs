@@ -4,7 +4,7 @@ const within = (id, files) => files.map(file => id + "/" + file);
 export const TOOL_FILES = Object.freeze([
   ...within("emotion-detection-cnn", [
     "index.html", "lesson.html", "app.js", "core.js", "history.json", "style.css", "icon.svg",
-    "lab.js", "lab.css", "worker.js", "inference.js", "portrait.js", "weights.bin", "curve.json",
+    "lab.js", "lab.css", "camera.js", "worker.js", "inference.js", "portrait.js", "weights.bin", "curve.json",
   ]),
   ...within("context-press", [
     "index.html", "app.js", "site.css", "mark.svg", "lab.js", "press.js", "samples.js",
