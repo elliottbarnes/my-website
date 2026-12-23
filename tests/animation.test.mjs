@@ -712,7 +712,7 @@ test("code-discovered interference preserves static discovery without losing the
     }
     assert.equal(controls.api.state.effect, "interference");
     assert.equal(controls.frames.size, 0);
-    assert.ok(controls.field.calls.text.map(call => call.text).join("").includes("twocoherentsources"));
+    assert.ok(controls.field.calls.text.map(call => call.text).join("").includes("two coherent sources"));
     const before = JSON.stringify(controls.field.calls.text);
     controls.window.dispatch("pointermove", { clientX: 500, clientY: 100, target: controls.field });
     controls.frame(1000);

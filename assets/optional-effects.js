@@ -9,7 +9,7 @@
     signal: ['/assets/source-signal-effects.js'],
     structure: ['/assets/source-structure-effects.js'],
   };
-  const kinds = new Set(['history', 'tokens', 'sort', 'automaton', 'graph', 'interference',
+  const kinds = new Set(['attention', 'batch', 'pointer', 'history', 'tokens', 'sort', 'automaton', 'graph', 'interference',
     'ecdsa', 'fourier', 'attractor', 'phyllotaxis', 'pathfinding', 'quadtree', 'convolution']);
   const group = kind => kind === 'ecdsa' ? 'ecdsa'
     : ['fourier', 'attractor', 'phyllotaxis'].includes(kind) ? 'signal'

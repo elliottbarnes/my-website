@@ -27,3 +27,9 @@ The canonical file is [portfolio-system.css](../assets/portfolio-system.css). Th
 Use the masthead in [the portfolio](../index.html) as the base. On an app, group the Portfolio link and current project name in `eb-identity`, then place local navigation and Source in a labelled nav. Link Portfolio to the project’s stable fragment on the homepage. Use “EB Portfolio” at the start of the accessible name to match the visible mark and label. Include visible control text before extra context for speech navigation. Keep links keyboard reachable, let navigation wrap, and preserve a 44px target height.
 
 The interactive studio keeps its terminal typography, controls, and saved themes inside the exhibit. Its masthead links back to the index.
+
+## Sketches in the terminal
+
+Start with the project’s own material. In the framebuffer scan, the eight bytes from Pixel Press become pixels inside the terminal. In the queue, each job has a number the viewer can follow from its arrival to its departure. Use the same accent for a selected token, job or path and label it directly.
+
+Use the filename for history, **Sketches** for replay and the code surface for discovery. Keep one variable per movement axis. Let the letters form the graphic, then draw settled text as whole words. The surface returns to code with Escape. On reduced motion, show a useful result with the same links and instructions.

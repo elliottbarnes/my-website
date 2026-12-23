@@ -405,64 +405,211 @@
     context.beginPath(); points.forEach(([x, y], i) => i ? context.lineTo(x, y) : context.moveTo(x, y));
     context.strokeStyle = color; context.lineWidth = width; context.lineCap = 'round'; context.lineJoin = 'round'; context.stroke();
   }
-  function cloud(x, y, scale = 1) {
-    context.save(); context.translate(x, y); context.scale(scale, scale);
-    context.beginPath(); context.moveTo(-45, 14); context.bezierCurveTo(-60, -3, -29, -15, -18, -8);
-    context.bezierCurveTo(-10, -32, 24, -28, 28, -8); context.bezierCurveTo(59, -15, 67, 13, 41, 18);
-    context.closePath(); context.fillStyle = '#fffef1'; context.fill();
-    context.beginPath(); context.moveTo(-45, 14); context.bezierCurveTo(-12, 9, 23, 22, 47, 11); context.lineTo(41, 18); context.closePath(); context.fillStyle = '#b2e6ed'; context.fill(); context.restore();
+  // Small painted strips, one set per chapter. Adjacent copies share a
+  // repeat boundary so the silhouettes never jump on a camera wrap.
+  function paintStrip(width, height, draw) {
+    const layer = document.createElement('canvas');
+    layer.width = width; layer.height = height;
+    const g = layer.getContext('2d');
+    const box = (x,y,w,h,c) => { g.fillStyle = c; g.fillRect(x,y,w,h); };
+    function shape(c, ...xy) {
+      g.fillStyle = c; g.beginPath(); g.moveTo(xy[0],xy[1]);
+      for (let i=2; i<xy.length; i+=2) g.lineTo(xy[i],xy[i+1]);
+      g.closePath(); g.fill();
+    }
+    draw(g,box,shape);
+    return layer;
   }
-  function mountain(x, base, width, height, color, lit) {
-    const peak = x + width * .47;
-    poly([[x, base], [x + width * .15, base - height * .42], [peak, base - height], [x + width * .69, base - height * .59], [x + width, base]], color, null);
-    poly([[x, base], [peak, base - height], [x + width * .43, base - height * .37], [x + width * .67, base]], lit, null);
-    poly([[peak, base - height], [x + width * .58, base - height * .75], [x + width * .43, base - height * .69]], '#d6e6db', null);
+
+  function cloud(box, x, y, size, pale, shade) {
+    // Scalloped tops, flat shaded undersides and detached wind streaks.
+    const bank = [1,2,2,4,6,7,7,6,7,10,11,11,10,9,7,5,5,6,6,4,2,1];
+    bank.forEach((h,i) => {
+      const left = x+i*size*2;
+      box(left,y-h*size,2*size,h*size,pale);
+      box(left,y-size*(h>4 ? 2 : 1),2*size,size*(h>4 ? 3 : 1),shade);
+    });
+    box(x-12,y-1,32,2,pale);
+    box(x+29*size,y+4,18*size,2,shade);
+    box(x+14*size,y+8,8*size,1,pale);
   }
-  // Four cached sky paints establish readable chapters without image requests
-  // or additional animation loops. Near geometry stays stronger than scenery.
+
+  function mountain(g,shape, x,y,w,h,shade,lit,region) {
+    g.save(); g.translate(x,y); g.scale(w/100,h/100);
+    if (region === 2) {
+      // Eroded sandstone pillars.
+      shape(shade,0,100,14,65,19,58,28,12,33,9,33,0,63,0,65,8,71,10,73,48,87,77,100,100);
+      shape(lit,0,100,14,65,19,58,28,12,36,10,33,7,33,0,56,0,48,9,51,10,36,64,53,67,44,74);
+      shape('#ffe5b998',25,28,72,24,72,26,24,31);
+      shape('#a0484d4f',22,42,73,36,73,43,20,49);
+    } else {
+      shape(shade,0,100,13,68,21,62,29,30,35,27,46,0,59,22,64,23,83,69,88,70,100,100);
+      shape(lit,0,100,13,68,21,62,29,30,35,27,46,0,43,33,39,42,46,39,38,68,51,64,38,97);
+      shape(lit,57,43,70,70,67,68,84,99,78,95);
+      shape('#17275724',46,0,54,22,49,18,53,36,42,49);
+      if (region !== 0) {
+        shape('#e9f5ff',29,30,35,27,46,0,59,22,64,23,70,38,53,25,55,33,44,21,36,39,37,30);
+        shape('#afa8da',46,0,59,22,64,23,70,38,53,25,55,33,44,21);
+      }
+    }
+    g.restore();
+  }
+
   const worldColors = [
-    ['#20b5ee','#9ceafa','#fff2b0','#529fc8','#a1d9dc','#237b9d','#5ab7a5'],
-    ['#4787ef','#b0eaff','#fffbe5','#7faddb','#d0e6f5','#557fb7','#8fbbcc'],
-    ['#ffa347','#ffe5ac','#fff8d6','#bd8e9f','#efd1b5','#a76666','#db9975'],
-    ['#8074e8','#cfccff','#fff0d2','#999acb','#d7d3e8','#6c7cac','#a2b4ca'],
-  ], skyPaints = [];
-  function background(camera) {
-    const region = Math.max(0, regions.filter(item => game.player.x >= item.x).length - 1);
+    ['#168dcb','#8ce4ed','#ffe8a6','#519fba','#90d1cd','#287e90','#59b498'],
+    ['#4270c2','#a5dcff','#fffbe5','#739bcf','#c9e7f2','#506fa6','#8fb8cc'],
+    ['#ce5564','#ffbf73','#ffe2a8','#b26773','#f8b775','#793b54','#c47857'],
+    ['#322363','#7868c0','#ffa594','#585195','#a98cca','#373875','#7876af'],
+  ];
+  const views = [];
+  function landscape(region) {
     const colors = worldColors[region];
-    if (!skyPaints[region]) {
-      const paint = context.createLinearGradient(0, 0, 0, 330);
-      paint.addColorStop(0, colors[0]); paint.addColorStop(.58, colors[1]); paint.addColorStop(1, colors[2]); skyPaints[region] = paint;
+    const sky = context.createLinearGradient(0,0,0,314);
+    sky.addColorStop(0,colors[0]); sky.addColorStop(.58,colors[1]); sky.addColorStop(1,colors[2]);
+    const dusk = region === 3, rock = region === 2;
+    const clouds = paintStrip(840,138, (g,box,shape) => {
+      if (dusk) for (let i=0; i<105; i++) {
+        const x = 3+i*47%833, y = 5+(i*i*13+i*3)%127;
+        box(x,y,1+i%2,1,'#fff1d1');
+        if (i%12 === 3) {
+          box(x-2,y,5,1,'#ffdbc6'); box(x,y-3,1,7,'#ffefc1');
+        }
+      }
+      for (let i=0; i<5; i++) {
+        const x = 14+i*168, y = [104,75,117,99,82][i];
+        cloud(box,x,y,i%2?2:3, dusk?'#b89ae1':'#fff6df',dusk?'#7765ab':'#e5dae2');
+        if (i%2) for (let j=0; j<3; j++) {
+          g.save(); g.translate(x+51+j*17,y+16+j%2*6);
+          shape(colors[5],0,0,6,1,8,3,12,0,17,0,12,2,8,6,5,3);
+          g.restore();
+        }
+      }
+    });
+    function range(near) {
+      return paintStrip(864,202, (g,box,shape) => {
+        const step = near ? 216 : 144, heights = near ? [139,87,162,105] : [124,198,132,182,155,198];
+        for (let i=-1;i<heights.length;i++) {
+          const h=heights[(i+heights.length)%heights.length];
+          mountain(g,shape,step*i,202-h,step+102,h,colors[near?5:3],colors[near?6:4],region);
+        }
+        const haze = g.createLinearGradient(0,80,0,202);
+        haze.addColorStop(0,'#ffe3b000'); haze.addColorStop(1,colors[2]+'b0');
+        box(0,80,864,122,haze);
+      });
     }
-    const sky = skyPaints[region];
-    rect(0, 0, 640, 360, sky); oval(505 - camera * .018, 60, 28, 28, '#fff2c6');
-    for (let i = -1; i < 8; i++) cloud(i * 185 - (camera * .09 % 185), 64 + ((i + 8) % 3) * 20, .6 + (i % 2) * .14);
-    for (let i = -1; i < 8; i++) mountain(i * 180 - (camera * .16 % 180), 305, 250, 112 + ((i + 9) % 3) * 38, colors[3], colors[4]);
-    for (let i = -1; i < 7; i++) mountain(i * 205 - (camera * .32 % 205), 336, 242, 124 + ((i + 8) % 3) * 26, colors[5], colors[6]);
-    // Tall faceted rock islands establish a near plane and a distant river.
-    for (let i = -1; i < 7; i++) {
-      const x = i * 157 - (camera * .48 % 157), y = 204 + ((i + 9) % 3) * 17;
-      poly([[x, 332], [x + 7, y], [x + 43, y - 13], [x + 77, y + 4], [x + 90, 332]], colors[5], null);
-      poly([[x + 7, y], [x + 43, y - 13], [x + 35, 332], [x, 332]], colors[6], null);
-      poly([[x + 7, y], [x + 43, y - 13], [x + 77, y + 4], [x + 42, y + 11]], region === 2 ? '#ffd888' : '#b7ef93', null);
-    }
-    rect(0, 315, 640, 45, region === 2 ? '#d98e65' : '#29a9d4');
-    for (let i = 0; i < 14; i++) line([[i * 61 - (camera * .64 % 61), 325 + (i % 3) * 12], [i * 61 + 31 - (camera * .64 % 61), 325 + (i % 3) * 12]], '#d2f7ef', 1.5);
+    const islands = paintStrip(792,122,(g,box,shape) => {
+      for (let i=0;i<5;i++) {
+        const x = 16+i*157, y = [48,22,61,29,42][i];
+        g.save(); g.translate(x,y);
+        shape(colors[5],0,122,12,6,46,0,76,8,105,122);
+        shape(colors[6],0,122,12,6,44,0,34,50,42,55,33,122);
+        for (let k=0;k<9;k++) box(15+k*7,12+k*11%17,4,11+k*7%28,'#20225625');
+        if (i%2 && !rock) {
+          box(40,9,10,117,'#ace6ee');
+          box(39,9,4,117,'#f6fbe9'); box(51,29,2,62,'#81dfed');
+          for (let j=0;j<6;j++) box(45+j%3,15+j*14,2,7,'#ffffffb0');
+        }
+        shape(rock?'#efab61':dusk?'#ae86c1':'#82c97d',10,6,46,-1,76,8,44,12);
+        if (!rock) for (let j=0;j<5;j++) {
+          const a=20+j*11, h=9+(i*11+j*7)%18;
+          const tip = 6-h;
+          shape(colors[5],a-7,6,a-3,tip+7,a-5,tip+8,a,tip,a+5,tip+8,a+3,tip+7,a+6,6);
+          shape(colors[6],a-7,6,a-3,tip+7,a-5,tip+8,a,tip,a,6);
+        }
+        g.restore();
+      }
+    });
+    const water = paintStrip(768,48,(g,box) => {
+      const depth = g.createLinearGradient(0,0,0,48);
+      depth.addColorStop(0,rock?'#fa9272':dusk?'#bd87c7':'#5ecace');
+      depth.addColorStop(1,rock?'#93395f':dusk?'#3a3375':'#205994');
+      box(0,0,768,48,depth); box(0,0,768,3,colors[2]);
+      for (let i=0;i<115;i++) {
+        const left=i*53%731, y=4+(i*i*31+i*17)%43;
+        box(left,y,6+i*17%29,1+i%2,i%3?'#b7eee677':'#ffecb9');
+        if (i%5===0) box(left+15,y+2,11,1,'#fff7cb');
+      }
+    });
+    return {sky, layers:[
+      [clouds,.09,0], [range(false),.16,95], [range(true),.32,115],
+      [islands,.48,196], [water,.64,312]
+    ]};
   }
-  function terrain(tile, camera) {
-    const x = tile.x - camera, y = tile.y, w = tile.w, h = tile.h, canyon = tile.x > 3300 && tile.x < 5140;
-    if (x > 660 || x + w < -20) return;
-    const top = canyon ? '#ffd66d' : '#b9ed55', face = canyon ? '#eb9d58' : '#58b783', shade = canyon ? '#a65f52' : '#277d69';
-    // The front edge is exactly the collision plane; the top recedes into depth.
-    poly([[x, y], [x + w, y], [x + w, y + h], [x, y + h]], face, '#203d54', 2);
-    poly([[x, y], [x + 14, y - 12], [x + w + 14, y - 12], [x + w, y]], top, '#244d50', 1.5);
-    poly([[x + w, y], [x + w + 14, y - 12], [x + w + 14, y + h - 12], [x + w, y + h]], shade, '#244d50', 1.5);
-    for (let dx = 0; dx < w; dx += 79) {
-      const span = Math.min(79, w - dx);
-      poly([[x + dx, y + h], [x + dx + span * .38, y + 7], [x + dx + span, y + h * .61], [x + dx + span, y + h]], shade, null);
-      if (h > 20) poly([[x + dx + span * .38, y + 7], [x + dx + span * .17, y + h * .55], [x + dx + span * .63, y + h * .4]], canyon ? '#ffc477' : '#8ed2a0', null);
+  function background(camera) {
+    let region = 0;
+    while (region+1 < regions.length && game.player.x >= regions[region+1].x) region++;
+    const view = views[region] ||= landscape(region);
+    rect(0,0,640,360,view.sky);
+    const sun = 505-camera*.018;
+    oval(sun,82,55,55,'#ffce8730');
+    oval(sun,82,44,44,'#ffeab348');
+    oval(sun,82,33,33,region===3?'#ffdbf0':'#fff1bb');
+    context.save();
+    context.imageSmoothingEnabled = false;
+    for (const [layer,rate,y] of view.layers) {
+      const left = -(camera*rate % layer.width);
+      context.drawImage(layer,left,y);
+      if (left+layer.width<640) context.drawImage(layer,left+layer.width,y);
     }
-    line([[x, y + 1], [x + w, y + 1]], canyon ? '#fff4b5' : '#eaff9e', 3);
-    line([[x, y + 5], [x + w, y + 5]], canyon ? '#a37652' : '#539553', 3);
+    context.restore();
+  }
+
+  // A finite bank of the level's fixed surfaces, painted on first sight.
+  const surfaces = new Map();
+  function terrain(tile, camera) {
+    const x = tile.x - camera, { w, h } = tile;
+    if (x > 660 || x + w < -20) return;
+    let surface = surfaces.get(tile);
+    if (!surface) {
+      const canyon = tile.x >= 3300 && tile.x < 5140, night = tile.x >= 5140;
+      const [lip,top,moss,rock,shadow] = canyon
+        ? ['#fff3a5','#ffc547','#db7143','#b15442','#6d3548']
+        : night ? ['#fff7cb','#9af5dd','#45b9b3','#43649b','#32325f']
+        : tile.x >= 1420 ? ['#ffffff','#cbf7ff','#57bbbf','#38689b','#233a67']
+        : ['#f7ffad','#bdea50','#51b065','#337f72','#225164'];
+      const ink = '#192940';
+      surface = paintStrip(w+16,h+14,(g,box,shape) => {
+        g.translate(1,13);
+        // The illuminated lip marks the exact horizontal collision plane.
+        shape(ink,-1,0,13,-13,w+15,-13,w+15,h-12,w,h+1,-1,h+1);
+        shape(top,1,0,14,-11,w+12,-11,w,0);
+        shape(shadow,w+1,0,w+13,-10,w+13,h-13,w+1,h-2);
+        shape(moss,w+1,0,w+13,-10,w+13,-6,w+1,5);
+        for (let i=0;i<w-12;i+=13) {
+          const d = (i*7+tile.x)%8;
+          box(i+12-d,-10+d,4+i%6,2,i%3?'#40245426':lip);
+        }
+        box(0,0,w,h,shadow);
+        if (h>20) {
+          // Individual broken columns of rock beneath the turf.
+          for (let left=0,i=0;left<w;i++) {
+            const span = Math.min(31+i*19%34,w-left), drop = 25+(i*17+tile.x)%26;
+            g.save(); g.translate(left,0); g.scale(span/47,1);
+            shape(rock,0,5,47,5,47,drop-6,32,drop+7,18,drop,0,h);
+            shape('#ffffff31',2,10,26,10,12,drop,2,drop+8);
+            shape('#101c403b',34,17,47,10,47,drop-6,32,drop+7);
+            box(4,drop+16,6,3,rock);
+            box(26,drop-5,7,3,shadow);
+            box(17,drop-11,5,2,'#fff1ad77');
+            g.restore();
+            left += span;
+          }
+          for (let i=0;i<w-6;i+=5) box(i,6,5,3+(i*11+tile.x)%9,moss);
+        } else {
+          // Inlaid brass and offset screw heads on suspended platforms.
+          box(0,6,w,7,rock);
+          box(2,15,w-4,1,'#ffc45c');
+          for (const i of [5,w-11]) {
+            box(i,7,6,6,ink); box(i+1,8,4,4,'#ef9639'); box(i+1,8,3,2,'#fff1ac');
+          }
+          for (let i=17;i<w-21;i+=11) shape(shadow,i,13,i+4,7,i+8,7,i+4,13);
+        }
+        box(0,0,w,3,lip); box(0,3,w,4,moss);
+        for (let i=0;i<w-9;i+=15) box(i,3,8,1+i%4,top);
+      });
+      surfaces.set(tile,surface);
+    }
+    context.drawImage(surface,x-1,tile.y-13);
   }
   function scenery(camera) {
     for (const bx of [45,128,575,920,1460,2100,2320,2720,3190]) {

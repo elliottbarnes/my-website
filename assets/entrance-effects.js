@@ -67,7 +67,9 @@
   }
 
   function text(ctx, value, x, y, color, alpha, size = 9) {
-    if (!flow) {
+    // Use one native text run once the source letters have landed. This
+    // keeps shaping intact on WebKit and avoids per-glyph work at rest.
+    if (!flow || flow.amount >= .995) {
       ctx.globalAlpha = alpha; ctx.fillStyle = color;
       ctx.font = `${size}px "Plex Mono", monospace`; ctx.fillText(value, x, y); return;
     }
@@ -170,6 +172,11 @@
         }
       }
       const active = node.record === selected;
+      // Keep the hash hitbox exact while making the selected revision rise.
+      const weight = geometry(amount)*reveal;
+      fillBox(ctx,node.x,node.y-10,hashWidth,21,active?accent:muted,weight*(active?.21:.065));
+      fillBox(ctx,node.x,node.y+11,hashWidth,active?4:2,active?accent:muted,weight*(active?.72:.26));
+      if(active)fillBox(ctx,node.x,node.y-11,hashWidth*(.5+.5*Math.cos(time*.003)),2,highlight,weight*.95);
       ctx.globalAlpha = amount * reveal * (active ? .85 : .35);
       ctx.strokeStyle = active ? accent : muted;
       ctx.strokeRect(node.x, node.y - 11, hashWidth, 22);
@@ -243,13 +250,27 @@
       if (token === 'return' && ['wasm', 'glsl'].includes(labels[2])) pieces[2] = 'return';
       for (let col = 0; col < 3; col++) {
         const x = centers[col] - cellWidth / 2;
-        fillBox(ctx, x + 2, y - cellHeight / 2 + 3, cellWidth, cellHeight, muted, solid * reveal * .055);
+        const phase = clamp((scan%1)*3-col), lit = active ? .68+.32*Math.sin(phase*Math.PI) : .22;
+        const tint = col===1 ? accent : highlight;
+        column(ctx,x,y+cellHeight/2+3,cellWidth*.8,3,tint,solid*reveal*lit*.5);
+        if(active)fillBox(ctx,x,y-cellHeight/2,cellWidth*phase,2,tint,solid*reveal*.88);
         fillBox(ctx, x, y - cellHeight / 2, cellWidth, cellHeight, active ? accent : muted, solid * reveal * (active ? .20 : .06));
         ctx.globalAlpha = solid * reveal * (active ? .9 : .32); ctx.strokeStyle = active ? highlight : muted; ctx.lineWidth = active ? 1.5 : 1;
         ctx.strokeRect(x, y - cellHeight / 2, cellWidth, cellHeight);
         text(ctx, shorten(pieces[col], Math.max(3, Math.floor((cellWidth - 10) / (textSize * .6)))), x + 5, y,
           active ? highlight : col === 1 ? accent : ink, amount * reveal * (active ? 1 : .85), textSize);
         if (col < 2) segment(ctx, x + cellWidth, y, centers[col + 1] - cellWidth / 2, y, active ? accent : muted, solid * reveal * (active ? .65 : .22));
+      }
+      if (active && !compact && box.h >= 307) {
+        // UTF-8 lead byte of the actual token. The tape sits below the pipeline.
+        const code=token.codePointAt(0);
+        const byte=code<128?code:code<2048?192|(code>>6):code<65536?224|(code>>12):240|(code>>18);
+        const x=box.w-120;
+        if (box.w>265) text(ctx,'UTF-8  /  0x'+byte.toString(16).toUpperCase(),6,box.h-34,highlight,amount*.92,10);
+        for(let b=0;b<8;b++){
+          const on=Boolean(byte&(128>>b));
+          fillBox(ctx,x+b*14,box.h-41,11,14,on?highlight:muted,solid*(on?.72:.16));
+        }
       }
       if (active) {
         const travel = scan % 1, edge = travel < .5 ? 0 : 1, progress = smooth(travel * 2 % 1);
@@ -319,10 +340,11 @@
     if (!short) text(ctx,'two coherent sources / summed amplitude',6,33,muted,amount*.8,10);
     const legendY = box.h - (short ? 29 : 37), itemWidth = (box.w - 20) / 3;
     ['trough','cancellation','crest'].forEach((label,index) => {
-      const x = 8 + index*itemWidth; fillBox(ctx,x,legendY-4,8,8,[muted,ink,highlight][index],solid*(index===1?.35:.75));
+      const x = 8 + index*itemWidth + (index-1)*(box.w<300?6:0); fillBox(ctx,x,legendY-4,8,8,[muted,ink,highlight][index],solid*(index===1?.35:.75));
       text(ctx,label,x+12,legendY,[muted,ink,highlight][index],amount*.9,short || box.w < 300 ? 9 : 10);
     });
-    text(ctx,'move → spacing + frequency',6,box.h-11,muted,amount*.8,10);
+    text(ctx,'move → spacing + frequency',6,box.h-11,muted,amount*.9,10);
+    if(box.w>300)text(ctx,'λ '+(2*Math.PI/frequency).toFixed(3)+'  /  k '+frequency.toFixed(1),box.w-119,box.h-11,highlight,amount,10);
     ctx.restore(); return {left:box.left,top:box.top,right:box.right,bottom:box.bottom};
   }
 
@@ -372,6 +394,7 @@
     const { amount, time = 0, ink = '#cbcbb6', accent = ink, muted = ink, highlight = accent } = args;
     const box = layout(args,320), ctx = begin(args,box), solid = geometry(amount);
     const compact = box.h < 150;
+    const tilt = clamp(args.pointerX || 0,-1,1), altitude = clamp(args.pointerY || 0,-1,1);
     const title = {sort:'bubble sort / compare → swap',automaton:'rule 110 / cellular evolution',graph:'breadth-first search'}[kind];
     text(ctx,title,6,13,accent,amount,box.w<300?10:12);
     if(kind==='sort') {
@@ -387,7 +410,13 @@
         const shift=swap&&active?(i===current.pair?travel:-travel):0;
         const x=14+(i+shift)*gap, h=usable*value/8, lift=swap&&active?Math.sin(travel*Math.PI)*(i===current.pair?-5:5):0;
         const color=active?highlight:settled?accent:ink;
-        fillBox(ctx,x+3,bottom-h+3+lift,barWidth,h,muted,solid*.08);
+        // Back and top faces follow the actual swapping columns.
+        const depth=barWidth*(.16+.07*tilt),face=depth*(.62+.18*altitude);
+        const y=bottom-h+lift;
+        polygon(ctx,[{x,y},{x:x+depth,y:y-face},{x:x+barWidth+depth,y:y-face},{x:x+barWidth,y}],color,solid*(active?.82:.45));
+        polygon(ctx,[{x:x+barWidth,y},{x:x+barWidth+depth,y:y-face},{x:x+barWidth+depth,y:bottom+lift-face},{x:x+barWidth,y:bottom+lift}],color,solid*(active?.35:.15));
+        for(let level=1;level<value;level++)
+          fillBox(ctx,x+1,bottom+lift-h*level/value,barWidth-2,1,color,solid*.36);
         fillBox(ctx,x,bottom-h+lift,barWidth,h,color,solid*(active?.43:settled?.33:.18));
         fillBox(ctx,x,bottom-h+lift,barWidth,Math.min(3,h),color,solid*.9);
         ctx.globalAlpha=solid*(active?.95:.55);ctx.strokeStyle=color;ctx.lineWidth=active?1.5:1;ctx.strokeRect(x,bottom-h+lift,barWidth,h);
@@ -420,16 +449,32 @@
         const index=first+row;if(index>generation)continue;
         const alive=history[index][x],newest=index===generation,fade=row===0&&offset?1-drift:newest&&generation>0?.45+.55*drift:1;
         const cx=left+x*cell,cy=top+(row-offset)*cell;
+        // Raise living cells into a relief without moving the cellular grid.
+        if (alive) {
+          const dz=cell*(.56-.27*altitude), dx=cell*(.34+.22*tilt), side=Math.max(.8,cell-1);
+          const c=newest?highlight:accent;
+          const opacity=solid*fade*(.4+.55*row/visible);
+          polygon(ctx,[{x:cx,y:cy},{x:cx+dx,y:cy-dz},{x:cx+dx+side,y:cy-dz},{x:cx+side,y:cy}],ink,opacity*.68);
+          polygon(ctx,[{x:cx+side,y:cy},{x:cx+dx+side,y:cy-dz},{x:cx+dx+side,y:cy-dz+side},{x:cx+side,y:cy+side}],c,opacity*.66);
+        }
         const color=newest&&alive?highlight:alive?accent:muted;
         fillBox(ctx,cx,cy,Math.max(.8,cell-1),Math.max(.8,cell-1),color,solid*fade*(alive?.45+row/visible*.45:.065));
         if(flow&&amount<.995&&alive) carry(ctx,'■',cx,cy+cell/2,color,amount*fade*(1-smooth((amount-.70)/.29)),Math.max(4,cell*.88));
+      }
+      if(!compact&&box.w>250){
+        const pattern=clamp(Math.floor((tilt+1)*4),0,7),x=6+pattern*(box.w-16)/8;
+        fillBox(ctx,x,69,Math.min(24,(box.w-16)/8),2,highlight,solid*.88);
+        text(ctx,(7-pattern).toString(2).padStart(3,'0')+' → '+((110>>(7-pattern))&1),box.w-58,35,highlight,amount,10);
       }
       if(!compact) text(ctx,'111 110 101 100 011 010 001 000',6,box.h-24,muted,amount*.65,9);
       text(ctx,'three neighbours decide the next cell',6,box.h-10,muted,amount*.85,compact?9:10);
     } else {
       const clock=cycle(time,6200)/560,step=Math.min(Math.floor(clock),graphFrames.length-1),current=graphFrames[step];
       const travel=smooth(clock%1),done=current.current<0,top=compact?30:64,bottom=box.h-(compact?23:85),usable=Math.max(8,bottom-top);
-      const radius=compact?5:Math.min(17,box.w/21),point=i=>({x:graphNodes[i][0]*box.w,y:top+graphNodes[i][1]*usable});
+      const radius=compact?5:Math.min(17,box.w/21),point=i=>{
+        const [u,v]=graphNodes[i];
+        return {x:(u+.065*tilt*(v-.5))*box.w,y:top+(v+altitude*(u-.5)*.10)*usable};
+      };
       if(!compact)text(ctx,done?'complete / all 8 vertices reached':`visit ${String.fromCharCode(65+current.current)} / ${current.visited.length} of 8 vertices`,6,35,done?accent:muted,amount*.9,10);
       for(const[a,b]of graphEdges){
         const tree=current.parents.get(b)===a||current.parents.get(a)===b,from=point(a),to=point(b);
@@ -446,6 +491,12 @@
       }
       graphNodes.forEach((_,i)=>{
         const p=point(i),active=i===current.current,visited=current.visited.includes(i),queued=current.queue.includes(i),color=active?highlight:queued||done?accent:visited?ink:muted;
+        for(let level=3;level>0;level--)dot(ctx,p.x-level*.45,p.y+level*1.5,color,solid*(queued?.075:.04),radius);
+        if(active||queued){
+          const ring=((time/1200+i*.21)%1+1)%1;
+          ctx.globalAlpha=solid*(1-ring)*.72;ctx.strokeStyle=color;ctx.lineWidth=1.2;
+          ctx.beginPath();ctx.arc(p.x,p.y,radius+ring*(compact?4:12),0,2*Math.PI);ctx.stroke();
+        }
         dot(ctx,p.x+1,p.y+2,muted,solid*.07,radius+1);
         dot(ctx,p.x,p.y,color,solid*(active?.28:queued?.18:visited?.12:.055),radius);
         ctx.globalAlpha=solid*((active||queued||visited)?.9:.3);ctx.strokeStyle=color;ctx.lineWidth=active?2:1;ctx.beginPath();ctx.arc(p.x,p.y,radius,0,Math.PI*2);ctx.stroke();
@@ -462,9 +513,181 @@
     ctx.restore();return{left:box.left,right:box.right,top:box.top,bottom:box.bottom};
   }
 
+  // Each project uses a small reproducible input, with the same operations
+  // as its source. None of the snippets is evaluated or sent to a service.
+  const words = ['a','boat','in','the','blue','bay'];
+  const vectors = [[1,0,0],[0,2,1],[0,0,1],[1,0,0],[0,1,2],[0,2,2]];
+  function attentionRow(i, temp) {
+    const query = vectors[i], scale = Math.sqrt(query.length) * temp;
+    const logits = vectors.slice(0, i + 1).map(key =>
+      key.reduce((dot, x, k) => dot + x * query[k], 0) / scale);
+    const high = Math.max(...logits), e = logits.map(v => Math.exp(v - high));
+    const sum = e.reduce((a,b) => a + b);
+    return e.map(v => v / sum);
+  }
+
+  // One bounded FIFO. At each tick, release a batch first, then submit work.
+  function batchTrace(capacity) {
+    const queue = [], result = [];
+    let id = 0, shed = 0, sent = 0;
+    for (let tick = 0; tick < 19; tick++) {
+      const before = queue.slice(), serving = tick % 3 ? [] : queue.splice(0, 3);
+      const submitted = [], rejected = [];
+      sent += serving.length;
+      const count = [2,1,2,3,1,3,1,1,3,2,1,0,0,0,0,0,0,0,0][tick];
+      for (let i = 0; i < count; i++) {
+        const job = ++id;
+        submitted.push(job);
+        if (queue.length < capacity) queue.push(job);
+        else { rejected.push(job); shed++; }
+      }
+      result.push({before, serving, submitted, rejected, queue:queue.slice(), shed, sent, id});
+    }
+    return result;
+  }
+  const traffic = new Map([4,5,6,7,8].map(c => [c,batchTrace(c)]));
+  const answer = { 'sea/sky': [{ name:'fog', code:14 }, { name:'sun', code:32 }], 'air~temp':{ high:8, low:2 } };
+  const paths = ['/sea~1sky/0/name','/sea~1sky/1/code','/air~0temp/low'];
+  const escapeKey = key => key.replace(/~/g,'~0').replace(/\//g,'~1');
+  const tip = (ctx, a, b, t, color, opacity, size=3) => {
+    for (let j=3; j>=0; --j) {
+      const p = smooth(t - j*.055);
+      dot(ctx,a.x+(b.x-a.x)*p,a.y+(b.y-a.y)*p,color,opacity*(1-j*.23),size*(1-j*.18));
+    }
+  };
+  // Two lit faces, one shaded face. The column height encodes probability.
+  function column(ctx, x, y, w, h, c, a) {
+    const dx = w*.22, dy = dx*.7;
+    polygon(ctx,[{x,y:y-h},{x:x+w,y:y-h},{x:x+w+dx,y:y-h-dy},{x:x+dx,y:y-h-dy}],c,a);
+    polygon(ctx,[{x:x+w,y:y-h},{x:x+w+dx,y:y-h-dy},{x:x+w+dx,y:y-dy},{x:x+w,y}],c,a*.29);
+    fillBox(ctx,x,y-h,w,h,c,a*.63);
+  }
+  function projects(kind,args) {
+    const {amount, time = 0, ink, accent, muted, highlight} = args;
+    const box=layout(args,320),ctx=begin(args,box),a=geometry(amount),{w,h}=box;
+    const px=clamp(args.pointerX||0,-1,1),py=clamp(args.pointerY||0,-1,1);
+    const small=w<340, flat=h<215, size=small?9:10;
+    const print=(s,x,y,c=ink,alpha=1,fs=size)=>text(ctx,s,x,y,c,amount*alpha,fs);
+    const header=(title,caption)=>{
+      print(title,6,13,accent,1,small?11:12);
+      if(!flat)print(caption,6,34,muted,.96);
+    };
+    if(kind==='attention'){
+      const temp=2**(py*1.7), phase=cycle(time,6300)/900, active=Math.min(5,Math.floor(phase));
+
+      header('ellmiott / causal attention','softmax(QKᵀ / √3) · toy embeddings');
+      const col=(w-50)/7, base=h-(flat?32:55), span=Math.max(2,(base-(flat?35:72))/6);
+      for(let i=0;i<6;i++){
+        const row=attentionRow(i,temp), shift=(5-i)*col*(.13+.06*px);
+        const bottom=base-(5-i)*span;
+        if(span>=size || i===active) print(words[i],5,bottom-3,i===active?highlight:muted);
+        for(let k=0;k<6;k++){
+          const x=39+k*col+shift, cw=col*.68;
+          if(k>i){
+            fillBox(ctx,x,bottom-2,cw,2,muted,a*.14);
+            continue;
+          }
+          const height=(.04+row[k]*1.2)*span;
+          column(ctx,x,bottom,cw,height,i===active?highlight:accent,a*(i===active?1:.37+.4*row[k]));
+          if(!flat&&i===active&&cw>=19) print(Math.round(100*row[k])+'%',x+1,bottom-height-10,ink,1,8);
+        }
+      }
+      for(let k=0;k<6;k++)print(words[k],40+k*col,base+13,k<=active?ink:muted);
+      if(!flat)print('query  '+words[active]+'   /   T '+temp.toFixed(2),6,h-24,highlight);
+      print('move ↕ temperature · future masked',6,h-10,muted);
+    } else if(kind==='batch'){
+      const cap=6+Math.round(px*2), t=cycle(time,traffic.get(cap).length*420)/420;
+      const state=traffic.get(cap)[Math.floor(t)], move=smooth(t%1);
+      const {queue,before,submitted,serving,rejected,sent,shed}=state;
+      header('batchline / backpressure','FIFO · dispatch up to 3 every third tick');
+      const left=w*.21,right=w*.79,middle=h*.52,unit=(right-left)/cap;
+      const dy=Math.min(h*.19,52);
+      const slot=i=>right-unit*(i+.5);
+      for(let j=0;j<cap;j++){
+        const x=slot(j);
+        column(ctx,x-unit*.39,middle+9,unit*.72,6,muted,a*.36);
+        if(!flat)print(String(j+1),x-3,middle+22,muted,.75,9);
+      }
+      const source={x:w*.09,y:middle};
+      const out={x:w*.91,y:middle},overflow={x:w*.36,y:middle-dy};
+      for(const node of [source,out,overflow]) {
+        dot(ctx,node.x,node.y,accent,a*.12,11);
+        dot(ctx,node.x,node.y,accent,a,2);
+      }
+      segment(ctx,source.x,source.y,right,middle,muted,a*.4);
+      segment(ctx,source.x,source.y,overflow.x,overflow.y,muted,a*.45);
+      segment(ctx,right,middle,out.x,out.y,accent,a*.6);
+      if(!flat){
+        print('in',source.x-6,middle+23,ink);
+        print('run',out.x-8,middle+23,highlight);
+        print('full · '+shed,overflow.x+15,overflow.y,accent);
+      }
+      const job=(v,x,y,color)=>{
+        const r=Math.min(12,unit*.4);
+        dot(ctx,x,y,color,a*.24,r);dot(ctx,x,y,color,a*.24,r*.76);
+        if(unit>=24)print(String(v).padStart(2,'0'),x-5,y,ink,1,8);
+        else dot(ctx,x,y,color,a,3);
+      };
+      queue.forEach((id,j)=>{
+        const k=before.indexOf(id),x=k<0?source.x:slot(k);
+        job(id,x+(slot(j)-x)*move,middle-(k<0?dy*.38*Math.sin(Math.PI*move):0),k<0?highlight:ink);
+      });
+      rejected.forEach((id,j)=>tip(ctx,source,overflow,move-j*.1,accent,a,4));
+      serving.forEach((id,j)=>job(id,slot(j)+(out.x-slot(j))*move,middle+Math.sin(move*Math.PI)*(j-1)*dy*.5,highlight));
+      if(!flat){
+        const tick=Math.floor(t),bars=traffic.get(cap);
+        const lane=(w-20)/bars.length;
+        for(let k=0;k<=tick;k++){
+          const y=bars[k].queue.length/cap*23;
+          fillBox(ctx,9+k*lane,h-46-y,lane-3,1+y,bars[k].rejected.length?accent:highlight,a*(k===tick?1:.48));
+        }
+        print('move ↔ capacity',6,h-30,muted);
+      }
+      print('queue '+queue.length+'/'+cap+' · sent '+sent+' · full '+shed,6,h-11,ink);
+    } else {
+      const addr=paths[clamp(Math.round(px*1.45)+1,0,2)];
+      const keys=addr.slice(1).split('/').map(s=>s.replace(/~1/g,'/').replace(/~0/g,'~'));
+      let value=answer;
+      for(const k of keys)value=value[k];
+      header('evaldeck / JSON pointer',addr);
+      const timeStep=cycle(time,5700)/1200;
+      const gap=(w-70)/3,lo=flat?30:54,hi=h-(flat?22:52);
+      function branch(obj,x,y,min,max,depth,onPath){
+        if(!obj||typeof obj!=='object')return;
+        const pairs=Object.entries(obj),step=(max-min)/pairs.length;
+        for(let i=0;i<pairs.length;i++){
+          const [key,v]=pairs[i],childX=x+gap,cy=min+(i+.5)*step;
+          const match=onPath&&key===keys[depth],hot=match&&timeStep>=depth;
+          const edge=hot?highlight:muted;
+          const from={x:x+5,y},to={x:childX-6,y:cy};
+          ctx.beginPath();ctx.globalAlpha=a*(hot?.88:.40);ctx.strokeStyle=edge;ctx.lineWidth=hot?2:1;
+          ctx.moveTo(from.x,from.y);
+          const mid=x+gap/2;
+          ctx.bezierCurveTo(mid,y,mid,cy,to.x,cy);ctx.stroke();
+          if(hot&&timeStep-depth<=1){
+            const t=timeStep-depth,f=1-t;
+            dot(ctx,f*f*f*from.x+3*f*t*mid+t*t*t*to.x,y+(cy-y)*smooth(t),accent,a,4);
+          }
+          dot(ctx,childX,cy,edge,a*.23,7);
+          dot(ctx,childX,cy,edge,a,2.4);
+          const name=depth===2?key+' '+v:key;
+          print(name,childX-Math.min(19,gap*.3),cy-10,hot?ink:muted,hot?1:.82,small?8:10);
+          branch(v,childX,cy,min+i*step,min+(i+1)*step,depth+1,match);
+        }
+      }
+      const center=(lo+hi)/2;
+      dot(ctx,11,center,accent,a,5);
+      branch(answer,11,center,lo,hi,0,true);
+      if(!flat)print('move ↔ path   /   ~1 = /   ~0 = ~',6,h-29,muted);
+      print(timeStep>=keys.length?'result  →  '+value:'read  →  '+escapeKey(keys[Math.floor(timeStep)]),6,h-11,highlight);
+    }
+    ctx.restore();
+    return box;
+  }
+
   window.PortfolioEntranceEffects = Object.freeze({
     bounds(kind, args) {
-      if (!["history", "tokens", "sort", "automaton", "graph", "interference", "ecdsa", "fourier", "attractor", "phyllotaxis", "pathfinding", "quadtree", "convolution"].includes(kind) || !(args?.width > 0) || !(args.height > 0)) return null;
+      if (!["attention","batch","pointer","history", "tokens", "sort", "automaton", "graph", "interference", "ecdsa", "fourier", "attractor", "phyllotaxis", "pathfinding", "quadtree", "convolution"].includes(kind) || !(args?.width > 0) || !(args.height > 0)) return null;
       return layout(args, kind === "history" ? 206 : kind === "ecdsa" ? 300 : 320);
     },
     pick(kind, args, x, y) {
@@ -483,6 +706,7 @@
         if (kind === "ecdsa") return window.PortfolioECDSAEffect?.draw(args, { layout, begin, text, segment, dot, carry, clamp, smooth }) || null;
         if (["fourier", "attractor", "phyllotaxis"].includes(kind)) return window.PortfolioSignalEffects?.draw(kind, args, { layout, begin, text, segment, dot, carry, clamp, smooth }) || null;
         if (["pathfinding", "quadtree", "convolution"].includes(kind)) return window.PortfolioStructureEffects?.draw(kind, args, { layout, begin, text, segment, dot, carry, clamp, smooth }) || null;
+        if (["attention","batch","pointer"].includes(kind)) return projects(kind,args);
         if (kind === "interference") return interference(args);
         if (kind === "history") return history(args);
         if (kind === "tokens") return tokens(args);

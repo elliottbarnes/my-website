@@ -178,6 +178,100 @@
     context.lineTo(x, y + height - cut); context.lineTo(x, y + cut); context.closePath();
   }
 
+  // One printed skyline per active wave. Keep the sky stationary during play
+  // so the live ball and aim guide are the only fast, high-contrast objects.
+  let printWave, scenery;
+  function paintSky(g, wave, sky) {
+    const hue = sky[2], dark = "#0c1734";
+    const line = (color, x, y, w, h) => { g.fillStyle = color; g.fillRect(x, y, w, h); };
+    g.save();
+    const cx = [271, 160, 88][wave-1], cy = wave === 2 ? 290 : 238;
+    const glow = g.createRadialGradient(cx, cy, 8, cx, cy, 132);
+    glow.addColorStop(0, hue + "6b"); glow.addColorStop(1, hue + "00");
+    line(glow,0,100,360,300);
+    g.globalAlpha = .43;
+    for (let i=0; i<45; i++) {
+      const x = 16+(i*97+29*wave)%326, y = 160+(i*31)%162;
+      line(hue,x,y,1+i%2,1);
+      if (i%8 === 2) { line(hue,x-2,y,5,1); line(hue,x,y-2,1,5); }
+    }
+    if (wave === 1) {
+      // A banded midnight planet cut by two fine orbital tracks.
+      g.globalAlpha = .62;
+      g.fillStyle = "#112654"; g.beginPath(); g.arc(cx,cy,48,0,Math.PI*2); g.fill();
+      for (let y=-46; y<=44; y+=5) {
+        const half = Math.round(Math.sqrt(47**2-y*y));
+        line(hue, cx-half, cy+y, 2*half, y < -20 ? 4 : y < 12 ? 2 : 1);
+      }
+      g.strokeStyle = hue;
+      for (const r of [67,74]) {
+        g.beginPath(); g.ellipse(cx,cy,r,14,-.38,0,Math.PI*2); g.stroke();
+      }
+    } else if (wave === 2) {
+      // Eclipse, corona and three parallel atmospheric bands.
+      g.globalAlpha = .7;
+      g.strokeStyle = hue; g.lineWidth = 1.5;
+      for (let i=0; i<56; i++) {
+        const angle = i*Math.PI/28, x = Math.cos(angle), y = Math.sin(angle);
+        const r = 52+(i%4)*6;
+        g.beginPath(); g.moveTo(cx+47*x,cy+47*y); g.lineTo(cx+r*x,cy+r*y); g.stroke();
+      }
+      g.fillStyle = "#371b4b"; g.lineWidth = 4;
+      g.beginPath(); g.arc(cx,cy,43,0,Math.PI*2); g.fill(); g.stroke();
+      for (let i=0; i<3; i++) line(hue,89-i*5,cy+23+i*6,172,2);
+    } else {
+      // Aurora folded over the northern ridge.
+      for (let x=0; x<360; x+=4) {
+        const bottom = 241 + 47*Math.sin(x/70) - 15*Math.cos(x/31);
+        const height = 58+19*Math.sin(x/18);
+        const glow = g.createLinearGradient(0,bottom-height,0,bottom);
+        glow.addColorStop(0,"#2ffed700"); glow.addColorStop(1,x<142?hue:"#67edff");
+        line(glow,x,bottom-height,4,height);
+      }
+    }
+    g.globalAlpha = .6;
+    for (let row=0; row<2; row++) {
+      let edge = row ? 345 : 310;
+      for (let x=0; x<360; x+=6) {
+        const y = Math.round(edge+10*Math.sin(x/22+wave)+25*Math.sin(x/57+row)-Math.abs(x-180)/5);
+        line(row ? dark : "#293060",x,y,6,390-y);
+        if (!row) line(hue,x,y,6,1);
+      }
+    }
+    // Telescope station with stacked windows on the facing headland.
+    const bank = wave === 3 ? 242 : 42;
+    line(dark,bank-25,303,87,72);
+    line(dark,bank+20,282,35,28);
+    for (let i=0; i<7; i++) line(dark,bank+20+i*2,282-i*2,35-4*i,3);
+    line(dark,bank-2,242,3,64);
+    line(dark,bank-8,261,15,2);
+    line(hue,bank-2,239,3,3);
+    for (let i=0; i<9; i++) line(hue,bank-17+i*8,311,4,2);
+    line(dark,0,343,360,137);
+    g.globalAlpha = .35;
+    for (let i=-6; i<=6; i++) {
+      g.strokeStyle = hue; g.lineWidth = .8;
+      g.beginPath(); g.moveTo(180+i*11,343); g.lineTo(180+i*83,455); g.stroke();
+    }
+    for (const y of [343,347,355,369,391,422]) line(hue,0,y,360,1);
+    g.restore();
+  }
+
+  function skyline(sky) {
+    if (game.wave !== printWave) {
+      const sheet = canvas.ownerDocument?.createElement("canvas");
+      const painter = sheet?.getContext("2d");
+      if (!painter) return paintSky(context,game.wave,sky);
+      sheet.width = game.width; sheet.height = game.height;
+      paintSky(painter,game.wave,sky);
+      scenery = sheet; printWave = game.wave;
+    }
+    context.save();
+    context.imageSmoothingEnabled = false;
+    context.drawImage(scenery,0,0);
+    context.restore();
+  }
+
   function drawArena(width, height) {
     const sky = palette.skies[game.wave - 1];
     const backdrop = context.createLinearGradient(0, 0, 0, height);
@@ -190,20 +284,32 @@
       context.drawImage(arena, (width - imageWidth) / 2, (height - imageHeight) / 2, imageWidth, imageHeight);
       context.restore();
     }
-    // Static celestial scenery gives each arena a place without moving behind
-    // the ball. It remains quiet enough to see a five-pixel shot on a phone.
-    context.save(); context.globalAlpha = .25;
-    context.fillStyle = sky[2];
-    context.beginPath(); context.arc(278, 258, 42, 0, Math.PI * 2); context.fill();
-    context.strokeStyle = palette.white; context.lineWidth = 2;
-    context.beginPath(); context.ellipse(278, 258, 62, 13, -.32, 0, Math.PI * 2); context.stroke();
-    context.globalAlpha = .38; context.fillStyle = palette.white;
-    for (let index = 0; index < 14; index++) {
-      const x = 26 + index * 67 % 308, y = 210 + index * 43 % 160;
-      context.fillRect(x - 2, y, 5, 1); context.fillRect(x, y - 2, 1, 5);
+    skyline(sky);
+    const shade = context.createLinearGradient(0, 0, 0, 226);
+    shade.addColorStop(0, "#080e26ed");
+    shade.addColorStop(.68, "#09142eaa");
+    shade.addColorStop(1, "#09142e00");
+    context.fillStyle = shade; context.fillRect(0, 0, width, 226);
+    // An inset instrument rail leaves the entire launch and return lane clear.
+    context.save();
+    context.fillStyle = "#152d4b";
+    shieldPath(74,3,212,34,12); context.fill();
+    context.strokeStyle = "#477397"; context.lineWidth = 1; context.stroke();
+    for (const side of [-1,1]) {
+      const start = width/2 + side*113;
+      for (let i=0; i<3; i++) {
+        const filled = i < (side < 0 ? game.wave : game.lives);
+        context.fillStyle = filled ? side < 0 ? sky[2] : palette.orange : "#334467";
+        context.fillRect(start+side*16*i,17,side*12,9);
+        context.fillStyle = filled ? palette.ink : "#486182";
+        context.fillRect(start+side*16*i,17,side*12,2);
+      }
+      context.fillStyle = palette.muted;
+      context.textAlign = "center";
+      context.font = 'bold 9px "Plex Mono", monospace';
+      context.fillText(side < 0 ? "ZONE" : "LIVES",width/2+side*133,11);
     }
     context.restore();
-    context.fillStyle = "rgba(9, 20, 46, .7)"; context.fillRect(0, 0, width, 196);
     context.fillStyle = "rgba(9, 20, 46, .42)"; context.fillRect(0, 397, width, height - 397);
     context.save();
     context.strokeStyle = palette.blue; context.lineWidth = 2; context.globalAlpha = .5;
@@ -416,6 +522,34 @@
       context.fillStyle = game.feedback === "perfect" && game.time - game.feedbackAt < 1 ? "#152444" : palette.ink;
       context.font = 'bold 11px "Plex Mono", monospace';
       context.fillText(hint, width / 2, 375);
+      // The two side rails mark the real return window. Gold arrows indicate
+      // a usable pulse; a draining blue bar shows how long it stays armed.
+      const top = paddle.y - ball.radius - band;
+      const armed = game.pulseUntil > game.time;
+      const ready = game.time >= game.pulseReadyAt;
+      const cue = incoming && ready ? palette.orange : palette.blue;
+      context.fillStyle = cue;
+      context.globalAlpha = incoming || armed ? 1 : .45;
+      for (const side of [-1, 1]) {
+        const x = width / 2 + side * (width / 2 - 20);
+        context.fillRect(x,top,3,band);
+        context.fillRect(x,top,-13*side,2);
+        context.fillRect(x,top+band-2,-13*side,2);
+        if (incoming && ready) {
+          for (let i=0; i<3; i++) {
+            const y = top+band/2, tip = x-side*(7+i*4);
+            context.fillRect(tip,y-6+i*2,3,12-i*4);
+          }
+        }
+      }
+      context.globalAlpha = 1;
+      const charge = armed ? (game.pulseUntil-game.time)/.22
+        : 1-Math.min(1,(game.pulseReadyAt-game.time)/.7);
+      if (!ready) {
+        context.fillStyle = "#0a1535"; context.fillRect(74,381,212,3);
+        context.fillStyle = armed ? palette.blue : "#a89bd8";
+        context.fillRect(74,381,Math.min(1,charge)*212,3);
+      }
       // Countable charges make the perfect-return reward visible even without
       // particles, motion, or distinguishing the ball's colour.
       if (game.powerHits > 0) for (let charge = 0; charge < 3; charge++) {
@@ -437,8 +571,22 @@
     shieldPath(left, paddle.y, paddle.width, paddle.height, 4); context.fill(); context.stroke();
     context.fillStyle = game.pulseUntil > game.time ? palette.orange : palette.blue; context.fillRect(left + 5, paddle.y, paddle.width - 10, 2);
     context.fillStyle = palette.ink; context.fillRect(left + 11, paddle.y + 1, paddle.width - 22, 1);
-    context.globalAlpha = .6;
-    context.fillRect(left + 5, paddle.y + 5, 7, 1); context.fillRect(left + paddle.width - 12, paddle.y + 5, 7, 1);
+    // Split polished caps keep the exact collision edge legible. The centre
+    // notch and three small cuts on each wing give off-centre aiming marks.
+    context.fillStyle = "#244877";
+    context.fillRect(left+4,paddle.y+4,paddle.width-8,5);
+    const activePulse = game.pulseUntil > game.time;
+    context.fillStyle = activePulse ? palette.orange : palette.blue;
+    for (const side of [-1,1]) {
+      for (let i=0; i<3; i++) {
+        const x = paddle.x + (16+4*i)*side;
+        context.fillRect(x,paddle.y+5,2,2);
+      }
+    }
+    context.fillStyle = palette.white;
+    context.fillRect(paddle.x-3,paddle.y+4,6,2);
+    context.fillRect(paddle.x-1,paddle.y+6,2,2);
+
     if (decorative() && catchLight > 0) {
       const progress = 1 - catchLight / .3;
       const perfectCatch = game.feedback === "perfect" && game.time - game.feedbackAt < .3;
@@ -485,13 +633,25 @@
       const title = paused ? "time stands still" : game.phase === "clear" ? "arena cleared" : game.phase === "won" ? "wish granted" : game.phase === "lost" ? "another round?" : game.lives < 3 ? "ki scattered" : "master the return";
       const subtitle = paused ? "resume when you’re ready" : game.phase === "clear" ? `${engine.arenas[game.wave - 1]} mastered · next / +1 life` : game.phase === "won" ? `${game.perfects} perfect returns · ${game.score * 15} power` : game.phase === "lost" ? "even saiyans need practice" : game.lives < 3 ? `${game.lives} ${game.lives === 1 ? "life" : "lives"} left · tap / space to release` : "launch / pulse just before contact";
       context.save();
+      const mid = height * .49;
+      context.fillStyle = "#121334";
+      shieldPath(30,mid-34,width-60,80,12); context.fill();
       context.fillStyle = "#fff4d5"; context.strokeStyle = palette.orange; context.lineWidth = 3;
       shieldPath(34, height * .49 - 33, width - 68, 72, 9); context.fill(); context.stroke();
-      context.fillStyle = palette.orange; context.fillRect(width / 2 - 14, height * .49 - 20, 28, 2);
-      context.fillStyle = "#19294b"; context.font = 'bold 16px "Plex Mono", monospace';
-      context.fillText(title, width / 2, height * .49 + 1);
+      for (const side of [-1,1]) {
+        context.fillStyle = "#cb6650";
+        context.fillRect(width/2 + side*22, mid-23, 96*side, 1);
+        for (let i=0; i<3; i++) {
+          context.fillStyle = i < game.wave ? "#bd3e38" : "#e6a764";
+          context.fillRect(width/2+side*(3+6*i), mid-24, 4*side, 4);
+        }
+        context.fillStyle = "#783457";
+        for (let i=0; i<4; i++) context.fillRect(width/2+side*(124-i*2),mid-10+2*i,3,14-4*i);
+      }
+      context.fillStyle = "#19294b"; context.font = 'bold 18px "Plex Mono", monospace';
+      context.fillText(title, width / 2, height * .49 + 4, 211);
       context.fillStyle = "#355274"; context.font = '10px "Plex Mono", monospace';
-      context.fillText(subtitle, width / 2, height * .49 + 23);
+      context.fillText(subtitle, width / 2, height * .49 + 23, 266);
       context.restore();
     }
   }
