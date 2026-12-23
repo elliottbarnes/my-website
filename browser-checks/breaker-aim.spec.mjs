@@ -1,6 +1,6 @@
 import { openStudio } from './helpers/studio.mjs';
 import { test, expect } from '@playwright/test';
-import { runCallbacks } from './helpers/clock.mjs';
+import { controlledClock, runCallbacks } from './helpers/clock.mjs';
 
 test('Brick teaches an aimed safe catch before asking for a perfect return', async ({ page }) => {
   // Read-only observation chooses a normal pointer input; it never changes play.
@@ -19,7 +19,7 @@ test('Brick teaches an aimed safe catch before asking for a perfect return', asy
   const canvas = page.locator('#training-canvas'); await canvas.waitFor();
   await expect(page.locator('#training-action')).toHaveText('launch · space');
   await expect(page.locator('#training-status')).toContainText('Catch off-centre to aim');
-  await page.clock.install(); await page.clock.pauseAt(new Date());
+  await controlledClock(page);
   await canvas.focus(); await page.keyboard.press('Space');
   const snapshot = () => page.evaluate(() => {
     const g = window.__breakerAim;
