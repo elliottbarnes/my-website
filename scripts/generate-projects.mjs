@@ -1,9 +1,7 @@
 import { readFile, writeFile } from "node:fs/promises";
 import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { FEATURED_PROJECT_ID, PROJECTS, TOOLS } from "../data/projects.mjs";
-
-import { printFor } from "./tool-prints.mjs";
+import { FEATURED_PROJECT_ID, HOME_PROJECTS, PROJECTS } from "../data/projects.mjs";
 
 const projectRoot = fileURLToPath(new URL("../", import.meta.url));
 const escape = value => String(value).replace(/[&<>"']/g, character => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[character]);
@@ -44,27 +42,19 @@ export function renderProjects(html, projects = PROJECTS, featuredId = FEATURED_
   return replaceRegions(html, blocks);
 }
 
-export function renderIndex(html, projects = PROJECTS) {
-  const featured = projects.find(project => project.id === FEATURED_PROJECT_ID);
+export function renderIndex(html) {
+  const [lab, daymark, press] = HOME_PROJECTS;
+  const arrow = '<span aria-hidden="true">↗</span>';
+  const demo = (project, label, ariaLabel) =>
+    `<a class="play-lab" data-demo="${project.id}" href="${escape(project.demo.url)}" aria-label="${escape(ariaLabel)}">${escape(label)} ${arrow}</a>`;
+  const source = (project, className) =>
+    `<a class="${className}" data-source="${project.id}" href="${escape(project.source)}" aria-label="Source — ${escape(project.displayName)} on GitHub">Source ${arrow}</a>`;
   return replaceRegions(html, {
-    tools: TOOLS.map(tool => `<article class="tool" id="${escape(tool.id)}">
-            <a class="tool-demo" href="${escape(tool.demo.url)}">
-              ${printFor(tool.id)}
-              <span class="tool-kind">${escape(tool.label)}</span>
-              <h3>${escape(tool.displayName)} <span aria-hidden="true">↗</span></h3>
-            </a>
-            <p>${escape(tool.description)}</p>
-            <a class="source-link" href="${escape(tool.source)}" aria-label="${escape(tool.displayName)} source on GitHub">Source <span aria-hidden="true">↗</span></a>
-          </article>`).join("\n          "),
-    invitation: `<a class="play-lab" href="${escape(TOOLS[0].demo.url)}">Open camera lab <span aria-hidden="true">↗</span></a>`,
-    cover: `<a class="bench-link" href="${escape(featured.demo.url)}">Inside ${escape(featured.displayName)} <span aria-hidden="true">↗</span></a>`,
-    index: projects.map(project => `<li id="${project.id}" class="work-row">
-            <div class="work-title"><img class="eb-stamp" src="/assets/stamps/${escape(project.id)}.png" width="48" height="48" alt="">
-              <div><p class="work-kind">${escape(project.kind)}</p>
-                <h3><a data-demo="${project.id}" href="${escape(project.demo.url)}" aria-label="Open ${escape(project.displayName)}">${escape(project.displayName)} <span aria-hidden="true">↗</span></a></h3></div></div>
-            <p class="work-description">${escape(project.description)}</p>
-            <a class="source-link" data-source="${project.id}" href="${escape(project.source)}" aria-label="${escape(project.displayName)} source on GitHub">Source <span aria-hidden="true">↗</span></a>
-          </li>`).join("\n          "),
+    invitation: demo(lab, "Open camera lab", "Open camera lab — " + lab.displayName),
+    "lab-source": `<a class="lab-source" data-source="${lab.id}" href="${escape(lab.source)}" aria-label="CNN · 48 × 48 — ${escape(lab.displayName)} source on GitHub">CNN · 48 × 48</a>`,
+    "day-links": demo(daymark, "Open Daymark", "Open Daymark") + "\n" + source(daymark, "source-link"),
+    "press-title": `<a class="press-jump" data-demo="${press.id}" href="${escape(press.demo.url)}" aria-label="${escape(press.displayName)}">${escape(press.displayName)}</a>`,
+    cover: source(press, "bench-link"),
   });
 }
 
@@ -88,5 +78,5 @@ export async function generateProjects({ root = projectRoot } = {}) {
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   await generateProjects();
-  console.log(`Generated ${PROJECTS.length} projects in the portfolio and studio.`);
+  console.log(`Generated ${HOME_PROJECTS.length} homepage projects and ${PROJECTS.length} Studio projects.`);
 }

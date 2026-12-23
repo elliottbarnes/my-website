@@ -214,7 +214,7 @@ export const PROJECTS = Object.freeze([
   }
 ].map(project => Object.freeze(project)));
 
-// Standalone utilities sit above the seven exhibits on the Studio radar.
+// All three standalone releases are published, including the Studio utility.
 export const TOOLS = Object.freeze([
   {
     id: "emotion-detection-cnn", displayName: "Expression Lab", label: "Featured · Computer vision",
@@ -233,3 +233,15 @@ export const TOOLS = Object.freeze([
   demo: { url: `https://elliottbarnes.ca/${tool.id}/` },
   source: `https://github.com/elliottbarnes/${tool.id}`,
 })));
+
+// Home has two standalone tools and one in-page instrument. The seven
+// terminal projects stay in PROJECTS for Studio navigation and its radar.
+export const HOME_PROJECTS = Object.freeze([
+  TOOLS.find(tool => tool.id === "emotion-detection-cnn"),
+  TOOLS.find(tool => tool.id === "daymark"),
+  Object.freeze({
+    id: "pixel-press", displayName: "Pixel Press",
+    demo: { url: "#pixel-press" },
+    source: "https://github.com/elliottbarnes/my-website/blob/main/assets/pixel-press.js",
+  }),
+]);

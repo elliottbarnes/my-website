@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import test from "node:test";
-import { PROJECTS, FEATURED_PROJECT_ID } from "../data/projects.mjs";
+import { HOME_PROJECTS, PROJECTS, FEATURED_PROJECT_ID, TOOLS } from "../data/projects.mjs";
 import { renderIndex, renderProjects } from "../scripts/generate-projects.mjs";
 
 const html = await readFile(new URL("../studio.html", import.meta.url), "utf8");
@@ -12,8 +12,9 @@ test("checked-in project HTML matches the manifest and generation is idempotent"
   assert.equal(renderProjects(generated), generated);
   assert.ok(generated.includes(`data-enter href="#${FEATURED_PROJECT_ID}"`));
   assert.doesNotMatch(generated, /github-stat|Public GitHub snapshot/);
-  assert.match(generated, /ai wizard/);
-  assert.match(generated, /a computer can be a bicycle for the mind/);
+  const title = generated.match(/<h1 id="entrance-title">(.+?)<\/h1>/)?.[1];
+  assert.equal(title?.replace(/<[^>]+>/g, ""), "Interactive Studio");
+  assert.match(generated, /Type a little code\. Follow a signal\. See what happens inside\./);
 });
 
 test("each static project has one panel, selector, radar signal, command and valid outbound actions", () => {
@@ -53,24 +54,34 @@ test("generation refuses ambiguous IDs or missing regions instead of silently dr
   assert.throws(() => renderProjects(html.replace("<!-- projects:panels -->", "")), /projects:panels region/);
 });
 
-test("the static portfolio uses current project copy and destinations", async () => {
+test("the homepage offers exactly three demos and their sources without JavaScript", async () => {
   const index = await readFile(new URL("../index.html", import.meta.url), "utf8");
   assert.equal(renderIndex(index), index, "refresh both documents after editing the catalog");
-  for (const project of PROJECTS) {
+  assert.deepEqual(HOME_PROJECTS.map(p => p.id), ["emotion-detection-cnn", "daymark", "pixel-press"]);
+  assert.equal(index.match(/ data-demo=/g)?.length, 3);
+  assert.equal(index.match(/ data-source=/g)?.length, 3);
+  for (const project of HOME_PROJECTS) {
+    assert.ok(index.includes('id="' + project.id + '"'));
     assert.ok(index.includes(`data-demo="${project.id}" href="${project.demo.url}"`));
     assert.ok(index.includes(`data-source="${project.id}" href="${project.source}"`));
   }
 });
 
 test("each featured tool has a canonical HTTPS address, an explicit build and a way back", async () => {
-  const { TOOLS } = await import("../data/projects.mjs");
   const { TOOL_FILES } = await import("../scripts/tool-files.mjs");
   const index = await readFile(new URL("../index.html", import.meta.url), "utf8");
   assert.equal(new Set(TOOL_FILES).size, TOOL_FILES.length);
   for (const {id, demo, source} of TOOLS) {
     assert.equal(demo.url, "https://elliottbarnes.ca/" + id + "/");
     assert.ok(index.includes('id="' + id + '"'));
-    assert.ok(index.includes('href="' + demo.url + '"'));
+    const destination = 'href="' + demo.url + '"';
+    if (id === "context-press") {
+      assert.equal(index.includes(destination), false);
+      assert.ok(html.includes('class="context-link" ' + destination));
+      assert.equal(html.split(destination).length - 1, 1);
+    } else {
+      assert.ok(index.includes(destination));
+    }
     assert.ok(TOOL_FILES.includes(id + "/index.html"));
     const page = await readFile(new URL("../" + id + "/index.html", import.meta.url), "utf8");
     for (const href of [demo.url, source, "https://elliottbarnes.ca/#" + id]) {

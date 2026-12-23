@@ -5,12 +5,12 @@
 @media (scripting:enabled){html:not([data-view]) .workspace img[loading=lazy]{display:none}}
 :root{--ui-accent:var(--accent);--ui-muted:var(--muted);--ui-faint:var(--muted);--ui-highlight:var(--highlight);--ui-chrome:var(--ink);--ui-border:var(--muted);--ui-syntax-function:var(--accent);--ui-selection-ink:var(--ink)}
 @font-face{font-family:"Plex Mono";src:url("/assets/fonts/IBMPlexMono-Regular.woff2") format("woff2");font-style:normal;font-weight:400;font-display:swap}
-:root{color-scheme:dark;--paper:#090e18;--ink:#e9eff4;--muted:#a1abba;--faint:#586273;--line:#303c4d;--accent:#ffab48;--panel:#101d2d;--highlight:#70dfac;--mono:"Plex Mono",ui-monospace,SFMono-Regular,Consolas,monospace}
+:root{color-scheme:dark;--paper:#251539;--ink:#fff3cf;--muted:#d6c5df;--faint:#927da1;--line:#634e70;--accent:#ffad75;--panel:#321e45;--highlight:#b2ffac;--mono:"Plex Mono",ui-monospace,SFMono-Regular,Consolas,monospace}
 :root[data-theme=parchment]{color-scheme:light;--paper:#eeece2;--ink:#30352e;--muted:#62695d;--faint:#858878;--line:#b9bdab;--accent:#3b5543;--panel:#e5e4d8;--highlight:#567155}
 :root[data-theme=phosphor]{color-scheme:dark;--paper:#0b110f;--ink:#bdd4bb;--muted:#819d87;--faint:#466452;--line:#2c4234;--accent:#a2c596;--panel:#101b14;--highlight:#bee4a7}
 *{box-sizing:border-box}html{background:var(--paper);color:var(--ink);font-family:var(--mono);font-size:12px;-webkit-text-size-adjust:100%;text-size-adjust:100%}body{margin:0}p,h1,h2,h3{margin:0}button,input{font:inherit}button,a,input{-webkit-tap-highlight-color:transparent}button{color:inherit;border:0;background:none;cursor:pointer}a{color:inherit;text-decoration:none;text-underline-offset:4px}a:hover{text-decoration:underline;color:var(--ui-accent)}button:hover{color:var(--ui-accent)}a:focus-visible,button:focus-visible,input:focus-visible{outline:1px solid var(--ui-accent);outline-offset:5px}button:disabled{cursor:default}button{min-height:40px}button:focus:not(:focus-visible){outline:none}[hidden]{display:none!important}.visually-hidden{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 .page{width:min(1008px,calc(100% - 80px));margin:0 auto;min-height:100svh;padding:24px 0 16px}.masthead{width:min(736px,100%);margin:0 auto;display:flex;align-items:center;gap:24px;height:42px}.wordmark{display:flex;gap:9px;align-items:center}.wordmark:hover{text-decoration:none}.brand{font-size:24px;font-weight:400;letter-spacing:-4px;line-height:1;margin-right:3px}.byline{color:var(--ui-faint);font-size:10px}.github-link{margin-left:auto;display:flex;align-items:center;min-height:44px;color:var(--ui-muted)}
-.entrance{position:relative;min-height:calc(100svh - 86px);display:flex;flex-direction:column}.scene{position:relative;width:min(800px,100%);margin:24px auto 0;isolation:isolate}.scene-heading{font-size:11px;color:var(--ui-faint);display:flex;gap:8px;padding:0 34px;height:28px}.scene-body{position:relative;height:318px;overflow:hidden}.code-wall{font:12px/1.45 var(--mono);position:absolute;inset:0;margin:0;color:var(--ui-faint);white-space:pre;opacity:.46;user-select:none;overflow:hidden;pointer-events:none}.code-wall code{font:inherit}#code-field{position:absolute;inset:0;width:100%;height:100%;touch-action:pan-y;opacity:0;transition:opacity .15s}.has-canvas #code-field{opacity:1}.monogram-fallback{position:absolute;inset:0;display:grid;place-items:center;font-size:180px;letter-spacing:-20px;color:var(--ink);pointer-events:none}.has-canvas .monogram-fallback{display:none}.scene-annotation{position:absolute;left:calc(50% + 117px);top:65%;display:flex;flex-direction:column;gap:4px;color:var(--ui-muted);font-size:8px;line-height:1.5;pointer-events:none}.scene-annotation span:last-child{color:var(--ui-faint)}.editor-status{display:flex;align-items:center;gap:8px;background:var(--panel);font-size:10px;line-height:15px;color:var(--ui-muted)}.mode{display:inline-block;color:var(--paper);background:var(--ui-accent);font-size:10px;line-height:15px;padding:0 5px}.file-path{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.status-position{margin-left:auto;white-space:nowrap;padding-right:4px}.editor-command{height:28px;font-size:12px;line-height:1.6;color:var(--ink)}.cursor{animation:blink 1.15s steps(1) infinite;font-size:12px;display:inline-block;color:var(--ui-accent)}.entrance-hint{text-align:center;font-size:9px;color:var(--ui-faint);margin-top:24px}.entrance-hint span{margin:0 7px}.entrance-footer{display:flex;align-items:center;justify-content:space-between;gap:20px;margin:auto auto 0;width:min(736px,100%);padding:40px 0 0;min-height:88px}.entrance-footer>p{font-size:12px;line-height:1.8}.entrance-controls{display:flex;align-items:center;gap:14px}.entrance-controls button{color:var(--ui-muted);padding:0;font-size:11px}.enter-link{background:var(--ui-accent);color:var(--paper);padding:3px 9px;line-height:1.1;white-space:nowrap}.enter-link:hover{color:var(--paper);text-decoration:none;opacity:.85}.colophon{font-size:8px;color:var(--ui-faint);display:flex;justify-content:space-between;gap:18px;padding-top:20px}html:is([data-view=entrance],:root:where(:not([data-view]))) .colophon{display:none}
+.entrance{position:relative;min-height:calc(100svh - 86px);display:flex;flex-direction:column}.scene{position:relative;width:min(800px,100%);margin:24px auto 0;isolation:isolate}.scene-heading{font-size:11px;color:var(--ui-faint);display:flex;gap:8px;padding:0 34px;height:28px}.scene-body{position:relative;height:318px;overflow:hidden}.code-wall{font:12px/1.45 var(--mono);position:absolute;inset:0;margin:0;color:var(--ui-faint);white-space:pre;opacity:.46;user-select:none;overflow:hidden;pointer-events:none}.code-wall code{font:inherit}#code-field{position:absolute;inset:0;width:100%;height:100%;touch-action:pan-y;opacity:0;transition:opacity .15s}.has-canvas #code-field{opacity:1}.monogram-fallback{position:absolute;inset:0;display:grid;place-items:center;font-size:180px;letter-spacing:-20px;color:var(--ink);pointer-events:none}.has-canvas .monogram-fallback{display:none}.scene-annotation{position:absolute;left:calc(50% + 117px);top:65%;display:flex;flex-direction:column;gap:4px;color:var(--ui-muted);font-size:8px;line-height:1.5;pointer-events:none}.scene-annotation span:last-child{color:var(--ui-faint)}.editor-status{display:flex;align-items:center;gap:8px;background:var(--panel);font-size:10px;line-height:15px;color:var(--ui-muted)}.mode{display:inline-block;color:var(--paper);background:var(--ui-accent);font-size:10px;line-height:15px;padding:0 5px}.file-path{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.status-position{margin-left:auto;white-space:nowrap;padding-right:4px}.editor-command{height:28px;font-size:12px;line-height:1.6;color:var(--ink)}.cursor{animation:blink 1.15s steps(1) infinite;font-size:12px;display:inline-block;color:var(--ui-accent)}.entrance-hint{text-align:center;font-size:9px;color:var(--ui-faint);margin-top:24px}.entrance-hint span{margin:0 7px}.entrance-footer{display:flex;align-items:center;justify-content:space-between;gap:20px;margin:auto auto 0;width:min(736px,100%);padding:40px 0 0;min-height:88px}.entrance-footer>p{font-size:12px;line-height:1.8}.entrance-controls{display:flex;align-items:center;gap:14px}.entrance-controls button{color:var(--ui-muted);padding:0;font-size:11px}.enter-link{background:var(--ui-accent);color:var(--paper);padding:3px 9px;line-height:1.1;white-space:nowrap}.enter-link:hover{color:var(--paper);text-decoration:none;opacity:.85}.colophon{font-size:8px;color:var(--ui-faint);display:flex;justify-content:space-between;gap:18px;padding-top:20px}htmlhtml:not([data-view=workspace]) .colophon{display:none}
 .workspace{display:grid;grid-template-columns:228px minmax(0,1fr);margin-top:35px;min-height:520px}.project-tree{border-right:1px solid var(--line);padding:20px 24px 22px 0;min-width:0}.project-tree h2{font-size:11px;font-weight:400;color:var(--ui-muted);margin-bottom:28px}.file-list{display:flex;flex-direction:column;gap:6px}.file-list button{display:flex;align-items:center;text-align:left;gap:9px;padding:12px 9px;font-size:11px;border:1px solid transparent;transition:transform .25s,border-color .25s,background-color .25s;min-height:48px}.file-index{color:var(--ui-faint);font-size:9px}.file-extension{color:var(--ui-faint);margin-left:auto}.file-list button[aria-pressed=true]{border-color:var(--ui-muted);background:var(--panel);color:var(--ui-accent);transform:translateX(6px)}.file-list button:hover{background:var(--panel)}.tree-note{font-size:10px;color:var(--ui-faint);line-height:1.8;margin:28px 0}.command-trigger{display:flex;align-items:center;gap:24px;color:var(--ui-muted);font-size:10px;padding:0}kbd{font:inherit;border:1px solid var(--line);padding:1px 5px}.terminal{padding-left:32px;min-width:0}.terminal-title{display:flex;gap:12px;font-size:10px;color:var(--ui-muted);border-bottom:1px solid var(--line);padding:14px 0}.terminal-title-end{margin-left:auto;color:var(--ui-faint)}.terminal-panel{padding:24px 0 30px;min-width:0;scroll-margin-top:20px}.terminal-panel:focus{outline:none}.prompt{color:var(--ui-muted);font-size:11px;line-height:1.8;overflow-wrap:anywhere}.prompt>span:first-child{color:var(--ui-highlight)}.prompt-command{color:var(--ink)}.terminal-panel h2{font-size:34px;font-weight:400;letter-spacing:-1.4px;line-height:1.3;margin:25px 0 18px}.about-panel h2{font-size:62px;letter-spacing:-5px;line-height:1.1;margin:24px 0 14px}.text-cursor{color:var(--ui-faint);font-weight:400;animation:blink 1.4s steps(1) infinite}.about-tagline{line-height:1.9;font-size:12px}.about-tagline span{color:var(--ui-muted)}.about-role{font-size:12px;line-height:1.8;margin:28px 0 18px}.about-role span{color:var(--ui-muted)}.about-text{font-size:12px;line-height:1.9;color:var(--ui-muted);max-width:450px;margin-bottom:22px}.about-panel .prompt~.about-text{margin-top:9px;margin-bottom:13px}.about-projects{display:flex;flex-wrap:wrap;gap:10px 20px;line-height:1.8;font-size:11px}.about-projects a{color:var(--ui-highlight)}.idle-prompt{margin-top:26px}.project-kind{font-size:10px;color:var(--ui-muted);margin-top:30px}.project-kind+h2{margin-top:12px}.project-description{font-size:13px;line-height:1.9;max-width:560px;color:var(--ui-muted)}.code-preview{margin:28px 0 25px;border:1px solid var(--line);font-size:11px}.code-preview>div{padding:10px 14px;border-bottom:1px solid var(--line);color:var(--ui-muted);font-size:10px;line-height:1.8}.code-preview pre{font:12px/1.9 var(--mono);margin:0;padding:20px;white-space:pre-wrap;overflow-wrap:anywhere}.code-preview code{font:inherit}.syntax-keyword{color:var(--ui-highlight)}.syntax-value{color:var(--ui-accent)}.syntax-comment{color:var(--ui-muted)}.project-actions{display:flex;gap:28px;flex-wrap:wrap;font-size:12px}.project-actions a{min-height:44px;display:inline-flex;align-items:center}.project-actions a:first-child{text-decoration:underline}.workspace-status{grid-column:1/-1;border-top:1px solid var(--line);display:flex;align-items:center;gap:16px;color:var(--ui-muted);font-size:9px;min-height:54px}.workspace-status>div{margin-left:auto;display:flex;align-items:center;gap:15px}.workspace-status button{font-size:10px;padding:0}.connect-links{margin-top:30px;max-width:520px}.connect-links a{display:flex;justify-content:space-between;gap:20px;border-top:1px solid var(--line);padding:23px 0;line-height:1.8}.connect-links a span:last-child{color:var(--ui-muted)}
 dialog{width:min(540px,calc(100% - 32px));max-height:calc(100svh - 40px);background:var(--paper);border:1px solid var(--ui-muted);color:var(--ink);padding:24px;box-shadow:0 18px 80px #0008}dialog::backdrop{background:#0009;backdrop-filter:blur(5px)}.dialog-heading{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px}.dialog-heading h2{font-size:16px;font-weight:400}.dialog-heading button{color:var(--ui-muted);font-size:10px}#command-form label{display:block;font-size:11px;color:var(--ui-muted);margin-bottom:12px}.command-input-row{display:flex;align-items:center;gap:9px;border:1px solid var(--line);padding:0 12px}.command-input-row input{min-width:0;width:100%;background:none;color:inherit;border:0;padding:15px 0}.command-input-row input:focus{outline:none}.command-input-row:focus-within{outline:1px solid var(--ui-accent)}.command-input-row button{white-space:nowrap;font-size:10px}.command-options{display:flex;flex-wrap:wrap;gap:4px 16px;margin-top:14px}.command-options button{color:var(--ui-highlight);padding:0;font-size:11px}#command-feedback{min-height:44px;font-size:10px;line-height:1.8;color:var(--ui-muted);margin-top:15px}.skip-link{position:fixed;top:8px;left:8px;padding:12px;background:var(--ink);color:var(--paper);z-index:10;transform:translateY(-160%)}.skip-link:focus{transform:translateY(0)}
 @keyframes blink{50%{opacity:0}}[data-motion=paused] *,[data-motion=paused] *::before,[data-motion=paused] *::after{animation:none!important;transition:none!important}@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}@media(min-width:1400px){.scene{margin-top:52px}.scene-body{height:370px}}@media(max-width:760px){.page{width:calc(100% - 40px);padding:17px 0 14px}.masthead{gap:14px}.byline{font-size:9px}.brand{font-size:23px}.domain{display:none}.entrance{min-height:calc(100svh - 76px)}.scene{margin-top:50px}.scene-heading{padding:0;font-size:9px;gap:5px;overflow:hidden;white-space:nowrap}.scene-body{height:330px}.code-wall{font-size:10px;line-height:1.6;opacity:.34}.scene-annotation{left:auto;right:3px;top:76%;font-size:7px}.editor-status{font-size:8px}.mode{font-size:9px}.status-position{display:none}.editor-command{font-size:10px;padding-top:4px}.entrance-hint{font-size:8px;margin-top:16px}.entrance-footer{align-items:flex-start;gap:16px;flex-direction:column;padding-top:38px;padding-bottom:4px;min-height:110px}.entrance-footer>p{font-size:11px}.entrance-controls{width:100%;gap:22px}.enter-link{margin-left:auto;padding:7px 12px}.entrance-controls button{font-size:11px}.workspace{grid-template-columns:1fr;margin-top:24px;min-height:0}.project-tree{border-right:0;padding:0;border-bottom:1px solid var(--line)}.project-tree h2{display:none}.file-list{flex-direction:row;gap:2px;overflow-x:auto;padding:4px 3px 12px;scrollbar-width:thin;scrollbar-color:var(--line) transparent}.file-list button{padding:8px 10px;white-space:nowrap;min-height:42px;font-size:10px}.file-index,.file-extension{display:none}.file-list button[aria-pressed=true]{transform:none}.tree-note,.command-trigger{display:none}.terminal{padding-left:0}.terminal-title{font-size:9px;padding:16px 0}.terminal-panel{padding-top:20px;min-height:390px}.about-panel h2{font-size:53px}.about-role{margin-top:24px}.terminal-panel h2{font-size:29px}.about-panel h2{font-size:53px}.project-description{font-size:12px}.code-preview{margin:23px 0 14px}.code-preview pre{padding:15px;font-size:11px}.project-actions{gap:23px;font-size:11px}.workspace-status{flex-wrap:wrap;gap:4px 12px;padding:10px 0}.workspace-status>div{margin-left:auto}.workspace-status #keyboard-help{display:none}.colophon{font-size:7px;line-height:1.8;flex-wrap:wrap;padding-top:16px}.connect-links a{font-size:11px}.prompt{font-size:10px}.terminal-title-end{display:none}}
@@ -23,24 +23,24 @@ html:not([data-enhanced]) .file-list,html:not([data-enhanced]) .command-trigger,
 .byline,.entrance-hint,.tree-note,.colophon{color:var(--ui-muted)}
 
 /* Sparse entrance chrome leaves the source animation open on the page. */
-:is([data-view=entrance],:root:where(:not([data-view]))) .page{width:100%;padding:0}
-:is([data-view=entrance],:root:where(:not([data-view]))) .masthead{position:absolute;top:34px;left:50%;transform:translateX(-50%);height:24px;z-index:5;width:min(734px,calc(100% - 72px))}
-:is([data-view=entrance],:root:where(:not([data-view]))) .entrance{height:100svh;min-height:560px}
-:is([data-view=entrance],:root:where(:not([data-view]))) .brand{font-size:17px;letter-spacing:-2px}
-:is([data-view=entrance],:root:where(:not([data-view]))) .scene{width:min(806px,calc(100% - 24px));margin:12svh auto 0}
-:is([data-view=entrance],:root:where(:not([data-view]))) .scene-heading{height:26px;font-size:12px;padding-left:36px}
-:is([data-view=entrance],:root:where(:not([data-view]))) .scene-body{height:304px}
-:is([data-view=entrance],:root:where(:not([data-view]))) .editor-status,:is([data-view=entrance],:root:where(:not([data-view]))) .mode{font-size:12px;line-height:13px}
-:is([data-view=entrance],:root:where(:not([data-view]))) .scene-annotation{display:none}
-:is([data-view=entrance],:root:where(:not([data-view]))) .editor-command{font-size:12px;line-height:13px;height:13px}
-:is([data-view=entrance],:root:where(:not([data-view]))) .entrance-footer{position:absolute;bottom:26px;left:50%;transform:translateX(-50%);padding:0;min-height:0;width:min(734px,calc(100% - 72px));align-items:center;flex-direction:row}
-:is([data-view=entrance],:root:where(:not([data-view]))) .entrance-footer>p{font-size:12px;white-space:nowrap;line-height:13px}
-:is([data-view=entrance],:root:where(:not([data-view]))) .entrance-controls{gap:15px;width:auto}
-:is([data-view=entrance],:root:where(:not([data-view]))) .enter-link{font-size:12px;line-height:13px;padding:0 7px}
-:is([data-view=entrance],:root:where(:not([data-view]))) [data-motion-toggle]{position:absolute;right:0;bottom:22px;font-size:9px;opacity:0;transition:opacity .2s}
-:is([data-view=entrance],:root:where(:not([data-view]))) .entrance-controls:hover [data-motion-toggle],:is([data-view=entrance],:root:where(:not([data-view]))) [data-motion-toggle]:focus-visible{opacity:1}
-:is([data-view=entrance],:root:where(:not([data-view]))) [data-theme-toggle]{font-size:12px;min-height:20px}
-:is([data-view=entrance],:root:where(:not([data-view]))) .is-leaving .masthead{opacity:0}
+html:not([data-view=workspace]) .page{width:100%;padding:0}
+html:not([data-view=workspace]) .masthead{position:absolute;top:34px;left:50%;transform:translateX(-50%);height:24px;z-index:5;width:min(734px,calc(100% - 72px))}
+html:not([data-view=workspace]) .entrance{height:100svh;min-height:560px}
+html:not([data-view=workspace]) .brand{font-size:17px;letter-spacing:-2px}
+html:not([data-view=workspace]) .scene{width:min(806px,calc(100% - 24px));margin:12svh auto 0}
+html:not([data-view=workspace]) .scene-heading{height:26px;font-size:12px;padding-left:36px}
+html:not([data-view=workspace]) .scene-body{height:304px}
+html:not([data-view=workspace]) .editor-status,html:not([data-view=workspace]) .mode{font-size:12px;line-height:13px}
+html:not([data-view=workspace]) .scene-annotation{display:none}
+html:not([data-view=workspace]) .editor-command{font-size:12px;line-height:13px;height:13px}
+html:not([data-view=workspace]) .entrance-footer{position:absolute;bottom:26px;left:50%;transform:translateX(-50%);padding:0;min-height:0;width:min(734px,calc(100% - 72px));align-items:center;flex-direction:row}
+html:not([data-view=workspace]) .entrance-footer>p{font-size:12px;white-space:nowrap;line-height:13px}
+html:not([data-view=workspace]) .entrance-controls{gap:15px;width:auto}
+html:not([data-view=workspace]) .enter-link{font-size:12px;line-height:13px;padding:0 7px}
+html:not([data-view=workspace]) [data-motion-toggle]{position:absolute;right:0;bottom:22px;font-size:9px;opacity:0;transition:opacity .2s}
+html:not([data-view=workspace]) .entrance-controls:hover [data-motion-toggle],html:not([data-view=workspace]) [data-motion-toggle]:focus-visible{opacity:1}
+html:not([data-view=workspace]) [data-theme-toggle]{font-size:12px;min-height:20px}
+html:not([data-view=workspace]) .is-leaving .masthead{opacity:0}
 html.is-leaving .masthead,html.is-leaving .entrance-footer,html.is-leaving .scene-heading,html.is-leaving .editor-status,html.is-leaving .editor-command{opacity:0;transition:opacity .25s}
 [data-view=workspace] .masthead{width:100%;height:30px}
 .workspace{position:relative;grid-template-columns:230px minmax(0,1fr);margin-top:24px;min-height:0}
@@ -81,11 +81,11 @@ html.is-leaving .masthead,html.is-leaving .entrance-footer,html.is-leaving .scen
 .workspace-status>div{align-self:center}.colophon{margin-top:90px;opacity:1}
 @media(max-width:1000px){.terminal{padding-right:170px}.workspace-avatar{width:150px}.workspace-avatar img{width:140px;height:140px}.workspace-status{gap:15px}}
 @media(max-width:760px){
- :is([data-view=entrance],:root:where(:not([data-view]))) .masthead{top:32px;width:calc(100% - 42px)}:is([data-view=entrance],:root:where(:not([data-view]))) .wordmark{font-size:11px}
- :is([data-view=entrance],:root:where(:not([data-view]))) .scene{margin-top:13svh}.scene-heading{overflow:hidden}
- :is([data-view=entrance],:root:where(:not([data-view]))) .scene-heading{font-size:9px;padding-left:18px;height:24px}:is([data-view=entrance],:root:where(:not([data-view]))) .scene-body{height:310px}
- :is([data-view=entrance],:root:where(:not([data-view]))) .editor-status,:is([data-view=entrance],:root:where(:not([data-view]))) .mode{font-size:9px}:is([data-view=entrance],:root:where(:not([data-view]))) .editor-command{font-size:10px}
- :is([data-view=entrance],:root:where(:not([data-view]))) .entrance-footer{bottom:30px;width:calc(100% - 42px);gap:8px;flex-wrap:wrap}:is([data-view=entrance],:root:where(:not([data-view]))) .entrance-footer>p{font-size:9px}:is([data-view=entrance],:root:where(:not([data-view]))) .entrance-controls{margin-left:auto;gap:12px}:is([data-view=entrance],:root:where(:not([data-view]))) [data-theme-toggle]{font-size:10px}:is([data-view=entrance],:root:where(:not([data-view]))) .enter-link{font-size:10px;padding:3px 7px}:is([data-view=entrance],:root:where(:not([data-view]))) [data-motion-toggle]{opacity:.7;bottom:28px}
+ html:not([data-view=workspace]) .masthead{top:32px;width:calc(100% - 42px)}html:not([data-view=workspace]) .wordmark{font-size:11px}
+ html:not([data-view=workspace]) .scene{margin-top:13svh}.scene-heading{overflow:hidden}
+ html:not([data-view=workspace]) .scene-heading{font-size:9px;padding-left:18px;height:24px}html:not([data-view=workspace]) .scene-body{height:310px}
+ html:not([data-view=workspace]) .editor-status,html:not([data-view=workspace]) .mode{font-size:9px}html:not([data-view=workspace]) .editor-command{font-size:10px}
+ html:not([data-view=workspace]) .entrance-footer{bottom:30px;width:calc(100% - 42px);gap:8px;flex-wrap:wrap}html:not([data-view=workspace]) .entrance-footer>p{font-size:9px}html:not([data-view=workspace]) .entrance-controls{margin-left:auto;gap:12px}html:not([data-view=workspace]) [data-theme-toggle]{font-size:10px}html:not([data-view=workspace]) .enter-link{font-size:10px;padding:3px 7px}html:not([data-view=workspace]) [data-motion-toggle]{opacity:.7;bottom:28px}
  .workspace{grid-template-columns:100px minmax(0,1fr);margin-top:25px}.project-tree{height:450px;border-right:1px solid var(--line);border-bottom:0}
  .file-list{height:418px;overflow:visible;padding:0}.file-list button{width:82px;height:69px;top:176px;left:1px;font-size:8px;transform:translateY(calc(var(--offset,0) * 76px)) rotate(calc(var(--offset,0) * -6deg)) scale(.82);white-space:normal;padding:4px}.file-list button img{height:48px}.file-list button[aria-pressed=true]{transform:none}.tree-note{display:block;font-size:7px;left:1px;bottom:8px}.links-preview{top:12px;left:10px;font-size:9px}
  .terminal{height:450px;padding:0 0 0 12px;overflow:auto}.terminal-title{padding:5px 0 12px;font-size:9px}.terminal-panel{padding:0 0 20px}.profile-plot{height:180px}.plot-caption{font-size:8px;padding-inline:7px}.plot-caption span{display:none}
@@ -100,16 +100,16 @@ html:not([data-enhanced]) .project-tree,html:not([data-enhanced]) .workspace-ava
 html:not([data-enhanced]) .terminal-title{position:static}
 /* The reference keeps the editor and input visualization on tall phones. */
 @media(max-width:600px){
- :is([data-view=entrance],:root:where(:not([data-view]))) .masthead{width:calc(100% - 112px);top:34px;min-width:230px}
- :is([data-view=entrance],:root:where(:not([data-view]))) .scene{width:calc(100% - 42px);margin-top:12svh}
- :is([data-view=entrance],:root:where(:not([data-view]))) .scene-heading{font-size:12px;padding-left:36px;height:26px}
- :is([data-view=entrance],:root:where(:not([data-view]))) .scene-body{height:clamp(240px,calc(100svh - 460px),360px)}
- :is([data-view=entrance],:root:where(:not([data-view]))) .editor-status,:is([data-view=entrance],:root:where(:not([data-view]))) .mode,:is([data-view=entrance],:root:where(:not([data-view]))) .editor-command{font-size:12px}
- :is([data-view=entrance],:root:where(:not([data-view]))) .editor-status{white-space:nowrap;overflow:hidden}
- :is([data-view=entrance],:root:where(:not([data-view]))) .file-path{overflow:hidden;text-overflow:ellipsis;font-size:12px}
- :is([data-view=entrance],:root:where(:not([data-view]))) .entrance-footer{width:calc(100% - 112px);min-width:230px}
- :is([data-view=entrance],:root:where(:not([data-view]))) .entrance-footer>p{display:none}
- :is([data-view=entrance],:root:where(:not([data-view]))) [data-theme-toggle],:is([data-view=entrance],:root:where(:not([data-view]))) .enter-link{font-size:12px}
+ html:not([data-view=workspace]) .masthead{width:calc(100% - 112px);top:34px;min-width:230px}
+ html:not([data-view=workspace]) .scene{width:calc(100% - 42px);margin-top:12svh}
+ html:not([data-view=workspace]) .scene-heading{font-size:12px;padding-left:36px;height:26px}
+ html:not([data-view=workspace]) .scene-body{height:clamp(240px,calc(100svh - 460px),360px)}
+ html:not([data-view=workspace]) .editor-status,html:not([data-view=workspace]) .mode,html:not([data-view=workspace]) .editor-command{font-size:12px}
+ html:not([data-view=workspace]) .editor-status{white-space:nowrap;overflow:hidden}
+ html:not([data-view=workspace]) .file-path{overflow:hidden;text-overflow:ellipsis;font-size:12px}
+ html:not([data-view=workspace]) .entrance-footer{width:calc(100% - 112px);min-width:230px}
+ html:not([data-view=workspace]) .entrance-footer>p{display:none}
+ html:not([data-view=workspace]) [data-theme-toggle],html:not([data-view=workspace]) .enter-link{font-size:12px}
 }
 
 /* Live-review refinements: keep the terminal character while revealing useful content. */
@@ -136,8 +136,8 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline-color:var(--ink
  .command-options button{min-height:36px}
 }
 @media(hover:none),(pointer:coarse){
- :is([data-view=entrance],:root:where(:not([data-view]))) [data-motion-toggle]{opacity:1;min-height:32px;bottom:36px}
- :is([data-view=entrance],:root:where(:not([data-view]))) [data-theme-toggle],:is([data-view=entrance],:root:where(:not([data-view]))) .enter-link{min-height:32px;display:inline-flex;align-items:center}
+ html:not([data-view=workspace]) [data-motion-toggle]{opacity:1;min-height:32px;bottom:36px}
+ html:not([data-view=workspace]) [data-theme-toggle],html:not([data-view=workspace]) .enter-link{min-height:32px;display:inline-flex;align-items:center}
  .workspace-status>div button,.workspace-status>div a{min-height:36px;display:inline-flex;align-items:center}
 }
 @media(min-width:761px) and (max-width:1000px){
@@ -216,17 +216,17 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline-color:var(--ink
 .system-badge{font-size:8px;letter-spacing:1.5px;color:var(--tech-blue);border:1px solid var(--line);border-radius:20px;padding:5px 9px;white-space:nowrap}
 .github-link{color:var(--tech-blue)}
 [data-view=workspace] .masthead{height:38px}
-:is([data-view=entrance],:root:where(:not([data-view]))) .masthead{height:38px}
-:is([data-view=entrance],:root:where(:not([data-view]))) .brand{font-size:18px}
-:is([data-view=entrance],:root:where(:not([data-view]))) .scene-heading{color:var(--ui-muted);font-size:10px;letter-spacing:0;padding-left:0;gap:14px}
-:is([data-view=entrance],:root:where(:not([data-view]))) .scene-body{border:0;border-radius:0;background:none}
+html:not([data-view=workspace]) .masthead{height:38px}
+html:not([data-view=workspace]) .brand{font-size:18px}
+html:not([data-view=workspace]) .scene-heading{color:var(--ui-muted);font-size:10px;letter-spacing:0;padding-left:0;gap:14px}
+html:not([data-view=workspace]) .scene-body{border:0;border-radius:0;background:none}
 .editor-status{border:0;background:transparent;color:var(--ui-faint)}
 .editor-status .mode{background:transparent;color:var(--tech-green);padding-left:0}
 .editor-command{border:0;padding:4px 0;border-radius:0;color:var(--tech-green)}
-:is([data-view=entrance],:root:where(:not([data-view]))) .editor-command{height:26px;line-height:16px}
-:is([data-view=entrance],:root:where(:not([data-view]))) .enter-link{padding:10px 0;min-height:44px;display:inline-flex;align-items:center;background:transparent;color:var(--ui-muted);border-radius:0;box-shadow:none;font-weight:normal}
-:is([data-view=entrance],:root:where(:not([data-view]))) .enter-link:hover{color:var(--ui-accent);opacity:1}
-:is([data-view=entrance],:root:where(:not([data-view]))) .entrance-footer>p{color:var(--ui-muted)}
+html:not([data-view=workspace]) .editor-command{height:26px;line-height:16px}
+html:not([data-view=workspace]) .enter-link{padding:10px 0;min-height:44px;display:inline-flex;align-items:center;background:transparent;color:var(--ui-muted);border-radius:0;box-shadow:none;font-weight:normal}
+html:not([data-view=workspace]) .enter-link:hover{color:var(--ui-accent);opacity:1}
+html:not([data-view=workspace]) .entrance-footer>p{color:var(--ui-muted)}
 .project-tree{border-right:0}
 .file-list button{border-color:var(--line);border-radius:6px 1px 6px 1px;background:var(--panel)}
 .file-list button[aria-pressed=true]{border-color:var(--ui-accent);box-shadow:inset 3px 0 var(--ui-accent);color:var(--ui-accent)}
@@ -266,14 +266,14 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline-color:var(--ink
  .terminal-system{font-size:7px;letter-spacing:0;padding:3px}
  .dragon-radar .plot-caption{font-size:8px;letter-spacing:.4px}
  .radar-stage{background:radial-gradient(circle,color-mix(in srgb,var(--tech-green) 9%,transparent),transparent 65%)}
- :is([data-view=entrance],:root:where(:not([data-view]))) .scene-heading{font-size:9px;padding-left:0;gap:8px;letter-spacing:0}
- :is([data-view=entrance],:root:where(:not([data-view]))) .scene-heading>span:first-child{flex-shrink:0}
+ html:not([data-view=workspace]) .scene-heading{font-size:9px;padding-left:0;gap:8px;letter-spacing:0}
+ html:not([data-view=workspace]) .scene-heading>span:first-child{flex-shrink:0}
  .project-actions{gap:4px 10px}
 }
 
-:is([data-view=entrance],:root:where(:not([data-view]))) .scene{margin-top:max(104px,14svh)}
+html:not([data-view=workspace]) .scene{margin-top:max(104px,14svh)}
 
-:is([data-view=entrance],:root:where(:not([data-view]))) [data-motion-toggle]{bottom:52px;min-height:32px}
+html:not([data-view=workspace]) [data-motion-toggle]{bottom:52px;min-height:32px}
 
 /* Finger-following pull, with a short elastic settle when released. */
 .file-list button{translate:0 var(--wheel-pull,0px);transition:transform .38s cubic-bezier(.22,1.35,.36,1),translate .42s cubic-bezier(.22,1.55,.36,1),opacity .18s,border-color .18s;will-change:transform,translate;user-select:none;-webkit-user-select:none}
@@ -385,44 +385,44 @@ html[data-training=open]{overflow:hidden}
 
 /* Keep the whole entrance usable when a phone rotates or a window is short. */
 @media(max-height:620px){
- :is([data-view=entrance],:root:where(:not([data-view]))) .entrance{min-height:320px}
- :is([data-view=entrance],:root:where(:not([data-view]))) .masthead{top:16px}
- :is([data-view=entrance],:root:where(:not([data-view]))) .scene{margin-top:82px}
- :is([data-view=entrance],:root:where(:not([data-view]))) .scene-body{height:clamp(110px,calc(100svh - 224px),396px)}
- :is([data-view=entrance],:root:where(:not([data-view]))) .input-hud{display:none}
- :is([data-view=entrance],:root:where(:not([data-view]))) .entrance-footer{bottom:14px;min-height:44px;flex-wrap:nowrap}
- :is([data-view=entrance],:root:where(:not([data-view]))) .entrance-footer>p{display:none}
- :is([data-view=entrance],:root:where(:not([data-view]))) .entrance-controls{width:100%;justify-content:flex-end;gap:18px}
- :is([data-view=entrance],:root:where(:not([data-view]))) [data-motion-toggle]{position:static;opacity:1;min-height:44px}
- :is([data-view=entrance],:root:where(:not([data-view]))) [data-theme-toggle]{min-height:44px}
+ html:not([data-view=workspace]) .entrance{min-height:320px}
+ html:not([data-view=workspace]) .masthead{top:16px}
+ html:not([data-view=workspace]) .scene{margin-top:82px}
+ html:not([data-view=workspace]) .scene-body{height:clamp(110px,calc(100svh - 224px),396px)}
+ html:not([data-view=workspace]) .input-hud{display:none}
+ html:not([data-view=workspace]) .entrance-footer{bottom:14px;min-height:44px;flex-wrap:nowrap}
+ html:not([data-view=workspace]) .entrance-footer>p{display:none}
+ html:not([data-view=workspace]) .entrance-controls{width:100%;justify-content:flex-end;gap:18px}
+ html:not([data-view=workspace]) [data-motion-toggle]{position:static;opacity:1;min-height:44px}
+ html:not([data-view=workspace]) [data-theme-toggle]{min-height:44px}
 }
 
 /* Explain the work before asking visitors to enter; reuse the About copy. */
 .entrance-intro{width:min(734px,100%);margin:24px auto 0;font-size:14px;line-height:1.6;color:var(--ink);flex-shrink:0}
 .entrance-intro h1{font-size:clamp(23px,3vw,30px);font-weight:400;line-height:1.25;letter-spacing:-.6px;margin-bottom:8px}
 .entrance-intro .entrance-role{font-size:12px;line-height:1.5;margin-bottom:8px;color:var(--ui-muted)}
-:is([data-view=entrance],:root:where(:not([data-view]))) .entrance-intro{width:min(734px,calc(100% - 72px));margin-top:100px}
-:is([data-view=entrance],:root:where(:not([data-view]))) .scene{margin-top:22px}
-:is([data-view=entrance],:root:where(:not([data-view]))) .scene-body{height:clamp(140px,calc(100svh - 500px),280px)}
-:is([data-view=entrance],:root:where(:not([data-view]))) .entrance-controls{gap:12px}
-:is([data-view=entrance],:root:where(:not([data-view]))) [data-motion-toggle]{position:static;opacity:1;min-height:44px;min-width:44px}
-:is([data-view=entrance],:root:where(:not([data-view]))) [data-theme-toggle]{min-height:44px;min-width:44px}
-:is([data-view=entrance],:root:where(:not([data-view]))) .entrance-controls button{font-size:11px;color:var(--ink)}
-:is([data-view=entrance],:root:where(:not([data-view]))) .enter-link{gap:8px;padding:0 12px;min-height:44px;background:var(--ink);color:var(--paper);border:1px solid var(--ink)}
-:is([data-view=entrance],:root:where(:not([data-view]))) .enter-link:hover{color:var(--paper);text-decoration:underline;opacity:1}
-:is([data-view=entrance],:root:where(:not([data-view]))) .entrance-controls :focus-visible{outline:2px solid var(--ink);outline-offset:4px}
+html:not([data-view=workspace]) .entrance-intro{width:min(734px,calc(100% - 72px));margin-top:100px}
+html:not([data-view=workspace]) .scene{margin-top:22px}
+html:not([data-view=workspace]) .scene-body{height:clamp(140px,calc(100svh - 500px),280px)}
+html:not([data-view=workspace]) .entrance-controls{gap:12px}
+html:not([data-view=workspace]) [data-motion-toggle]{position:static;opacity:1;min-height:44px;min-width:44px}
+html:not([data-view=workspace]) [data-theme-toggle]{min-height:44px;min-width:44px}
+html:not([data-view=workspace]) .entrance-controls button{font-size:11px;color:var(--ink)}
+html:not([data-view=workspace]) .enter-link{gap:8px;padding:0 12px;min-height:44px;background:var(--ink);color:var(--paper);border:1px solid var(--ink)}
+html:not([data-view=workspace]) .enter-link:hover{color:var(--paper);text-decoration:underline;opacity:1}
+html:not([data-view=workspace]) .entrance-controls :focus-visible{outline:2px solid var(--ink);outline-offset:4px}
 html.is-leaving .entrance-intro{opacity:0;transition:opacity .25s}
 @media(max-width:600px){
- :is([data-view=entrance],:root:where(:not([data-view]))) .masthead,:is([data-view=entrance],:root:where(:not([data-view]))) .entrance-intro,:is([data-view=entrance],:root:where(:not([data-view]))) .entrance-footer{width:calc(100% - 42px);min-width:0}
+ html:not([data-view=workspace]) .masthead,html:not([data-view=workspace]) .entrance-intro,html:not([data-view=workspace]) .entrance-footer{width:calc(100% - 42px);min-width:0}
 }
 @media(max-height:620px){
  /* Wrapped copy and loading messages need space beyond a short viewport.
     Keep the footer in flow so every source and entrance control is reachable. */
- :is([data-view=entrance],:root:where(:not([data-view]))) .entrance{height:auto;min-height:max(375px,100svh)}
- :is([data-view=entrance],:root:where(:not([data-view]))) .entrance-intro{margin-top:78px}
- :is([data-view=entrance],:root:where(:not([data-view]))) .scene{margin-top:14px;flex-shrink:0}
- :is([data-view=entrance],:root:where(:not([data-view]))) .scene-body{height:clamp(84px,calc(100svh - 310px),250px)}
- :is([data-view=entrance],:root:where(:not([data-view]))) .entrance-footer{position:static;transform:none;margin:auto auto 0;padding:24px 0 14px;flex-shrink:0}
+ html:not([data-view=workspace]) .entrance{height:auto;min-height:max(375px,100svh)}
+ html:not([data-view=workspace]) .entrance-intro{margin-top:78px}
+ html:not([data-view=workspace]) .scene{margin-top:14px;flex-shrink:0}
+ html:not([data-view=workspace]) .scene-body{height:clamp(84px,calc(100svh - 310px),250px)}
+ html:not([data-view=workspace]) .entrance-footer{position:static;transform:none;margin:auto auto 0;padding:24px 0 14px;flex-shrink:0}
 }
 
 /* Hidden arcade: a self-contained instrument palette in every outer theme. */
@@ -474,15 +474,15 @@ html.is-leaving .entrance-intro{opacity:0;transition:opacity .25s}
 #arcade-dialog #arcade-back{font-size:10px;padding-inline:0;border-color:transparent;color:#8be9ee}
 
 /* Give active source instruments room for legible geometry and labels. */
-:is([data-view=entrance],:root:where(:not([data-view]))) .scene[data-effect]:not([data-effect=""]) .scene-body{min-height:350px}
+html:not([data-view=workspace]) .scene[data-effect]:not([data-effect=""]) .scene-body{min-height:350px}
 .ecdsa-controls{display:flex;align-items:center;gap:5px;flex-wrap:wrap;padding:4px 0 8px;color:var(--ink);font-size:10px}
 .ecdsa-controls>span{color:var(--ui-accent);margin-right:auto;min-width:56px}
 .ecdsa-controls button{min-width:44px;min-height:44px;padding:6px 8px;border:1px solid var(--line);border-radius:3px}
 .ecdsa-controls button:hover,.ecdsa-controls button[aria-pressed=true]{border-color:var(--ui-accent);color:var(--ui-accent)}
 .ecdsa-controls button:disabled{opacity:.4}
-:is([data-view=entrance],:root:where(:not([data-view]))) .entrance:has(.scene[data-effect]:not([data-effect=""])){height:auto;min-height:100svh}
-:is([data-view=entrance],:root:where(:not([data-view]))) .scene[data-effect]:not([data-effect=""]){flex-shrink:0}
-:is([data-view=entrance],:root:where(:not([data-view]))) .entrance:has(.scene[data-effect]:not([data-effect=""])) .entrance-footer{position:static;transform:none;margin:auto auto 0;padding:28px 0 24px}
+html:not([data-view=workspace]) .entrance:has(.scene[data-effect]:not([data-effect=""])){height:auto;min-height:100svh}
+html:not([data-view=workspace]) .scene[data-effect]:not([data-effect=""]){flex-shrink:0}
+html:not([data-view=workspace]) .entrance:has(.scene[data-effect]:not([data-effect=""])) .entrance-footer{position:static;transform:none;margin:auto auto 0;padding:28px 0 24px}
 @media(max-width:600px){.ecdsa-controls>span{width:100%}}
 @media(max-width:380px){.ecdsa-controls{gap:3px}.ecdsa-controls button{padding-inline:5px}.ecdsa-controls>span{width:100%}}
 
@@ -539,3 +539,33 @@ a:focus-visible,button:focus-visible,input:focus-visible,.terminal:focus-visible
 html:not([data-enhanced]) .entrance [data-motion-toggle],html:not([data-enhanced]) .entrance [data-theme-toggle]{display:inline-flex;visibility:hidden}
 html:not([data-enhanced]) .workspace{width:min(1008px,calc(100% - 40px));margin:24px auto}
 html:not([data-enhanced]) .colophon{display:flex;width:min(1008px,calc(100% - 40px));margin:40px auto 16px}
+
+/* The boarding stub travels with the visitor from Pixel Press. */
+.entrance-intro h1{text-transform:none;font:italic bold clamp(27px,6vw,62px)/1 Georgia,serif;letter-spacing:-.065em}
+.entrance-intro em{color:var(--ui-accent)}
+.admit{float:right;display:grid;gap:7px;justify-items:center;background:#ffb278;color:#251539;font:bold 11px var(--mono);padding:10px 16px;border-radius:10px;transform:rotate(5deg);box-shadow:0 4px #ff8ab1}
+.admit canvas,.admit img{image-rendering:pixelated;width:clamp(32px,6vw,56px);height:auto}
+.context-link{color:var(--ui-muted);text-decoration:underline}
+[data-theme=blackmoney] .eb-mark{border-radius:50% 50% 50% 15%;transform:rotate(-7deg);color:#251539;background:#ff8ab1}
+[data-theme=blackmoney] .entrance-intro h1{text-shadow:.035em .04em #9d275e}
+[data-theme=blackmoney] .scene{background:#1b122f;border-radius:10px;box-shadow:0 0 0 10px #1b122f,0 0 0 13px #ffad75,0 6px 0 13px #ff7097,0 12px 0 13px #130923}
+.admit button{color:inherit;background:none;font:inherit;font-weight:bold;text-decoration:underline}
+.admit button:after{content:"";position:absolute;inset:0}
+.admit:focus-within{outline:3px solid var(--ink);outline-offset:5px}
+.admit:active{transform:translateY(3px) rotate(2deg)}
+html:not([data-view=workspace]) .scene{margin-top:36px}
+html:not([data-view=workspace]) .entrance-footer{position:static;transform:none;margin:32px auto 0;flex-wrap:wrap;padding:12px 0 24px}
+html:not([data-view=workspace]) .entrance{height:auto;min-height:100svh}
+html:not([data-view=workspace]) .entrance-intro{min-height:76px}
+@media(min-width:610px){html:not([data-view=workspace]) .entrance-intro{min-height:105px}}
+@media(max-width:375px){.entrance-intro h1{max-width:7ch;font-size:31px}.entrance-intro p{clear:both}}
+html[data-theme=blackmoney]:not([data-view=workspace]) .enter-link{border-radius:30px;background:#b2ffac;box-shadow:0 4px #429b79;border:0}
+@media(prefers-reduced-motion:no-preference){
+ @view-transition{navigation:auto}
+ .admit canvas{view-transition-name:studio-ticket}
+}
+@media(max-width:610px){
+ .admit{padding:8px;font-size:9px}
+ .entrance-intro p{font-size:11px}
+ .context-link{font-size:10px}
+}

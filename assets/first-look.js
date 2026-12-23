@@ -141,7 +141,7 @@ function mount() {
     if (!happy) flipped = true;
     if (ctx) paint(smile);
     if (event && ctx) splash(0);
-    const link = document.querySelector('.play-lab');
+    const link = document.querySelector('[data-demo="emotion-detection-cnn"]');
     if (link) link.hash = 'smile=' + smile;
     readout.textContent = label;
     dial.setAttribute('aria-valuetext', smile + ', ' + label);

@@ -1,16 +1,29 @@
+import { openStudio } from './helpers/studio.mjs';
 import { test, expect } from '@playwright/test';
 
-test('the three Firebase tools are ordinary links with JavaScript disabled', async ({ browser, baseURL }) => {
+test('the three home demos and Studio utility work as ordinary links with JavaScript disabled', async ({ browser, baseURL }) => {
   const context = await browser.newContext({ javaScriptEnabled:false, viewport:{width:360,height:800} });
   try {
     const page = await context.newPage();
     await page.goto(baseURL);
-    for (const id of ['emotion-detection-cnn','daymark','context-press']) {
-      const card = page.locator('#' + id);
-      await expect(card.locator('h3')).toBeVisible();
-      await expect(card.locator('.tool-demo')).toHaveAttribute('href', 'https://elliottbarnes.ca/' + id + '/');
-      await expect(card.locator('.source-link')).toHaveAttribute('href', 'https://github.com/elliottbarnes/' + id);
+    const repo = 'https://github.com/elliottbarnes/';
+    for (const id of ['emotion-detection-cnn','daymark']) {
+      const demo = page.locator('.play-lab[data-demo="' + id + '"]');
+      await expect(demo).toHaveAttribute('href', 'https://elliottbarnes.ca/' + id + '/');
+      await expect(page.locator('[data-source="' + id + '"]')).toHaveAttribute('href', repo + id);
     }
+    await expect(page.locator('.receiver .lab-source')).toHaveText('CNN · 48 × 48');
+    const press = page.locator('h2 .press-jump[data-demo="pixel-press"]');
+    await expect(press).toHaveText('Pixel Press');
+    await expect(press).toHaveAttribute('href', '#pixel-press');
+    await expect(page.locator('.bench-link[data-source="pixel-press"]'))
+      .toHaveAttribute('href', repo + 'my-website/blob/main/assets/pixel-press.js');
+    await expect(page.locator('a[href*="/context-press"]')).toHaveCount(0);
+    await page.locator('[data-studio]').click();
+    const utility = page.locator('a.context-link');
+    await expect(utility).toBeVisible();
+    await expect(utility).toHaveAttribute('href', 'https://elliottbarnes.ca/context-press/');
+    await expect(page.locator('[data-demo]')).toHaveCount(7);
   } finally { await context.close(); }
 });
 
@@ -63,7 +76,8 @@ test('one key flips the homepage example and the lab can replay the same smile',
   await expect(page.locator('#readout')).toHaveText('Happy 64%');
   await dial.press('ArrowLeft');
   await expect(page.locator('#readout')).toHaveText('Neutral 60%');
-  await expect(page.locator('.play-lab')).toHaveAttribute('href', /#smile=30$/);
+  await expect(page.locator('.play-lab[data-demo="emotion-detection-cnn"]')).toHaveAttribute('href', /#smile=30$/);
+  await expect(page.locator('.play-lab[data-demo="daymark"]')).toHaveAttribute('href', 'https://elliottbarnes.ca/daymark/');
   await dial.press('End');
   await expect(page.locator('#challenge')).toContainText('stars');
   expect(requests.some(url => /weights\.bin|curve\.json/.test(url))).toBe(false);
@@ -76,4 +90,52 @@ test('one key flips the homepage example and the lab can replay the same smile',
   for (const id of ['face','hval','smile','light','scan']) {
     await expect(page.locator('#'+id)).toBeInViewport();
   }
+});
+
+test('the Cape Spear dial updates the local sunset and bearing across seasons', async ({ page }) => {
+  await page.clock.setFixedTime(new Date('2026-06-21T12:00:00Z'));
+  await page.goto('/');
+  const range = page.locator('#dm-date');
+  await expect(range).toBeVisible();
+  await expect(page.locator('#dm-day')).toHaveAttribute('datetime', '2026-06-21');
+  await expect(page.locator('#dm-time')).toHaveText('9:02 PM');
+  await expect(page.locator('#dm-az')).toHaveText('307° NW');
+  const sun = page.locator('#dm-sun');
+  const summer = await sun.getAttribute('transform');
+  await range.fill('353');
+  await range.press('ArrowRight');
+  await expect(page.locator('#dm-day')).toHaveAttribute('datetime', '2026-12-21');
+  await expect(page.locator('#dm-time')).toHaveText('4:12 PM');
+  await expect(page.locator('#dm-az')).toHaveText('235° SW');
+  await expect(range).toHaveAttribute('aria-valuetext', /4:12 PM Newfoundland time/);
+  await expect(sun).not.toHaveAttribute('transform', summer);
+});
+
+test('Studio ticket carries the edited bitmap in the fragment and decodes the same bytes', async ({ page }) => {
+  await page.goto('/');
+  await page.locator('.press-controls button').filter({hasText:'Rocket'}).click();
+  await page.locator('.pixel-grid button').first().press('Space');
+  const ticket = page.locator('[data-boarding]');
+  const studio = new URL(await page.locator('[data-studio]').getAttribute('href'),page.url());
+  studio.hash = 'print-83070f1b3f7e1428';
+  await expect(ticket).toHaveJSProperty('href', studio.href);
+  await expect(page.locator('[data-studio]')).toHaveJSProperty('href', studio.href);
+  const stamp = () => page.locator('#ticket-print').evaluate(el => el.toDataURL());
+  const drawing = await stamp();
+  const sent = [];
+  page.on('request', request => sent.push(request.url().split('#')[0]));
+  await ticket.click();
+  await expect(page.locator('.admit canvas')).toBeVisible();
+  expect(await stamp()).toBe(drawing);
+  expect(sent.every(url => !url.includes('83070f1b3f7e1428'))).toBe(true);
+  const key = page.locator('.admit button');
+  await key.click();
+  await expect(page.locator('#decode')).toHaveText('Row 1 · 10000011 = 0x83');
+  await key.press('Enter');
+  await expect(page.locator('#decode')).toHaveText('Row 2 · 00000111 = 0x07');
+  await page.locator('[data-enter]').click();
+  await expect(page.locator('#architecture-lab')).toBeVisible();
+  await openStudio(page, '#print-xyz');
+  await key.click();
+  await expect(page.locator('#decode')).toHaveText('Row 1 · 10000001 = 0x81');
 });
